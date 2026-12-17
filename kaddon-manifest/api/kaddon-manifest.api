@@ -1,0 +1,121 @@
+public final class com/davils/kaddon/manifest/AddonManifest : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApi ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getCapabilities ()Ljava/util/Set;
+	public final fun getDependencies ()Ljava/util/List;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getEntry ()Ljava/lang/String;
+	public final fun getExports ()Ljava/util/Set;
+	public final fun getHost ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getIsolation ()Lcom/davils/kaddon/manifest/Isolation;
+	public final fun getLicense ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSchema ()I
+	public final fun getVendor ()Lcom/davils/kaddon/manifest/Vendor;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/manifest/AddonManifestsKt {
+	public static final fun addonManifest-Gt2-8dM (Ljava/lang/String;Lcom/davils/kore/core/version/SemanticVersion;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/manifest/AddonManifest;
+}
+
+public final class com/davils/kaddon/manifest/ApiVersion {
+	public static final field INSTANCE Lcom/davils/kaddon/manifest/ApiVersion;
+	public final fun getCURRENT ()Lcom/davils/kore/core/version/SemanticVersion;
+}
+
+public final class com/davils/kaddon/manifest/Isolation : java/lang/Enum {
+	public static final field InProcess Lcom/davils/kaddon/manifest/Isolation;
+	public static final field Process Lcom/davils/kaddon/manifest/Isolation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/manifest/Isolation;
+	public static fun values ()[Lcom/davils/kaddon/manifest/Isolation;
+}
+
+public final class com/davils/kaddon/manifest/Limits {
+	public static final field INSTANCE Lcom/davils/kaddon/manifest/Limits;
+	public static final field MAX_BYTES I
+	public static final field MAX_CANDIDATES I
+	public static final field MAX_DEPTH I
+	public static final field MAX_DESCRIPTION_LENGTH I
+	public static final field MAX_ENTRIES I
+	public static final field MAX_JAVA_NAME_LENGTH I
+	public static final field MAX_LICENSE_LENGTH I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_STRING_LENGTH I
+	public static final field MAX_URL_LENGTH I
+}
+
+public final class com/davils/kaddon/manifest/ManifestBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun export (Ljava/lang/String;)V
+	public final fun getApi ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getEntry ()Ljava/lang/String;
+	public final fun getHost ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getIsolation ()Lcom/davils/kaddon/manifest/Isolation;
+	public final fun getLicense ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun optional-t8TA5nE (Ljava/lang/String;Lcom/davils/kore/core/version/SemanticVersionRange;)V
+	public static synthetic fun optional-t8TA5nE$default (Lcom/davils/kaddon/manifest/ManifestBuilder;Ljava/lang/String;Lcom/davils/kore/core/version/SemanticVersionRange;ILjava/lang/Object;)V
+	public final fun requires-t8TA5nE (Ljava/lang/String;Lcom/davils/kore/core/version/SemanticVersionRange;)V
+	public static synthetic fun requires-t8TA5nE$default (Lcom/davils/kaddon/manifest/ManifestBuilder;Ljava/lang/String;Lcom/davils/kore/core/version/SemanticVersionRange;ILjava/lang/Object;)V
+	public final fun setApi (Lcom/davils/kore/core/version/SemanticVersionRange;)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setEntry (Ljava/lang/String;)V
+	public final fun setHost (Lcom/davils/kore/core/version/SemanticVersionRange;)V
+	public final fun setIsolation (Lcom/davils/kaddon/manifest/Isolation;)V
+	public final fun setLicense (Ljava/lang/String;)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun uses-8BIi1uY (Ljava/lang/String;)V
+	public final fun vendor (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun vendor$default (Lcom/davils/kaddon/manifest/ManifestBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+}
+
+public final class com/davils/kaddon/manifest/ManifestDependency {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getRange ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public fun hashCode ()I
+	public final fun isOptional ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/Manifests {
+	public static final field INSTANCE Lcom/davils/kaddon/manifest/Manifests;
+	public static final field PATH Ljava/lang/String;
+	public static final field SCHEMA I
+}
+
+public final class com/davils/kaddon/manifest/Vendor : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/manifest/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kaddon/manifest/ViolationCodes;
+	public final fun getDUPLICATE_CAPABILITY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_DEPENDENCY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_EXPORT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_CAPABILITY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ENTRY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_EXPORT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_ISOLATION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_LICENSE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_RANGE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TEXT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_URL-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_VERSION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSELF_DEPENDENCY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_ENTRIES-J_S2PC0 ()Ljava/lang/String;
+}
+

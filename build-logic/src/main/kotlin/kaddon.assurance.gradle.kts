@@ -89,6 +89,7 @@ kreate {
             members = setOf(
                 ":",
                 ":kaddon-core",
+                ":kaddon-manifest",
             )
         }
 

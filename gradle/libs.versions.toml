@@ -8,9 +8,11 @@ kore = "3.4.1"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 knot = "4.0.0"
+krypt = "2.0.0"
 
 # kotlinx
 coroutines = "1.11.0"
+kotlinx-io = "0.9.3"
 
 # classpath patches to fix vulnerabilities, read by kaddon.tool-classpaths through findVersion
 #noinspection UnusedVersionCatalogEntry
@@ -41,6 +43,12 @@ kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 # knot: the coordinated shutdown and the failure handler of a host
 knot-shutdown = { module = "com.davils:knot-shutdown", version.ref = "knot" }
 knot-failure = { module = "com.davils:knot-failure", version.ref = "knot" }
+
+# krypt: the strict and bounded JSON parser of the manifest of an addon
+krypt-jose = { module = "com.davils:krypt-jose", version.ref = "krypt" }
+
+# kotlinx-io: the bytes of manifests and archives
+kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }
 
 # coroutines: the scopes, jobs and flows of a host and of its addons
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }

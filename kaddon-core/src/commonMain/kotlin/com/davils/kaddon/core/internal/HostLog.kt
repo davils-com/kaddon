@@ -96,6 +96,15 @@ internal class HostLog(private val root: Logger, private val identity: HostIdent
         }
     }
 
+    fun serviceDenied(id: AddonId, service: String, capability: String) {
+        write(LogLevel.Warn) {
+            addon(id)
+            field(name = "service", value = service)
+            field(name = "capability", value = capability)
+            "A service was denied to an addon"
+        }
+    }
+
     fun addonStopped(id: AddonId, isClean: Boolean, retained: Int) {
         val level = LogLevel.Warn.takeUnless { isClean } ?: LogLevel.Debug
         write(level) {

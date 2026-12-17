@@ -26,8 +26,10 @@ import com.davils.kaddon.core.fixture.checkEquality
 import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
 import com.davils.kaddon.core.internal.LiveSlot
+import com.davils.kaddon.core.internal.Offering
 import com.davils.kaddon.core.internal.Slot
 import com.davils.kaddon.core.internal.nameOf
+import com.davils.kaddon.core.service.GrantPolicy
 import com.davils.knot.failure.failures
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.trace.Tracer
@@ -267,6 +269,7 @@ class HostValuesTest : FunSpec({
                 shutdown = null,
                 logger = Logger.None,
                 settings = SettingsProvider.Empty,
+                offering = Offering(grants = GrantPolicy.DenyAll, services = emptyList()),
                 installations = emptyList(),
             )
             configuration.addonIds shouldBe emptyList()

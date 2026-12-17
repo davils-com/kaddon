@@ -17,10 +17,12 @@ public final class com/davils/kaddon/core/HostBuilder : com/davils/kore/core/dsl
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun grants (Lcom/davils/kaddon/core/service/GrantPolicy;)V
 	public final fun identity (Lkotlin/jvm/functions/Function1;)V
 	public final fun install (Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;)V
 	public static synthetic fun install$default (Lcom/davils/kaddon/core/HostBuilder;Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun service (Lcom/davils/kaddon/core/service/HostService;Ljava/lang/Object;)V
 	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setShutdown (Lcom/davils/knot/shutdown/Shutdown;)V
 	public final fun settings (Lcom/davils/kaddon/core/addon/SettingsProvider;)V
@@ -30,6 +32,7 @@ public final class com/davils/kaddon/core/HostBuilder : com/davils/kore/core/dsl
 
 public final class com/davils/kaddon/core/HostConfiguration : com/davils/kore/core/validation/Validatable {
 	public final fun getAddonIds ()Ljava/util/List;
+	public final fun getGrants ()Lcom/davils/kaddon/core/service/GrantPolicy;
 	public final fun getIdentity ()Lcom/davils/kaddon/core/HostIdentity;
 	public final fun getLimits ()Lcom/davils/kaddon/core/HostLimits;
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
@@ -321,6 +324,7 @@ public abstract interface class com/davils/kaddon/core/addon/AddonContext {
 	public abstract fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public abstract fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public abstract fun getServices ()Lcom/davils/kaddon/core/service/Services;
 	public abstract fun getSettings ()Lcom/davils/kaddon/core/addon/Settings;
 	public abstract fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
 	public abstract fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
@@ -475,6 +479,7 @@ public abstract interface class com/davils/kaddon/core/addon/AddonSetup {
 	public abstract fun started (Lkotlin/jvm/functions/Function2;)V
 	public abstract fun stop (Lkotlin/jvm/functions/Function3;)V
 	public abstract fun subscribe (Lcom/davils/konfetti/core/TopicKey;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun uses-8BIi1uY (Ljava/lang/String;)V
 }
 
 public final class com/davils/kaddon/core/addon/AddonState : java/lang/Enum {
@@ -753,5 +758,69 @@ public final class com/davils/kaddon/core/pipeline/PipelineResult$TooDeep : com/
 public final class com/davils/kaddon/core/pipeline/PipelineResult$Unavailable : com/davils/kaddon/core/pipeline/PipelineResult {
 	public static final field INSTANCE Lcom/davils/kaddon/core/pipeline/PipelineResult$Unavailable;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/service/Capability {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/kaddon/core/service/Capability;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/service/GrantPolicy {
+	public static final field Companion Lcom/davils/kaddon/core/service/GrantPolicy$Companion;
+	public abstract fun grants-mBtAU2g (Ljava/lang/String;Ljava/lang/String;)Z
+}
+
+public final class com/davils/kaddon/core/service/GrantPolicy$Companion {
+	public final fun getDenyAll ()Lcom/davils/kaddon/core/service/GrantPolicy;
+	public final fun of (Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/core/service/GrantPolicy;
+}
+
+public final class com/davils/kaddon/core/service/GrantPolicyBuilder {
+	public final fun allow-mBtAU2g (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class com/davils/kaddon/core/service/HostService {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCapability-5sOztPs ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Lkotlin/reflect/KClass;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/service/HostServicesKt {
+	public static final fun serviceOf-mkcZo1M (Ljava/lang/String;Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kaddon/core/service/HostService;
+}
+
+public abstract interface class com/davils/kaddon/core/service/ServiceEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/core/service/ServiceEvent$Companion;
+	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+}
+
+public final class com/davils/kaddon/core/service/ServiceEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/core/service/ServiceEvent$Denied : com/davils/kaddon/core/service/ServiceEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getCapability-5sOztPs ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public final fun getService ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/service/Services {
+	public abstract fun find (Lcom/davils/kaddon/core/service/HostService;)Ljava/lang/Object;
 }
 

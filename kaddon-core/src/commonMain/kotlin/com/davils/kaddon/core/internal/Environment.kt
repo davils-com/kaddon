@@ -25,6 +25,8 @@ import com.davils.kaddon.core.Timeouts
 import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.SettingsProvider
 import com.davils.kaddon.core.pipeline.PipelineEvent
+import com.davils.kaddon.core.service.GrantPolicy
+import com.davils.kaddon.core.service.ServiceEvent
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.failure.failures
 import com.davils.knot.shutdown.Shutdown
@@ -51,6 +53,8 @@ internal class Environment(
     val timeouts: Timeouts = configuration.timeouts
     val limits: HostLimits = configuration.limits
     val settings: SettingsProvider = configuration.settings
+    val grants: GrantPolicy = configuration.grants
+    val services: Map<String, Offered<*>> = configuration.services.associateBy { offered -> offered.name }
     val log: HostLog = HostLog(root = configuration.logger, identity = identity)
     val isOwningEvents: Boolean = telemetry.events == null
     val isOwningFailures: Boolean = telemetry.failures == null
@@ -88,6 +92,8 @@ internal class Environment(
     val lookup: Lookup = Lookup(topology)
 
     val pipelineEvents: Emitter<PipelineEvent> = Emitter(events, PipelineEvent.TOPIC)
+
+    val serviceEvents: Emitter<ServiceEvent> = Emitter(events, ServiceEvent.TOPIC)
 
     init {
         publishExtensions(topology.members)

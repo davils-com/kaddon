@@ -31,6 +31,7 @@ import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
 import com.davils.kaddon.core.pipeline.PipelinePhase
 import com.davils.kaddon.core.pipeline.pipelineDefinition
+import com.davils.kaddon.core.service.Capability
 import com.davils.kore.core.identity.UuidV7
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.validation.report.ValidationException
@@ -52,6 +53,7 @@ private const val GREETER: String = "test.greeter"
 private const val THROWING: String = "test.throwing"
 private const val EAGER: String = "test.eager"
 private const val FLOODING: String = "test.flooding"
+private const val FLOODED: String = "test.flooded"
 private const val STARTLESS: String = "test.startless"
 private const val TWICE: String = "test.twice"
 
@@ -119,13 +121,14 @@ private val Flooding = createAddon<String>(id = FLOODING) {
     extend(FloodedPoint, FLOODING)
     val _ = declare(FloodedPipeline)
     intercept(FloodedPipeline, FloodedPhase) { _ -> }
+    uses(Capability(FLOODED))
 }
 
 private val FloodedPhase = PipelinePhase("flooded")
 
-private val FloodedPipeline = pipelineDefinition<String, String>("test.flooded") { phase(FloodedPhase) }
+private val FloodedPipeline = pipelineDefinition<String, String>(FLOODED) { phase(FloodedPhase) }
 
-private val FloodedPoint = extensionPoint<String>("test.flooded")
+private val FloodedPoint = extensionPoint<String>(FLOODED)
 
 private val Twin = createAddon<String>(id = BASE) { start { "twin" } }
 

@@ -20,6 +20,10 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonOrigin
 import com.davils.kaddon.core.addon.SettingsProvider
 import com.davils.kaddon.core.internal.Installation
+import com.davils.kaddon.core.internal.Offered
+import com.davils.kaddon.core.internal.Offering
+import com.davils.kaddon.core.service.GrantPolicy
+import com.davils.kaddon.core.service.HostService
 import com.davils.knot.shutdown.Shutdown
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
@@ -44,6 +48,8 @@ public class HostBuilder internal constructor(private val instance: UuidV7) : Va
     private var timeouts: Timeouts? = null
     private var limits: HostLimits? = null
     private var settings: SettingsProvider = SettingsProvider.Empty
+    private var grants: GrantPolicy = GrantPolicy.DenyAll
+    private val services: MutableList<Offered<*>> = mutableListOf()
     private val addons: MutableList<Installation<*, *>> = mutableListOf()
 
     override val subject: String get() = "host"
@@ -125,6 +131,34 @@ public class HostBuilder internal constructor(private val instance: UuidV7) : Va
     }
 
     /**
+     * Decides through [policy] which capabilities the addons hold; [GrantPolicy.DenyAll] by default.
+     *
+     * @param policy the policy, code of the application, asked contained.
+     * @since 1.0.0
+     */
+    public fun grants(policy: GrantPolicy) {
+        checkOpen()
+        grants = policy
+    }
+
+    /**
+     * Offers [service] with [instance] to the addons that hold its capability. A second service of the same name and
+     * more than [Limits.MAX_SERVICES] services are refused under `services`.
+     *
+     * This is least-authority API exposure, not a sandbox; see [HostService].
+     *
+     * @param T the instance of the service.
+     * @param service the service.
+     * @param instance its instance.
+     * @since 1.0.0
+     */
+    public fun <T : Any> service(service: HostService<T>, instance: T) {
+        checkOpen()
+        if (services.size > Limits.MAX_SERVICES) return
+        services += Offered(service = service, instance = instance)
+    }
+
+    /**
      * Installs [addon] from [origin] with the configuration [configure] sets, which is validated at once; its
      * problems are reported under `addons["<id>"]`. The setup of the addon runs when the description is built, within
      * [origin]. A host built from this description owns [origin] and releases it once the addon was withdrawn.
@@ -160,6 +194,7 @@ public class HostBuilder internal constructor(private val instance: UuidV7) : Va
         shutdown = shutdown,
         logger = logger,
         settings = settings,
+        offering = Offering(grants = grants, services = services.toList()),
         installations = addons.toList(),
     )
 }

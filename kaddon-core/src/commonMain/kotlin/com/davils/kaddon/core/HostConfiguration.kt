@@ -21,7 +21,10 @@ import com.davils.kaddon.core.addon.SettingsProvider
 import com.davils.kaddon.core.internal.Assembly
 import com.davils.kaddon.core.internal.Installation
 import com.davils.kaddon.core.internal.Member
+import com.davils.kaddon.core.internal.Offered
+import com.davils.kaddon.core.internal.Offering
 import com.davils.kaddon.core.internal.Problem
+import com.davils.kaddon.core.service.GrantPolicy
 import com.davils.knot.shutdown.Shutdown
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -50,9 +53,19 @@ public class HostConfiguration internal constructor(
     public val shutdown: Shutdown?,
     public val logger: Logger,
     public val settings: SettingsProvider,
+    offering: Offering,
     installations: List<Installation<*, *>>,
 ) : Validatable {
     private val count: Int = installations.size
+
+    internal val services: List<Offered<*>> = offering.services
+
+    /**
+     * The policy that decides which capabilities the addons hold.
+     *
+     * @since 1.0.0
+     */
+    public val grants: GrantPolicy = offering.grants
 
     private val assembly: Assembly? = declaredIdentity?.takeIf { count <= limits.addons }?.let { found ->
         val recorded = installations.map { installation -> installation.record(found) }
@@ -84,6 +97,11 @@ public class HostConfiguration internal constructor(
         if (count > limits.addons) {
             fail(::addons, "must be at most ${limits.addons}, but are $count", ViolationCodes.TOO_MANY_ADDONS)
         }
+        if (services.size > Limits.MAX_SERVICES) {
+            fail(::services, "must be at most ${Limits.MAX_SERVICES}", ViolationCodes.TOO_MANY_SERVICES)
+        }
+        val repeated = services.groupBy { offered -> offered.name }.filterValues { found -> found.size > 1 }
+        each(::services, repeated) { _ -> fail("is offered more than once", ViolationCodes.DUPLICATE_SERVICE) }
         val byKey = addons.mapKeys { (id, _) -> id.value }
         each(::addons, byKey) { problems -> problems.forEach { problem -> fail(problem.message, problem.code) } }
     }

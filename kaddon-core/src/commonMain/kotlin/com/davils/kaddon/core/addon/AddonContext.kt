@@ -17,6 +17,7 @@
 package com.davils.kaddon.core.addon
 
 import com.davils.kaddon.core.HostIdentity
+import com.davils.kaddon.core.service.Services
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.shutdown.Shutdown
 import com.davils.kollect.core.MeterRegistry
@@ -34,8 +35,8 @@ import kotlin.time.TimeSource
  * here and from its dependencies, and from nowhere else; no addon reaches another one by a global, a static or a side
  * channel.
  *
- * Thread-safe. Every value is shared by all addons of the host, except [id], [scope], [logger] and [settings], which
- * belong to the addon.
+ * Thread-safe. Every value is shared by all addons of the host, except [id], [scope], [logger], [settings] and
+ * [services], which belong to the addon.
  *
  * @since 1.0.0
  */
@@ -148,4 +149,11 @@ public interface AddonContext {
      * @since 1.0.0
      */
     public val settings: Settings
+
+    /**
+     * The services of the host this addon holds the capabilities of; least-authority API exposure, not a sandbox.
+     *
+     * @since 1.0.0
+     */
+    public val services: Services
 }

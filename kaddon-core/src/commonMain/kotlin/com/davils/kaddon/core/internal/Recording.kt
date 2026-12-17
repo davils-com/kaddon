@@ -30,6 +30,7 @@ import com.davils.kaddon.core.pipeline.Pipeline
 import com.davils.kaddon.core.pipeline.PipelineCall
 import com.davils.kaddon.core.pipeline.PipelineDefinition
 import com.davils.kaddon.core.pipeline.PipelinePhase
+import com.davils.kaddon.core.service.Capability
 import com.davils.knot.shutdown.ShutdownPlanBuilder
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
@@ -56,6 +57,7 @@ internal class Recording<C : Validatable, I : Any>(
     val contributions: MutableList<Contribution<*>> = mutableListOf()
     val pipelines: MutableList<Pipeline<*, *>> = mutableListOf()
     val interceptions: MutableList<Interception<*, *>> = mutableListOf()
+    val capabilities: MutableSet<Capability> = linkedSetOf()
     val shutdowns: MutableList<ShutdownPlanBuilder<*>.(I) -> Unit> = mutableListOf()
     val starts: MutableList<suspend AddonContext.() -> I> = mutableListOf()
     val afterStarts: MutableList<suspend AddonContext.() -> Unit> = mutableListOf()
@@ -120,6 +122,10 @@ internal class Recording<C : Validatable, I : Any>(
             sequence = sequence,
             interceptor = interceptor,
         )
+    }
+
+    override fun uses(capability: Capability) {
+        if (isAdmitted()) capabilities += capability
     }
 
     override fun <T : Event> subscribe(topic: TopicKey<T>, handler: suspend (Envelope<T>) -> Unit) {

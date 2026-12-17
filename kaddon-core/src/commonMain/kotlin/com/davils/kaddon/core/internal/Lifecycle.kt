@@ -90,6 +90,7 @@ internal class Lifecycle(private val environment: Environment) {
             scope = scopeOf(member, job),
             logger = logger,
             settings = settings,
+            services = ServiceAccess(environment = environment, id = member.id, uses = member.recording.capabilities),
         )
         val failure = timed(member, StartPhase.Start, environment.timeouts.start) {
             member.bind(environment.lookup)

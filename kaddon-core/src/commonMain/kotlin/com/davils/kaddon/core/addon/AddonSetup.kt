@@ -23,6 +23,7 @@ import com.davils.kaddon.core.pipeline.Pipeline
 import com.davils.kaddon.core.pipeline.PipelineCall
 import com.davils.kaddon.core.pipeline.PipelineDefinition
 import com.davils.kaddon.core.pipeline.PipelinePhase
+import com.davils.kaddon.core.service.Capability
 import com.davils.knot.shutdown.ShutdownPlanBuilder
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
@@ -159,6 +160,15 @@ public interface AddonSetup<C : Validatable, I : Any> {
         phase: PipelinePhase,
         interceptor: suspend PipelineCall<S, X>.(subject: S) -> Unit,
     )
+
+    /**
+     * Declares that this addon uses [capability], so that [AddonContext.services] may hand it the services that need
+     * it when the grant policy of the host grants it too. A capability that is not declared is never handed out.
+     *
+     * @param capability the capability.
+     * @since 1.0.0
+     */
+    public fun uses(capability: Capability)
 
     /**
      * Consumes the events of [topic] on the event bus of the host while this addon runs: the topic is declared with

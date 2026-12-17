@@ -21,6 +21,7 @@ import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonLookup
 import com.davils.kaddon.core.addon.Settings
+import com.davils.kaddon.core.service.Services
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.shutdown.Shutdown
 import com.davils.kollect.core.MeterRegistry
@@ -39,6 +40,7 @@ internal class MemberContext(
     override val scope: CoroutineScope,
     override val logger: Logger,
     override val settings: Settings,
+    override val services: Services,
 ) : AddonContext {
     override val host: HostIdentity get() = environment.identity
     override val dispatcher: CoroutineDispatcher get() = environment.dispatcher

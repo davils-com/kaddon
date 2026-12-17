@@ -28,6 +28,7 @@ module com.davils.kaddon.core {
     exports com.davils.kaddon.core;
     exports com.davils.kaddon.core.addon;
     exports com.davils.kaddon.core.extension;
+    exports com.davils.kaddon.core.health;
     exports com.davils.kaddon.core.pipeline;
     exports com.davils.kaddon.core.service;
 }

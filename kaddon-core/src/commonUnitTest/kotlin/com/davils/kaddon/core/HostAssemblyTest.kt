@@ -29,6 +29,7 @@ import com.davils.kaddon.core.fixture.named
 import com.davils.kaddon.core.fixture.refusalsOf
 import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.core.pipeline.PipelinePhase
 import com.davils.kaddon.core.pipeline.pipelineDefinition
 import com.davils.kaddon.core.service.Capability
@@ -122,6 +123,7 @@ private val Flooding = createAddon<String>(id = FLOODING) {
     val _ = declare(FloodedPipeline)
     intercept(FloodedPipeline, FloodedPhase) { _ -> }
     uses(Capability(FLOODED))
+    health { _ -> HealthStatus.Up }
 }
 
 private val FloodedPhase = PipelinePhase("flooded")

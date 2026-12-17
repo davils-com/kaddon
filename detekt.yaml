@@ -175,6 +175,7 @@ style:
       - '**/extension/Extensions.kt'
       - '**/pipeline/PipelineResult.kt'
       - '**/service/HostService.kt'
+      - '**/health/AddonHealth.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false

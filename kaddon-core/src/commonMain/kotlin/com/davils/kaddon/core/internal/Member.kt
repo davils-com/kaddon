@@ -25,6 +25,7 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonLookup
 import com.davils.kaddon.core.addon.AddonOrigin
 import com.davils.kaddon.core.addon.AddonState
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.knot.shutdown.Shutdown
 import com.davils.knot.shutdown.ShutdownRegistration
 import com.davils.kore.core.concurrency.OnceFlag
@@ -88,6 +89,12 @@ internal class Member<C : Validatable, I : Any>(
     suspend fun stop(context: AddonContext) {
         val current = running()
         recording.stops.forEach { block -> context.block(current) }
+    }
+
+    suspend fun health(context: AddonContext): HealthStatus {
+        val current = running()
+        val statuses = recording.checks.map { check -> context.check(current) }
+        return statuses.maxOrNull() ?: HealthStatus.Up
     }
 
     fun register(shutdown: Shutdown): ShutdownRegistration? {

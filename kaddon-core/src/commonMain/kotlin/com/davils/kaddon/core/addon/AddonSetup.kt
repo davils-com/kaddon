@@ -19,6 +19,7 @@ package com.davils.kaddon.core.addon
 import com.davils.kaddon.core.HostIdentity
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.core.pipeline.Pipeline
 import com.davils.kaddon.core.pipeline.PipelineCall
 import com.davils.kaddon.core.pipeline.PipelineDefinition
@@ -160,6 +161,16 @@ public interface AddonSetup<C : Validatable, I : Any> {
         phase: PipelinePhase,
         interceptor: suspend PipelineCall<S, X>.(subject: S) -> Unit,
     )
+
+    /**
+     * Declares a check of the health of this addon, which [com.davils.kaddon.core.Host.health] runs while the addon
+     * runs, contained, within the origin of the addon and within the health timeout of the host. A check that fails or
+     * does not end in time reports [HealthStatus.Down]; of several checks the worst status counts.
+     *
+     * @param check reports the health, with the instance of the addon.
+     * @since 1.0.0
+     */
+    public fun health(check: suspend AddonContext.(instance: I) -> HealthStatus)
 
     /**
      * Declares that this addon uses [capability], so that [AddonContext.services] may hand it the services that need

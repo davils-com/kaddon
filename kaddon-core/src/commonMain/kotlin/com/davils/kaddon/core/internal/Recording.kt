@@ -26,6 +26,7 @@ import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.Dependency
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.core.pipeline.Pipeline
 import com.davils.kaddon.core.pipeline.PipelineCall
 import com.davils.kaddon.core.pipeline.PipelineDefinition
@@ -58,6 +59,7 @@ internal class Recording<C : Validatable, I : Any>(
     val pipelines: MutableList<Pipeline<*, *>> = mutableListOf()
     val interceptions: MutableList<Interception<*, *>> = mutableListOf()
     val capabilities: MutableSet<Capability> = linkedSetOf()
+    val checks: MutableList<suspend AddonContext.(I) -> HealthStatus> = mutableListOf()
     val shutdowns: MutableList<ShutdownPlanBuilder<*>.(I) -> Unit> = mutableListOf()
     val starts: MutableList<suspend AddonContext.() -> I> = mutableListOf()
     val afterStarts: MutableList<suspend AddonContext.() -> Unit> = mutableListOf()
@@ -122,6 +124,10 @@ internal class Recording<C : Validatable, I : Any>(
             sequence = sequence,
             interceptor = interceptor,
         )
+    }
+
+    override fun health(check: suspend AddonContext.(instance: I) -> HealthStatus) {
+        if (isAdmitted()) checks += check
     }
 
     override fun uses(capability: Capability) {

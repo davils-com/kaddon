@@ -21,6 +21,8 @@ import com.davils.kaddon.core.StartPhase
 import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.AddonState
 import com.davils.kaddon.core.addon.Settings
+import com.davils.kaddon.core.health.AddonHealth
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.shutdown.ShutdownRegistration
 import com.davils.kore.core.failure.attempted
@@ -73,6 +75,13 @@ internal class Lifecycle(private val environment: Environment) {
         val cause = outcome?.exceptionOrNull()
         if (outcome != null && cause == null) return
         environment.log.releaseFailed(member.id, cause?.let { found -> found::class })
+    }
+
+    suspend fun health(member: Member<*, *>): AddonHealth {
+        val state = member.state
+        val activity = member.active?.takeIf { state == AddonState.Running }
+        val status = activity?.let { found -> checked(member, found) }
+        return AddonHealth(addon = member.id, status = status ?: HealthStatus.Down, state = state)
     }
 
     fun withdraw(member: Member<*, *>) {
@@ -141,6 +150,13 @@ internal class Lifecycle(private val environment: Environment) {
             withContext(callbackContext(member)) { attempted { member.stop(context) } }
         }
         return outcome?.isSuccess == true
+    }
+
+    private suspend fun checked(member: Member<*, *>, activity: Activity): HealthStatus {
+        val outcome = withTimeoutOrNull(environment.timeouts.health) {
+            withContext(callbackContext(member)) { attempted { member.health(activity.context) } }
+        }
+        return outcome?.getOrNull() ?: HealthStatus.Down
     }
 
     private suspend fun cancel(job: Job): Int {

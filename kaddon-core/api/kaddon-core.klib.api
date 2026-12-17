@@ -33,6 +33,18 @@ final enum class com.davils.kaddon.core.extension/Cardinality : kotlin/Enum<com.
     final fun values(): kotlin/Array<com.davils.kaddon.core.extension/Cardinality> // com.davils.kaddon.core.extension/Cardinality.values|values#static(){}[0]
 }
 
+final enum class com.davils.kaddon.core.health/HealthStatus : kotlin/Enum<com.davils.kaddon.core.health/HealthStatus> { // com.davils.kaddon.core.health/HealthStatus|null[0]
+    enum entry Degraded // com.davils.kaddon.core.health/HealthStatus.Degraded|null[0]
+    enum entry Down // com.davils.kaddon.core.health/HealthStatus.Down|null[0]
+    enum entry Up // com.davils.kaddon.core.health/HealthStatus.Up|null[0]
+
+    final val entries // com.davils.kaddon.core.health/HealthStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.core.health/HealthStatus> // com.davils.kaddon.core.health/HealthStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.core.health/HealthStatus // com.davils.kaddon.core.health/HealthStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.core.health/HealthStatus> // com.davils.kaddon.core.health/HealthStatus.values|values#static(){}[0]
+}
+
 final enum class com.davils.kaddon.core.pipeline/FailurePolicy : kotlin/Enum<com.davils.kaddon.core.pipeline/FailurePolicy> { // com.davils.kaddon.core.pipeline/FailurePolicy|null[0]
     enum entry Isolate // com.davils.kaddon.core.pipeline/FailurePolicy.Isolate|null[0]
     enum entry Propagate // com.davils.kaddon.core.pipeline/FailurePolicy.Propagate|null[0]
@@ -110,6 +122,7 @@ abstract interface <#A: com.davils.kore.core.validation/Validatable, #B: kotlin/
     abstract fun <#A1: kotlin/Any> optional(com.davils.kaddon.core.addon/Addon<*, *, #A1>): com.davils.kaddon.core.addon/Dependency<#A1?> // com.davils.kaddon.core.addon/AddonSetup.optional|optional(com.davils.kaddon.core.addon.Addon<*,*,0:0>){0§<kotlin.Any>}[0]
     abstract fun <#A1: kotlin/Any> requires(com.davils.kaddon.core.addon/Addon<*, *, #A1>): com.davils.kaddon.core.addon/Dependency<#A1> // com.davils.kaddon.core.addon/AddonSetup.requires|requires(com.davils.kaddon.core.addon.Addon<*,*,0:0>){0§<kotlin.Any>}[0]
     abstract fun <#A1: kotlin/Any> requires(com.davils.kaddon.core.addon/AddonId, kotlin.reflect/KClass<#A1>): com.davils.kaddon.core.addon/Dependency<#A1> // com.davils.kaddon.core.addon/AddonSetup.requires|requires(com.davils.kaddon.core.addon.AddonId;kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+    abstract fun health(kotlin.coroutines/SuspendFunction2<com.davils.kaddon.core.addon/AddonContext, #B, com.davils.kaddon.core.health/HealthStatus>) // com.davils.kaddon.core.addon/AddonSetup.health|health(kotlin.coroutines.SuspendFunction2<com.davils.kaddon.core.addon.AddonContext,1:1,com.davils.kaddon.core.health.HealthStatus>){}[0]
     abstract fun shutdown(kotlin/Function2<com.davils.knot.shutdown/ShutdownPlanBuilder<*>, #B, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.shutdown|shutdown(kotlin.Function2<com.davils.knot.shutdown.ShutdownPlanBuilder<*>,1:1,kotlin.Unit>){}[0]
     abstract fun start(kotlin.coroutines/SuspendFunction1<com.davils.kaddon.core.addon/AddonContext, #B>) // com.davils.kaddon.core.addon/AddonSetup.start|start(kotlin.coroutines.SuspendFunction1<com.davils.kaddon.core.addon.AddonContext,1:1>){}[0]
     abstract fun started(kotlin.coroutines/SuspendFunction1<com.davils.kaddon.core.addon/AddonContext, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.started|started(kotlin.coroutines.SuspendFunction1<com.davils.kaddon.core.addon.AddonContext,kotlin.Unit>){}[0]
@@ -699,6 +712,30 @@ final class com.davils.kaddon.core.addon/UnconfiguredBuilder : com.davils.kore.c
     constructor <init>() // com.davils.kaddon.core.addon/UnconfiguredBuilder.<init>|<init>(){}[0]
 }
 
+final class com.davils.kaddon.core.health/AddonHealth { // com.davils.kaddon.core.health/AddonHealth|null[0]
+    final val addon // com.davils.kaddon.core.health/AddonHealth.addon|{}addon[0]
+        final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.health/AddonHealth.addon.<get-addon>|<get-addon>(){}[0]
+    final val state // com.davils.kaddon.core.health/AddonHealth.state|{}state[0]
+        final fun <get-state>(): com.davils.kaddon.core.addon/AddonState // com.davils.kaddon.core.health/AddonHealth.state.<get-state>|<get-state>(){}[0]
+    final val status // com.davils.kaddon.core.health/AddonHealth.status|{}status[0]
+        final fun <get-status>(): com.davils.kaddon.core.health/HealthStatus // com.davils.kaddon.core.health/AddonHealth.status.<get-status>|<get-status>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.health/AddonHealth.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.core.health/AddonHealth.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core.health/AddonHealth.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core.health/HealthReport { // com.davils.kaddon.core.health/HealthReport|null[0]
+    final val addons // com.davils.kaddon.core.health/HealthReport.addons|{}addons[0]
+        final fun <get-addons>(): kotlin.collections/List<com.davils.kaddon.core.health/AddonHealth> // com.davils.kaddon.core.health/HealthReport.addons.<get-addons>|<get-addons>(){}[0]
+    final val status // com.davils.kaddon.core.health/HealthReport.status|{}status[0]
+        final fun <get-status>(): com.davils.kaddon.core.health/HealthStatus // com.davils.kaddon.core.health/HealthReport.status.<get-status>|<get-status>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.health/HealthReport.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.core.health/HealthReport.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core.health/HealthReport.toString|toString(){}[0]
+}
+
 final class com.davils.kaddon.core.service/GrantPolicyBuilder { // com.davils.kaddon.core.service/GrantPolicyBuilder|null[0]
     final fun allow(com.davils.kaddon.core.addon/AddonId, com.davils.kaddon.core.service/Capability) // com.davils.kaddon.core.service/GrantPolicyBuilder.allow|allow(com.davils.kaddon.core.addon.AddonId;com.davils.kaddon.core.service.Capability){}[0]
 }
@@ -722,6 +759,7 @@ final class com.davils.kaddon.core/Host { // com.davils.kaddon.core/Host|null[0]
         final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.core/HostState> // com.davils.kaddon.core/Host.state.<get-state>|<get-state>(){}[0]
 
     final fun toString(): kotlin/String // com.davils.kaddon.core/Host.toString|toString(){}[0]
+    final suspend fun health(): com.davils.kaddon.core.health/HealthReport // com.davils.kaddon.core/Host.health|health(){}[0]
     final suspend fun start(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.core/StartFailure> // com.davils.kaddon.core/Host.start|start(){}[0]
     final suspend fun stop(com.davils.knot.shutdown/ShutdownReason = ...): com.davils.knot.shutdown.report/ShutdownReport // com.davils.kaddon.core/Host.stop|stop(com.davils.knot.shutdown.ShutdownReason){}[0]
 }

@@ -18,6 +18,11 @@ package com.davils.kaddon.core
 
 import com.davils.kaddon.core.addon.AddonHandle
 import com.davils.kaddon.core.addon.AddonLookup
+import com.davils.kaddon.core.addon.AddonSetup
+import com.davils.kaddon.core.addon.AddonState
+import com.davils.kaddon.core.health.AddonHealth
+import com.davils.kaddon.core.health.HealthReport
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.core.internal.Environment
 import com.davils.kaddon.core.internal.Lifecycle
 import com.davils.kaddon.core.internal.Member
@@ -33,6 +38,9 @@ import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -186,6 +194,24 @@ public class Host internal constructor(
         shutdown.initiate(reason)
 
     /**
+     * Checks the health of every addon concurrently, as [AddonSetup.health] describes, and reports it with the health
+     * of the host. It takes no lock and waits at most the health timeout of the host.
+     *
+     * @return the report.
+     * @since 1.0.0
+     */
+    public suspend fun health(): HealthReport {
+        val members = environment.topology.members
+        val addons = coroutineScope {
+            members.map { member -> async { lifecycle.health(member) } }.awaitAll()
+        }
+        val contributions = addons.map { health -> health.contribution() }
+        val worst = contributions.maxOrNull() ?: HealthStatus.Up
+        val status = worst.takeIf { stateFlow.value == HostState.Running } ?: HealthStatus.Down
+        return HealthReport(status = status, addons = addons)
+    }
+
+    /**
      * Shows the identity and the state of the host.
      *
      * @return the host as text.
@@ -264,5 +290,10 @@ public class Host internal constructor(
 
     private companion object {
         private val STOPPED: HostState = HostState.Stopped
+
+        private fun AddonHealth.contribution(): HealthStatus {
+            if (state == AddonState.Failed) return HealthStatus.Degraded
+            return status
+        }
     }
 }

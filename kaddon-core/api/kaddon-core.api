@@ -7,6 +7,7 @@ public final class com/davils/kaddon/core/Host {
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun health (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun stop (Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun stop$default (Lcom/davils/kaddon/core/Host;Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -470,6 +471,7 @@ public abstract interface class com/davils/kaddon/core/addon/AddonSetup {
 	public abstract fun getConfiguration ()Lcom/davils/kore/core/validation/Validatable;
 	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
 	public abstract fun getId-nnLEHfM ()Ljava/lang/String;
+	public abstract fun health (Lkotlin/jvm/functions/Function3;)V
 	public abstract fun intercept-2n3lZpc (Lcom/davils/kaddon/core/pipeline/PipelineDefinition;Ljava/lang/String;Lkotlin/jvm/functions/Function3;)V
 	public abstract fun optional (Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Dependency;
 	public abstract fun requires (Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Dependency;
@@ -640,6 +642,32 @@ public final class com/davils/kaddon/core/extension/Extensions {
 	public final fun getPoint ()Ljava/lang/String;
 	public final fun getValues ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/health/AddonHealth {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getState ()Lcom/davils/kaddon/core/addon/AddonState;
+	public final fun getStatus ()Lcom/davils/kaddon/core/health/HealthStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/health/HealthReport {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddons ()Ljava/util/List;
+	public final fun getStatus ()Lcom/davils/kaddon/core/health/HealthStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/health/HealthStatus : java/lang/Enum {
+	public static final field Degraded Lcom/davils/kaddon/core/health/HealthStatus;
+	public static final field Down Lcom/davils/kaddon/core/health/HealthStatus;
+	public static final field Up Lcom/davils/kaddon/core/health/HealthStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/core/health/HealthStatus;
+	public static fun values ()[Lcom/davils/kaddon/core/health/HealthStatus;
 }
 
 public final class com/davils/kaddon/core/pipeline/FailurePolicy : java/lang/Enum {

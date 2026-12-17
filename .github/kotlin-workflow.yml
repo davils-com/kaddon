@@ -28,18 +28,21 @@ check:
       - ":kaddon-manifest:clean"
       - ":kaddon-archive:clean"
       - ":kaddon-loader:clean"
+      - ":kaddon-remote:clean"
       - ":kaddon-testing:clean"
     tasks:
       - ":kaddon-core:jvmJar"
       - ":kaddon-manifest:jvmJar"
       - ":kaddon-archive:jar"
       - ":kaddon-loader:jar"
+      - ":kaddon-remote:jvmJar"
       - ":kaddon-testing:jvmJar"
     artifacts:
       - "kaddon-core/build/libs/*.jar"
       - "kaddon-manifest/build/libs/*.jar"
       - "kaddon-archive/build/libs/*.jar"
       - "kaddon-loader/build/libs/*.jar"
+      - "kaddon-remote/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.jar"
 
 policy:
@@ -75,6 +78,7 @@ publish:
     - ":kaddon-manifest:publishAllPublicationsToDavilsRepository"
     - ":kaddon-archive:publishAllPublicationsToDavilsRepository"
     - ":kaddon-loader:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-remote:publishAllPublicationsToDavilsRepository"
     - ":kaddon-testing:publishAllPublicationsToDavilsRepository"
 
 snapshot:
@@ -128,6 +132,24 @@ release:
       - path: com/davils/kaddon-loader
         artifact: kaddon-loader
         task: ":kaddon-loader:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kaddon-remote-jvm
+        artifact: kaddon-remote-jvm
+        task: ":kaddon-remote:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kaddon-remote-wasm-js
+        artifact: kaddon-remote-wasm-js
+        task: ":kaddon-remote:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaddon-remote-linuxx64
+        artifact: kaddon-remote-linuxx64
+        task: ":kaddon-remote:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-remote-macosarm64
+        artifact: kaddon-remote-macosarm64
+        task: ":kaddon-remote:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-remote-mingwx64
+        artifact: kaddon-remote-mingwx64
+        task: ":kaddon-remote:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-remote
+        artifact: kaddon-remote
+        task: ":kaddon-remote:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kaddon-testing-jvm
         artifact: kaddon-testing-jvm
         task: ":kaddon-testing:publishJvmPublicationToDavilsRepository"
@@ -154,6 +176,8 @@ release:
       - "kaddon-manifest/build/libs/*.klib"
       - "kaddon-archive/build/libs/*.jar"
       - "kaddon-loader/build/libs/*.jar"
+      - "kaddon-remote/build/libs/*.jar"
+      - "kaddon-remote/build/libs/*.klib"
       - "kaddon-testing/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.klib"
   github-release:

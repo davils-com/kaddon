@@ -55,6 +55,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   space that is retained after the release timeout. Every refusal is a typed `ArchiveLoadFailure`. A class space
   separates what an addon can see and link against; it is not a sandbox. `Host.scope` and `Host.timeSource` hand
   out the scope and the time source of a host for such tools.
+- **The wire between a host and an addon process in `kaddon-remote`.** Messages travel as frames with a four-byte
+  big-endian length whose limit is checked before a byte is allocated, encoded as canonical CBOR with the strict and
+  bounded codec of krypt-cose and read by a hand-written decoder that refuses unknown, duplicate, missing and
+  mistyped keys, every non-canonical encoding and every value beyond `Limits` with a typed `ProtocolFailure` and never
+  throws. `hostSession` and `agentSession` run over any `Connection`: a handshake with the version of the protocol
+  and a token compared in constant time, the archive in parts checked against its SHA-256 digest, settings, start,
+  stop, health checks, calls on typed `RemoteChannel`s with correlation, in-flight limits and timeouts on the clock
+  of the host, typed notifications on `NotificationChannel`s with a bounded buffer that drops or closes, and log
+  records with a rate limit. Every violation closes the session or is dropped and counted by its `ViolationPolicy`,
+  and the sessions publish events on `kaddon.remote`, measure through kollect and log through kore-kheck, showing
+  types, ids, counts and states, never a token, a payload or a setting.
 - **Test support in `kaddon-testing`.** `testHost` creates a host with a fixed identity; `RecordingLogger`,
   `RecordingTracer`, `recorderOf` and `MapSettings` record what a host logs, traces and publishes and hand it
   settings; `recordingAddon` records the setup, start and stop of addons in a `LifecycleRecorder`; `TestManifests`

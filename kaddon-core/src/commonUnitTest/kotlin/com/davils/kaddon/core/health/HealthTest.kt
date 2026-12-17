@@ -22,8 +22,8 @@ import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.fixture.RecordingOrigin
 import com.davils.kaddon.core.fixture.checkEquality
 import com.davils.kaddon.core.fixture.markOfCaller
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.testHost
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred

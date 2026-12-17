@@ -23,13 +23,13 @@ import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.UnconfiguredBuilder
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.fixture.checkEquality
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
 import com.davils.kaddon.core.internal.LiveSlot
 import com.davils.kaddon.core.internal.Offering
 import com.davils.kaddon.core.internal.Slot
 import com.davils.kaddon.core.internal.nameOf
 import com.davils.kaddon.core.service.GrantPolicy
+import com.davils.kaddon.testing.testHost
 import com.davils.knot.failure.failures
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.trace.Tracer

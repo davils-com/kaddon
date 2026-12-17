@@ -18,11 +18,11 @@ package com.davils.kaddon.core
 
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.fixture.HOST_NAME
-import com.davils.kaddon.core.fixture.LoggedRecord
-import com.davils.kaddon.core.fixture.RecordingLogger
 import com.davils.kaddon.core.fixture.ThrowingLogger
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.LoggedRecord
+import com.davils.kaddon.testing.RecordingLogger
+import com.davils.kaddon.testing.testHost
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.LoggerName

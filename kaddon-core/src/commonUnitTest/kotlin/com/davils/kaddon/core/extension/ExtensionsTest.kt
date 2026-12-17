@@ -23,8 +23,8 @@ import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.fixture.keyOf
 import com.davils.kaddon.core.fixture.named
 import com.davils.kaddon.core.fixture.refusalsOf
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.testHost
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe

@@ -17,8 +17,8 @@
 package com.davils.kaddon.core.addon
 
 import com.davils.kaddon.core.fixture.Seen
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.testHost
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.MutableStateFlow

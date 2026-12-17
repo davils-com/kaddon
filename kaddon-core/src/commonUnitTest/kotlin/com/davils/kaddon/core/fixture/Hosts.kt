@@ -16,20 +16,15 @@
 
 package com.davils.kaddon.core.fixture
 
-import com.davils.kaddon.core.Host
 import com.davils.kaddon.core.HostBuilder
-import com.davils.kaddon.core.kaddon
-import com.davils.kore.core.identity.UuidV7
-import com.davils.kore.core.version.SemanticVersion
+import com.davils.kaddon.testing.TestHosts
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 
-internal const val HOST_NAME: String = "atlas"
-internal const val HOST_VERSION: String = "1.4.0"
-internal const val HOST_INSTANCE: String = "019ad1e0-0000-7000-8000-000000000001"
+internal const val HOST_NAME: String = TestHosts.NAME
 
 internal fun testDispatcher(dispatcher: CoroutineDispatcher = Dispatchers.Unconfined): CoroutineDispatcher = dispatcher
 
@@ -47,16 +42,7 @@ internal suspend fun withScope(
 
 internal fun HostBuilder.named() {
     identity {
-        name = HOST_NAME
-        version = SemanticVersion.parse(HOST_VERSION)
+        name = TestHosts.NAME
+        version = TestHosts.VERSION
     }
-}
-
-internal fun testHost(
-    scope: CoroutineScope,
-    dispatcher: CoroutineDispatcher = Dispatchers.Default,
-    configure: HostBuilder.() -> Unit,
-): Host = kaddon(scope = scope, dispatcher = dispatcher, instances = { UuidV7.parse(HOST_INSTANCE) }) {
-    named()
-    configure()
 }

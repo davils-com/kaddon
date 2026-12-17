@@ -23,13 +23,13 @@ import com.davils.kaddon.core.ViolationCodes
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.fixture.HOST_NAME
-import com.davils.kaddon.core.fixture.RecordingLogger
 import com.davils.kaddon.core.fixture.checkEquality
 import com.davils.kaddon.core.fixture.named
-import com.davils.kaddon.core.fixture.recorderOf
 import com.davils.kaddon.core.fixture.refusalsOf
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.RecordingLogger
+import com.davils.kaddon.testing.recorderOf
+import com.davils.kaddon.testing.testHost
 import com.davils.konfetti.core.TopicKey
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kore.core.identity.UuidV7

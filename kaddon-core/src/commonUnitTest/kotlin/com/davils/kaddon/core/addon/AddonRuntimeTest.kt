@@ -17,12 +17,12 @@
 package com.davils.kaddon.core.addon
 
 import com.davils.kaddon.core.StartFailure
-import com.davils.kaddon.core.fixture.MapSettings
 import com.davils.kaddon.core.fixture.Ping
-import com.davils.kaddon.core.fixture.RecordingLogger
-import com.davils.kaddon.core.fixture.recorderOf
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.MapSettings
+import com.davils.kaddon.testing.RecordingLogger
+import com.davils.kaddon.testing.recorderOf
+import com.davils.kaddon.testing.testHost
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull

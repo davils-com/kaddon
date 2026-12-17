@@ -20,9 +20,9 @@ import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonState
 import com.davils.kaddon.core.addon.createAddon
-import com.davils.kaddon.core.fixture.recorderOf
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.recorderOf
+import com.davils.kaddon.testing.testHost
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull

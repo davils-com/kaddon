@@ -23,16 +23,16 @@ import com.davils.kaddon.core.fixture.Base
 import com.davils.kaddon.core.fixture.CallPhase
 import com.davils.kaddon.core.fixture.Calls
 import com.davils.kaddon.core.fixture.HOST_NAME
-import com.davils.kaddon.core.fixture.RecordingTracer
 import com.davils.kaddon.core.fixture.Trail
 import com.davils.kaddon.core.fixture.plugin
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.valuesOf
 import com.davils.kaddon.core.fixture.withScope
 import com.davils.kaddon.core.pipeline.PipelineResult
 import com.davils.kaddon.core.service.Capability
 import com.davils.kaddon.core.service.Services
 import com.davils.kaddon.core.service.hostService
+import com.davils.kaddon.testing.RecordingTracer
+import com.davils.kaddon.testing.testHost
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.trace.SpanOutcome
 import com.davils.kore.core.outcome.getOrNull
@@ -133,15 +133,15 @@ class HostTelemetryTest : FunSpec({
                 host.stop()
                 registry.valuesOf("kaddon.addon.stop.duration") shouldBe mapOf(listOf(HOST_NAME, "clean") to FOUR_TIMES)
                 registry.valuesOf(ADDONS)[listOf(HOST_NAME, "stopped")] shouldBe THRICE
-                val spans = tracer.spans.value
+                val spans = tracer.spans
                 val started = spans.filter { span -> span.operation == "kaddon.addon.start" }
-                started.map { span -> span.attributes.value["kaddon.addon"] } shouldBe
+                started.map { span -> span.attributes["kaddon.addon"] } shouldBe
                     listOf(BASE, SEEKER, PLUGIN, FAILING, "test.broken")
-                started.map { span -> span.outcome.value } shouldBe
+                started.map { span -> span.outcome } shouldBe
                     listOf(SpanOutcome.Ok, SpanOutcome.Ok, SpanOutcome.Ok, SpanOutcome.Ok, SpanOutcome.Error)
                 val executed = spans.filter { span -> span.operation == EXECUTE_SPAN }
-                executed.map { span -> span.outcome.value } shouldBe listOf(SpanOutcome.Ok, SpanOutcome.Error)
-                executed.map { span -> span.attributes.value["kaddon.pipeline"] } shouldBe listOf(CALLS, CALLS)
+                executed.map { span -> span.outcome } shouldBe listOf(SpanOutcome.Ok, SpanOutcome.Error)
+                executed.map { span -> span.attributes["kaddon.pipeline"] } shouldBe listOf(CALLS, CALLS)
             }
         }
 
@@ -163,8 +163,8 @@ class HostTelemetryTest : FunSpec({
                 val running = scope.launch { val _ = board.calls.execute(REQUEST, Trail()) }
                 entered.await()
                 running.cancelAndJoin()
-                val executed = tracer.spans.value.filter { span -> span.operation == EXECUTE_SPAN }
-                executed.map { span -> span.outcome.value } shouldBe listOf(SpanOutcome.Error)
+                val executed = tracer.spans.filter { span -> span.operation == EXECUTE_SPAN }
+                executed.map { span -> span.outcome } shouldBe listOf(SpanOutcome.Error)
                 registry.valuesOf(EXECUTIONS) shouldBe
                     mapOf(listOf(HOST_NAME, CALLS, FAILED) to ONCE)
                 host.stop()

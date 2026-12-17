@@ -45,5 +45,5 @@ val testConfigurations: Set<String> = setOf(
 )
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
-    dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))
+    dependencies.add(project.dependencies.project(":kaddon-testing"))
 }

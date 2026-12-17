@@ -27,12 +27,12 @@ import com.davils.kaddon.core.fixture.GreetingBuilder
 import com.davils.kaddon.core.fixture.keyOf
 import com.davils.kaddon.core.fixture.named
 import com.davils.kaddon.core.fixture.refusalsOf
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.core.pipeline.PipelinePhase
 import com.davils.kaddon.core.pipeline.pipelineDefinition
 import com.davils.kaddon.core.service.Capability
+import com.davils.kaddon.testing.testHost
 import com.davils.kore.core.identity.UuidV7
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.validation.report.ValidationException

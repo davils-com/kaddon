@@ -22,10 +22,10 @@ import com.davils.kaddon.core.addon.AddonState
 import com.davils.kaddon.core.addon.createAddon
 import com.davils.kaddon.core.fixture.HOST_NAME
 import com.davils.kaddon.core.fixture.Watched
-import com.davils.kaddon.core.fixture.recorderOf
 import com.davils.kaddon.core.fixture.testDispatcher
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.recorderOf
+import com.davils.kaddon.testing.testHost
 import com.davils.knot.failure.failures
 import com.davils.knot.shutdown.shutdown
 import com.davils.kollect.core.trace.Tracer

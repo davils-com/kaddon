@@ -26,9 +26,9 @@ import com.davils.kaddon.core.fixture.GreetingBuilder
 import com.davils.kaddon.core.fixture.RecordingOrigin
 import com.davils.kaddon.core.fixture.Trail
 import com.davils.kaddon.core.fixture.plugin
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
 import com.davils.kaddon.core.pipeline.PipelineResult
+import com.davils.kaddon.testing.testHost
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec

@@ -21,15 +21,15 @@ import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.ViolationCodes
 import com.davils.kaddon.core.fixture.BrokenOrigin
 import com.davils.kaddon.core.fixture.Ping
-import com.davils.kaddon.core.fixture.RecordingLogger
 import com.davils.kaddon.core.fixture.RecordingOrigin
 import com.davils.kaddon.core.fixture.keyOf
 import com.davils.kaddon.core.fixture.markOfCaller
 import com.davils.kaddon.core.fixture.markOfScope
 import com.davils.kaddon.core.fixture.named
 import com.davils.kaddon.core.fixture.refusalsOf
-import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.testing.RecordingLogger
+import com.davils.kaddon.testing.testHost
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull

@@ -100,9 +100,14 @@ internal class HostLog(private val root: Logger, private val identity: HostIdent
     fun releaseFailed(id: AddonId, cause: KClass<out Throwable>?) {
         write(LogLevel.Warn) {
             addon(id)
-            field(name = CAUSE, value = cause?.let(::nameOf) ?: TIMED_OUT)
+            field(name = CAUSE, value = shownCause(cause))
             "The origin of an addon could not be released"
         }
+    }
+
+    private fun shownCause(cause: KClass<out Throwable>?): String {
+        val found = cause ?: return TIMED_OUT
+        return nameOf(found)
     }
 
     private inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {

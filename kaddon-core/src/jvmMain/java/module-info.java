@@ -27,4 +27,5 @@ module com.davils.kaddon.core {
 
     exports com.davils.kaddon.core;
     exports com.davils.kaddon.core.addon;
+    exports com.davils.kaddon.core.extension;
 }

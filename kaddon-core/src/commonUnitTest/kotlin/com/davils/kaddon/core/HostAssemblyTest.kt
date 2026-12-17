@@ -18,7 +18,10 @@ package com.davils.kaddon.core
 
 import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.addon.AddonSetup
+import com.davils.kaddon.core.addon.Unconfigured
 import com.davils.kaddon.core.addon.createAddon
+import com.davils.kaddon.core.extension.extensionPoint
 import com.davils.kaddon.core.fixture.Greeting
 import com.davils.kaddon.core.fixture.GreetingBuilder
 import com.davils.kaddon.core.fixture.keyOf
@@ -35,6 +38,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -109,7 +113,11 @@ private val Flooding = createAddon<String>(id = FLOODING) {
     subscribe(HostEvent.TOPIC) { }
     val _ = optional(Base)
     val _ = requires(Base)
+    val _ = declare(FloodedPoint)
+    extend(FloodedPoint, FLOODING)
 }
+
+private val FloodedPoint = extensionPoint<String>("test.flooded")
 
 private val Twin = createAddon<String>(id = BASE) { start { "twin" } }
 
@@ -355,6 +363,21 @@ class HostAssemblyTest : FunSpec({
             val _ = builder.build()
             shouldThrow<IllegalStateException> { builder.install(Base) }
             shouldThrow<IllegalStateException> { builder.shutdown = null }
+        }
+
+        test("refuses a declaration of an addon once its setup ran") {
+            val captured = MutableStateFlow<AddonSetup<Unconfigured, String>?>(null)
+            val capturing = createAddon<String>(id = "test.capturing") {
+                captured.value = this
+                start { "capturing" }
+            }
+            val _ = refusalsOf {
+                named()
+                install(capturing)
+            }
+            val setup = checkNotNull(captured.value)
+            shouldThrow<IllegalStateException> { setup.started { } }
+            setup.toString() shouldBe "AddonSetup(test.capturing)"
         }
     }
 })

@@ -458,6 +458,9 @@ public final class com/davils/kaddon/core/addon/AddonOrigin$Code : com/davils/ka
 }
 
 public abstract interface class com/davils/kaddon/core/addon/AddonSetup {
+	public abstract fun declare (Lcom/davils/kaddon/core/extension/ExtensionPoint;)Lcom/davils/kaddon/core/extension/Extensions;
+	public abstract fun extend (Lcom/davils/kaddon/core/extension/ExtensionPoint;Ljava/lang/Object;I)V
+	public static synthetic fun extend$default (Lcom/davils/kaddon/core/addon/AddonSetup;Lcom/davils/kaddon/core/extension/ExtensionPoint;Ljava/lang/Object;IILjava/lang/Object;)V
 	public abstract fun getConfiguration ()Lcom/davils/kore/core/validation/Validatable;
 	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
 	public abstract fun getId-nnLEHfM ()Ljava/lang/String;
@@ -523,5 +526,111 @@ public final class com/davils/kaddon/core/addon/Unconfigured : com/davils/kore/c
 public final class com/davils/kaddon/core/addon/UnconfiguredBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public fun <init> ()V
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+}
+
+public final class com/davils/kaddon/core/extension/Cardinality : java/lang/Enum {
+	public static final field Multiple Lcom/davils/kaddon/core/extension/Cardinality;
+	public static final field Single Lcom/davils/kaddon/core/extension/Cardinality;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/core/extension/Cardinality;
+	public static fun values ()[Lcom/davils/kaddon/core/extension/Cardinality;
+}
+
+public final class com/davils/kaddon/core/extension/Extension {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getOrder ()I
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/extension/ExtensionEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/core/extension/ExtensionEvent$Companion;
+	public abstract fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public abstract fun getPoint ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionEvent$Added : com/davils/kaddon/core/extension/ExtensionEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun getPoint ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionEvent$Removed : com/davils/kaddon/core/extension/ExtensionEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun getPoint ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionPoint : com/davils/kore/core/validation/Validatable {
+	public final fun getCardinality ()Lcom/davils/kaddon/core/extension/Cardinality;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getType ()Lkotlin/reflect/KClass;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionPointBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getCardinality ()Lcom/davils/kaddon/core/extension/Cardinality;
+	public final fun key (Lkotlin/jvm/functions/Function1;)V
+	public final fun setCardinality (Lcom/davils/kaddon/core/extension/Cardinality;)V
+}
+
+public abstract class com/davils/kaddon/core/extension/ExtensionRefusal {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPoint ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionRefusal$DuplicateKey : com/davils/kaddon/core/extension/ExtensionRefusal {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getKey ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionRefusal$DuplicatePoint : com/davils/kaddon/core/extension/ExtensionRefusal {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionRefusal$LimitReached : com/davils/kaddon/core/extension/ExtensionRefusal {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun getLimit ()I
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionRefusal$SingleTaken : com/davils/kaddon/core/extension/ExtensionRefusal {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionRefusal$UnknownPoint : com/davils/kaddon/core/extension/ExtensionRefusal {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/davils/kaddon/core/extension/ExtensionRefusal$WrongType : com/davils/kaddon/core/extension/ExtensionRefusal {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/davils/kaddon/core/extension/Extensions {
+	public final fun getPoint ()Ljava/lang/String;
+	public final fun getValues ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun toString ()Ljava/lang/String;
 }
 

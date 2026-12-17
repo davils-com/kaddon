@@ -170,6 +170,24 @@ class HostLifecycleTest : FunSpec({
             }
         }
 
+        test("stops at the next addon once the shutdown began") {
+            withScope { scope ->
+                val initiating = createAddon<String>(id = "test.initiating") {
+                    start {
+                        val _ = scope.launch(start = CoroutineStart.UNDISPATCHED) { shutdown.initiate() }
+                        "initiating"
+                    }
+                }
+                val host = testHost(scope) {
+                    install(initiating)
+                    install(Base)
+                }
+                host.start() shouldBe Outcome.Failure(StartFailure.ShuttingDown)
+                host.stop()
+                host.state.value shouldBe HostState.Failed
+            }
+        }
+
         test("is refused once the shutdown began") {
             withScope { scope ->
                 val external = shutdown(scope)

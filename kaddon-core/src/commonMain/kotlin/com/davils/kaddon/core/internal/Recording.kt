@@ -24,6 +24,8 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonLookup
 import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.Dependency
+import com.davils.kaddon.core.extension.ExtensionPoint
+import com.davils.kaddon.core.extension.Extensions
 import com.davils.knot.shutdown.ShutdownPlanBuilder
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
@@ -46,6 +48,8 @@ internal class Recording<C : Validatable, I : Any>(
     val needs: MutableList<Need> = mutableListOf()
     val bindings: MutableList<Binding> = mutableListOf()
     val subscriptions: MutableList<Subscription<*>> = mutableListOf()
+    val points: MutableList<DeclaredPoint<*>> = mutableListOf()
+    val contributions: MutableList<Contribution<*>> = mutableListOf()
     val shutdowns: MutableList<ShutdownPlanBuilder<*>.(I) -> Unit> = mutableListOf()
     val starts: MutableList<suspend AddonContext.() -> I> = mutableListOf()
     val afterStarts: MutableList<suspend AddonContext.() -> Unit> = mutableListOf()
@@ -65,6 +69,28 @@ internal class Recording<C : Validatable, I : Any>(
         val slot = LiveSlot(addon)
         if (isAdmitted()) bindings += Binding(bind = slot::bind, clear = slot::clear)
         return slot
+    }
+
+    override fun <T : Any> declare(point: ExtensionPoint<T>): Extensions<T> {
+        val declared = DeclaredPoint(point)
+        if (isAdmitted()) points += declared
+        return declared.view
+    }
+
+    override fun <T : Any> extend(point: ExtensionPoint<T>, value: T, order: Int) {
+        val key = point.keyOf(value)
+        val length = key?.length ?: 0
+        require(length <= Limits.MAX_KEY_LENGTH) { KEY_TOO_LONG }
+        if (!isAdmitted()) return
+        val sequence = contributions.size
+        contributions += Contribution(
+            point = point,
+            addon = id,
+            value = value,
+            order = order,
+            key = key,
+            sequence = sequence,
+        )
     }
 
     override fun <T : Event> subscribe(topic: TopicKey<T>, handler: suspend (Envelope<T>) -> Unit) {
@@ -109,5 +135,6 @@ internal class Recording<C : Validatable, I : Any>(
 
     private companion object {
         private const val SEALED: String = "An addon declares only while its setup runs"
+        private const val KEY_TOO_LONG: String = "The key of an extension is longer than its limit"
     }
 }

@@ -56,7 +56,7 @@ public class HostConfiguration internal constructor(
 
     private val assembly: Assembly? = declaredIdentity?.takeIf { count <= limits.addons }?.let { found ->
         val recorded = installations.map { installation -> installation.record(found) }
-        Assembly(candidates = recorded, existing = emptyList())
+        Assembly(candidates = recorded, existing = emptyList(), limits = limits, isComplete = true)
     }
 
     internal val order: List<Member<*, *>> = assembly?.order.orEmpty()

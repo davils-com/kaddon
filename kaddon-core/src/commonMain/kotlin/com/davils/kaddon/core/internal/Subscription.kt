@@ -39,7 +39,7 @@ internal class Subscription<T : Event>(
 
     private fun topicOf(bus: EventBus): Topic<T> {
         val declaration = bus.declare(key)
-        val declared = declaration.takeUnless { found -> found is Declaration.AlreadyDeclared }
-        return declared?.getOrThrow() ?: bus[key]
+        if (declaration is Declaration.AlreadyDeclared) return bus[key]
+        return declaration.getOrThrow()
     }
 }

@@ -18,6 +18,7 @@
 
 package com.davils.kaddon.core.internal
 
+import com.davils.kaddon.core.HostLimits
 import com.davils.kaddon.core.Limits
 import com.davils.kaddon.core.ViolationCodes
 import com.davils.kaddon.core.addon.AddonId
@@ -26,7 +27,12 @@ import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.collection.immutableMap
 import com.davils.kore.core.validation.violation.ViolationCode
 
-internal class Assembly(candidates: List<Member<*, *>>, existing: List<Member<*, *>>) {
+internal class Assembly(
+    candidates: List<Member<*, *>>,
+    existing: List<Member<*, *>>,
+    limits: HostLimits,
+    isComplete: Boolean,
+) {
     private val reported: MutableMap<AddonId, MutableList<Problem>> = linkedMapOf()
 
     val order: List<Member<*, *>>
@@ -39,6 +45,16 @@ internal class Assembly(candidates: List<Member<*, *>>, existing: List<Member<*,
         unique.forEach(::checkSetup)
         val known = present + unique.map { member -> member.id }
         unique.forEach { member -> checkNeeds(member, known) }
+        val ids = unique.map { member -> member.id }.toSet()
+        val extensions = ExtensionCheck(
+            members = existing + unique,
+            candidates = ids,
+            limit = limits.extensions,
+            isComplete = isComplete,
+        )
+        extensions.refusals().forEach { (id, refusal) ->
+            report(id = id, message = refusal.message, code = refusal.code)
+        }
         order = orderOf(unique, present).immutableList()
         problems = reported.mapValues { (_, found) -> found.immutableList() }.immutableMap()
     }

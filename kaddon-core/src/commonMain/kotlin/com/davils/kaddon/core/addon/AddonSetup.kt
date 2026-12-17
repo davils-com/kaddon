@@ -17,6 +17,8 @@
 package com.davils.kaddon.core.addon
 
 import com.davils.kaddon.core.HostIdentity
+import com.davils.kaddon.core.extension.ExtensionPoint
+import com.davils.kaddon.core.extension.Extensions
 import com.davils.knot.shutdown.ShutdownPlanBuilder
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
@@ -96,6 +98,32 @@ public interface AddonSetup<C : Validatable, I : Any> {
      * @since 1.0.0
      */
     public fun <D : Any> optional(addon: Addon<*, *, D>): Dependency<D?>
+
+    /**
+     * Declares the extension [point], which other addons extend with [extend]. A host refuses a second addon that
+     * declares a point of the same name.
+     *
+     * @param T the values of the extensions.
+     * @param point the point.
+     * @return the live view of its extensions, filled once the host was built.
+     * @since 1.0.0
+     */
+    public fun <T : Any> declare(point: ExtensionPoint<T>): Extensions<T>
+
+    /**
+     * Extends [point] with [value]. The host refuses the addon when [point] takes no further extension, another
+     * extension has the same key, or the point has values of another class; a host that is built also refuses it when
+     * no addon declares [point], while a loaded addon waits for it. The key of the point is derived from [value] at
+     * once, and a failure of it or a key longer than [com.davils.kaddon.core.Limits.MAX_KEY_LENGTH] fails the setup.
+     *
+     * @param T the values of the extensions.
+     * @param point the point.
+     * @param value the value, visible to the addon that declares the point.
+     * @param order where the extension goes among the others; lower orders come first, `0` by default.
+     * @throws IllegalArgumentException when the key is longer than its limit.
+     * @since 1.0.0
+     */
+    public fun <T : Any> extend(point: ExtensionPoint<T>, value: T, order: Int = 0)
 
     /**
      * Consumes the events of [topic] on the event bus of the host while this addon runs: the topic is declared with

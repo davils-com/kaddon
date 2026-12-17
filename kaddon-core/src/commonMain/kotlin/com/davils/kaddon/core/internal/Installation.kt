@@ -38,11 +38,20 @@ internal class Installation<C : Validatable, I : Any>(
         val outcome = isolated { origin.enter { addon.setup(recording) } }
         recording.seal()
         val failure = context.exceptionOrNull() ?: outcome.exceptionOrNull()
-        val confined = context.getOrNull()?.let(::confined) ?: EmptyCoroutineContext
-        return Member(installation = this, recording = recording, failure = failure, originContext = confined)
+        return Member(
+            installation = this,
+            recording = recording,
+            failure = failure,
+            originContext = confinedOf(context),
+        )
     }
 
     private companion object {
+        fun confinedOf(context: Result<CoroutineContext>): CoroutineContext {
+            val found = context.getOrNull() ?: return EmptyCoroutineContext
+            return confined(found)
+        }
+
         fun confined(context: CoroutineContext): CoroutineContext {
             val detached = context.minusKey(Job).minusKey(ContinuationInterceptor)
             return detached.minusKey(CoroutineExceptionHandler)

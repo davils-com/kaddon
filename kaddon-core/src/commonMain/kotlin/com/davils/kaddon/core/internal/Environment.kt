@@ -84,4 +84,8 @@ internal class Environment(
     val topology: Topology = Topology(configuration.order)
 
     val lookup: Lookup = Lookup(topology)
+
+    init {
+        publishExtensions(topology.members)
+    }
 }

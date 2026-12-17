@@ -923,6 +923,7 @@ public final class com/davils/kaddon/core/pipeline/PipelineResult$Unavailable : 
 }
 
 public final class com/davils/kaddon/core/service/Capability {
+	public static final field Companion Lcom/davils/kaddon/core/service/Capability$Companion;
 	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/kaddon/core/service/Capability;
 	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
 	public fun equals (Ljava/lang/Object;)Z
@@ -934,6 +935,10 @@ public final class com/davils/kaddon/core/service/Capability {
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/service/Capability$Companion {
+	public final fun parseOrNull-LjTFhVM (Ljava/lang/String;)Ljava/lang/String;
 }
 
 public abstract interface class com/davils/kaddon/core/service/GrantPolicy {

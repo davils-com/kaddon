@@ -44,6 +44,7 @@ private const val STORED: String = "stored"
 private const val READ: String = "storage.read"
 private const val FIRST_ADDON: String = "test.addon-0"
 private const val UNAWARE: String = "test.unaware"
+private const val UPPER: String = "Storage"
 
 private val Read = Capability(READ)
 private val Write = Capability("storage.write")
@@ -174,8 +175,15 @@ class ServicesTest : FunSpec({
             Read.toString() shouldBe READ
             Storage.toString() shouldBe "HostService($STORAGE, capability=$READ)"
             Storage.type shouldBe String::class
-            shouldThrow<IllegalArgumentException> { Capability("Storage") }
-            shouldThrow<IllegalArgumentException> { hostService<String>(name = "Storage", capability = Read) }
+            shouldThrow<IllegalArgumentException> { Capability(UPPER) }
+            shouldThrow<IllegalArgumentException> { hostService<String>(name = UPPER, capability = Read) }
+        }
+
+        test("read a capability from text of any origin without throwing") {
+            Capability.parseOrNull(READ) shouldBe Read
+            val tooLong = "a".repeat(Limits.MAX_NAME_LENGTH + 1)
+            val refused = listOf(UPPER, "", "storage..read", "storage.read.", tooLong)
+            refused.forEach { text -> Capability.parseOrNull(text) shouldBe null }
         }
 
         test("are published as events that are equal by their content") {

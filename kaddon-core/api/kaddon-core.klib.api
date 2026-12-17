@@ -1163,6 +1163,10 @@ final value class com.davils.kaddon.core.service/Capability { // com.davils.kadd
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.service/Capability.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kaddon.core.service/Capability.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kaddon.core.service/Capability.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kaddon.core.service/Capability.Companion|null[0]
+        final fun parseOrNull(kotlin/String): com.davils.kaddon.core.service/Capability? // com.davils.kaddon.core.service/Capability.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
+    }
 }
 
 sealed class com.davils.kaddon.core.extension/ExtensionRefusal { // com.davils.kaddon.core.extension/ExtensionRefusal|null[0]

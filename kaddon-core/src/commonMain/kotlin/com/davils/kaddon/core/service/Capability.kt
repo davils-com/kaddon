@@ -42,7 +42,21 @@ public value class Capability(public val name: String) {
      */
     override fun toString(): String = name
 
-    private companion object {
+    /**
+     * Reads capabilities from text of any origin.
+     *
+     * @since 1.0.0
+     */
+    public companion object {
         private const val KIND: String = "capability"
+
+        /**
+         * Returns the capability [text] names, or `null` when it is no capability, without throwing.
+         *
+         * @param text the text, which may come from any origin, such as the manifest of an archive.
+         * @return the capability, or `null`.
+         * @since 1.0.0
+         */
+        public fun parseOrNull(text: String): Capability? = DOTTED_NAME.validOrNull(text)?.let(::Capability)
     }
 }

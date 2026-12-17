@@ -88,6 +88,7 @@ publish:
     - ":kaddon-testing:publishAllPublicationsToDavilsRepository"
     - ":kaddon-process-agent:publishAllPublicationsToDavilsRepository"
     - ":kaddon-process:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-bom:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kaddon's own build makes every build without a release tag a snapshot.
@@ -182,6 +183,9 @@ release:
       - path: com/davils/kaddon-process
         artifact: kaddon-process
         task: ":kaddon-process:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kaddon-bom
+        artifact: kaddon-bom
+        task: ":kaddon-bom:publishMavenPublicationToDavilsRepository"
   attest:
     subjects:
       - "kaddon-core/build/libs/*.jar"

@@ -2,6 +2,79 @@
     "schemaVersion": 1,
     "standards": [
         {
+            "id": "rfc:5280",
+            "reviewedOn": "2026-12-17",
+            "note": "Reviewed with kaddon-archive 1.0.0: the certificate of every signer of an archive is validated with the path validation of krypt-x509 to a trust anchor of the application at the time of the clock, for the purpose code signing, with a revocation checker whose unknown status fails the validation; an expired, revoked or untrusted path refuses the archive.",
+            "snapshot": {
+                "title": "Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile",
+                "status": "PROPOSED STANDARD",
+                "published": "May 2008",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC10007",
+                    "RFC6818",
+                    "RFC8398",
+                    "RFC8399",
+                    "RFC9549",
+                    "RFC9598",
+                    "RFC9608",
+                    "RFC9618",
+                    "RFC9925"
+                ],
+                "errata": {
+                    "1774": "REJECTED",
+                    "3085": "REJECTED",
+                    "3200": "HELD",
+                    "3466": "HELD",
+                    "3579": "VERIFIED",
+                    "3674": "HELD",
+                    "3693": "REJECTED",
+                    "3754": "HELD",
+                    "3986": "HELD",
+                    "4274": "HELD",
+                    "4847": "HELD",
+                    "5802": "VERIFIED",
+                    "5876": "HELD",
+                    "5938": "VERIFIED",
+                    "5967": "REJECTED",
+                    "5997": "HELD",
+                    "6414": "VERIFIED",
+                    "6830": "REJECTED",
+                    "7164": "REJECTED",
+                    "7634": "HELD",
+                    "7658": "VERIFIED",
+                    "7661": "VERIFIED",
+                    "8561": "HELD",
+                    "9259": "VERIFIED"
+                }
+            }
+        },
+        {
+            "id": "rfc:5652",
+            "reviewedOn": "2026-12-17",
+            "note": "Reviewed with kaddon-archive 1.0.0: every signature block of a signed JAR is decoded as CMS SignedData with exactly one signer and verified with krypt-cms as a detached signature over its signature file, under the crypto policy of the application; the certificate of the signer comes from the SignedData.",
+            "snapshot": {
+                "title": "Cryptographic Message Syntax (CMS)",
+                "status": "INTERNET STANDARD",
+                "published": "September 2009",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC8933",
+                    "RFC9629"
+                ],
+                "errata": {
+                    "2026": "HELD",
+                    "3867": "HELD",
+                    "5331": "REJECTED",
+                    "6250": "VERIFIED",
+                    "6546": "VERIFIED",
+                    "7863": "HELD"
+                }
+            }
+        },
+        {
             "id": "rfc:8259",
             "reviewedOn": "2026-12-17",
             "note": "Reviewed with kaddon-manifest 1.0.0: the manifest of an addon is RFC 8259 JSON in UTF-8 without a byte order mark, read by the strict and bounded parser of krypt-jose, which refuses duplicate member names, and written as compact JSON with members sorted by name.",

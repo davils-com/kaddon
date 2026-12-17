@@ -39,6 +39,17 @@ kreate {
                 note = "JSON: the manifest of an addon, read with the strict parser of krypt-jose and written as " +
                     "canonical JSON by kaddon-manifest."
             }
+
+            rfc(5652) {
+                note = "CMS: kaddon-archive verifies the detached SignedData of every signature block of a " +
+                    "signed JAR over its signature file with krypt-cms, under the policy of the application."
+            }
+
+            rfc(5280) {
+                note = "X.509 path validation: kaddon-archive validates the certificate of every signer of an " +
+                    "archive to a trust anchor of the application for code signing, with expiry and revocation, " +
+                    "with krypt-x509."
+            }
         }
     }
 }

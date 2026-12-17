@@ -81,11 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stop timeout and ends the process tree, also when the host is cancelled. The standard streams of the child are drained
   and only counted; its log records reach the logger of the host as constant messages with bounded text. `ProcessEvent`s
   on `kaddon.process` report starts, losses and give-ups.
-- **The agent in `kaddon-process-agent`.** `Agent.main` reads its token and address from the environment, connects,
-  proves the token, receives the archive and checks its digest again, verifies and loads it with the `ArchiveVerifier`
-  of an `AgentConfiguration` found through the `ServiceLoader` into a small host of its own, serves the channels the
-  addon extends on `AgentChannels.SERVED` and `AgentChannels.PUBLISHED`, answers health checks, forwards its logs and
-  ends by returning from `main`, never through `System.exit`. Without a configuration it pins the digest the host sent.
+- **The agent in `kaddon-process-agent`.** On the JVM, `Agent.main` reads its token and address from the environment,
+  connects, proves the token, receives the archive and checks its digest again, verifies and loads it with the
+  `ArchiveVerifier` of an `AgentConfiguration` found through the `ServiceLoader` into a small host of its own, serves
+  the channels the addon extends on `AgentChannels.SERVED` and `AgentChannels.PUBLISHED`, answers health checks,
+  forwards its logs and ends by returning from `main`, never through `System.exit`. Without a configuration it pins the
+  digest the host sent.
 - **The bill of materials in `kaddon-bom`.** `com.davils:kaddon-bom` constrains every module of Kaddon to one
   version, so an application imports it once as a platform and declares the modules without versions.
 - **Test support in `kaddon-testing`.** `testHost` creates a host with a fixed identity; `RecordingLogger`,

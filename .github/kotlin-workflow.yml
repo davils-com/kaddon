@@ -27,16 +27,19 @@ check:
       - ":kaddon-core:clean"
       - ":kaddon-manifest:clean"
       - ":kaddon-archive:clean"
+      - ":kaddon-loader:clean"
       - ":kaddon-testing:clean"
     tasks:
       - ":kaddon-core:jvmJar"
       - ":kaddon-manifest:jvmJar"
       - ":kaddon-archive:jar"
+      - ":kaddon-loader:jar"
       - ":kaddon-testing:jvmJar"
     artifacts:
       - "kaddon-core/build/libs/*.jar"
       - "kaddon-manifest/build/libs/*.jar"
       - "kaddon-archive/build/libs/*.jar"
+      - "kaddon-loader/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.jar"
 
 policy:
@@ -71,6 +74,7 @@ publish:
     - ":kaddon-core:publishAllPublicationsToDavilsRepository"
     - ":kaddon-manifest:publishAllPublicationsToDavilsRepository"
     - ":kaddon-archive:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-loader:publishAllPublicationsToDavilsRepository"
     - ":kaddon-testing:publishAllPublicationsToDavilsRepository"
 
 snapshot:
@@ -121,6 +125,9 @@ release:
       - path: com/davils/kaddon-archive
         artifact: kaddon-archive
         task: ":kaddon-archive:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kaddon-loader
+        artifact: kaddon-loader
+        task: ":kaddon-loader:publishMavenPublicationToDavilsRepository"
       - path: com/davils/kaddon-testing-jvm
         artifact: kaddon-testing-jvm
         task: ":kaddon-testing:publishJvmPublicationToDavilsRepository"
@@ -146,6 +153,7 @@ release:
       - "kaddon-manifest/build/libs/*.jar"
       - "kaddon-manifest/build/libs/*.klib"
       - "kaddon-archive/build/libs/*.jar"
+      - "kaddon-loader/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.klib"
   github-release:

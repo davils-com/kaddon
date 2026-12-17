@@ -33,8 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   missing and mistyped members, and writes canonical JSON. `DefaultResolver` selects the highest version of every addon
   that fits the host, the API and every other addon, refuses duplicates, missing and incompatible dependencies and
   cycles, cascades every refusal to the dependents and orders the selection by `requires`.
+- **Addon archives in `kaddon-archive`.** On the JVM, `archiveReader { }` reads an archive from an `ArchiveSource`
+  in memory, never from the filesystem: it parses the local headers once, counts every inflated byte against the
+  limits of the archive, of an entry, of all entries and of the compression ratio, and refuses encrypted entries,
+  names that are no safe relative path, duplicates and names that collide once case and Unicode are folded, nested
+  archives and an archive without a valid manifest. `SignedArchiveVerifier` accepts a signed JAR only if krypt
+  verifies every signature block under the policy of the application, the JDK finds no changed entry, every entry a
+  signature names is present, every entry is signed by the same signers and each of them leads to a trust anchor at
+  the time of the clock, valid for code signing and not revoked. `DigestPinning`, `ArchiveVerifiers.allOf` and
+  `anyOf` combine verifiers, and `ArchiveVerifiers.unverified` is the only way around verification, which publishes
+  an event and warns on every use.
 - **Test support in `kaddon-testing`.** `testHost` creates a host with a fixed identity; `RecordingLogger`,
   `RecordingTracer`, `recorderOf` and `MapSettings` record what a host logs, traces and publishes and hand it
   settings; `recordingAddon` records the setup, start and stop of addons in a `LifecycleRecorder`; `TestManifests`
   describes manifests with defaults. On the JVM, `TestArchives` builds addon archives in memory and signs them in the
-  signed JAR format with a trusted, an expired or an untrusted test signer, also partly or with a tampered entry.
+  signed JAR format with a trusted, an expired or an untrusted test signer, also partly or with a tampered entry,
+  and rearranges them for hostile tests: raw archives with any names, an entry before the manifest, an entry removed
+  and an entry marked as encrypted.

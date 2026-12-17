@@ -25,10 +25,13 @@ check:
   reproducible:
     clean-tasks:
       - ":kaddon-core:clean"
+      - ":kaddon-manifest:clean"
     tasks:
       - ":kaddon-core:jvmJar"
+      - ":kaddon-manifest:jvmJar"
     artifacts:
       - "kaddon-core/build/libs/*.jar"
+      - "kaddon-manifest/build/libs/*.jar"
 
 policy:
   # Kaddon builds for the native targets of every operating system, so develop, main and a tag run on Windows and on
@@ -60,6 +63,7 @@ publish:
   build-tasks: [assemble]
   tasks:
     - ":kaddon-core:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-manifest:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kaddon's own build makes every build without a release tag a snapshot.
@@ -88,10 +92,30 @@ release:
       - path: com/davils/kaddon-core
         artifact: kaddon-core
         task: ":kaddon-core:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kaddon-manifest-jvm
+        artifact: kaddon-manifest-jvm
+        task: ":kaddon-manifest:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kaddon-manifest-wasm-js
+        artifact: kaddon-manifest-wasm-js
+        task: ":kaddon-manifest:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaddon-manifest-linuxx64
+        artifact: kaddon-manifest-linuxx64
+        task: ":kaddon-manifest:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-manifest-macosarm64
+        artifact: kaddon-manifest-macosarm64
+        task: ":kaddon-manifest:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-manifest-mingwx64
+        artifact: kaddon-manifest-mingwx64
+        task: ":kaddon-manifest:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-manifest
+        artifact: kaddon-manifest
+        task: ":kaddon-manifest:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
     subjects:
       - "kaddon-core/build/libs/*.jar"
       - "kaddon-core/build/libs/*.klib"
+      - "kaddon-manifest/build/libs/*.jar"
+      - "kaddon-manifest/build/libs/*.klib"
   github-release:
     enabled: false
 

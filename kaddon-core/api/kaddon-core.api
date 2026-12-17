@@ -1,0 +1,66 @@
+public final class com/davils/kaddon/core/Limits {
+	public static final field INSTANCE Lcom/davils/kaddon/core/Limits;
+	public static final field MAX_ADDONS I
+	public static final field MAX_DECLARATIONS I
+	public static final field MAX_EXTENSIONS I
+	public static final field MAX_GRANTS I
+	public static final field MAX_ID_LENGTH I
+	public static final field MAX_INTERCEPTORS I
+	public static final field MAX_KEY_LENGTH I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_PHASES I
+	public static final field MAX_PIPELINE_DEPTH I
+	public static final field MAX_SERVICES I
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kaddon/core/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kaddon/core/ViolationCodes;
+	public final fun getADDON_CYCLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_ADDON-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_KEY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_PIPELINE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_POINT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDUPLICATE_SERVICE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_SETUP-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_ADDON-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_IDENTITY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_VERSION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSINGLE_TAKEN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_ADDONS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_DECLARATIONS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_EXTENSIONS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_INTERCEPTORS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_SERVICES-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNKNOWN_PIPELINE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUNKNOWN_POINT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getWRONG_EXTENSION_TYPE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getWRONG_PIPELINE_TYPE-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonId : java/lang/Comparable {
+	public static final field Companion Lcom/davils/kaddon/core/addon/AddonId$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/kaddon/core/addon/AddonId;
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo-UBkxet4 (Ljava/lang/String;)I
+	public static fun compareTo-UBkxet4 (Ljava/lang/String;Ljava/lang/String;)I
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonId$Companion {
+	public final fun getRULE ()Lcom/davils/kore/core/naming/NameRule;
+	public final fun parseOrNull-cSm-xL4 (Ljava/lang/String;)Ljava/lang/String;
+}
+

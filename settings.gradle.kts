@@ -136,3 +136,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "kaddon"
+
+include(":kaddon-core")

@@ -88,6 +88,7 @@ kreate {
             enabled = isRoot
             members = setOf(
                 ":",
+                ":kaddon-core",
             )
         }
 

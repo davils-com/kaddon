@@ -23,9 +23,12 @@ gradle:
 check:
   tasks: [check]
   reproducible:
-    clean-tasks: []
-    tasks: []
-    artifacts: []
+    clean-tasks:
+      - ":kaddon-core:clean"
+    tasks:
+      - ":kaddon-core:jvmJar"
+    artifacts:
+      - "kaddon-core/build/libs/*.jar"
 
 policy:
   # Kaddon builds for the native targets of every operating system, so develop, main and a tag run on Windows and on
@@ -55,7 +58,8 @@ security:
 publish:
   runs-on: macos-latest
   build-tasks: [assemble]
-  tasks: []
+  tasks:
+    - ":kaddon-core:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kaddon's own build makes every build without a release tag a snapshot.
@@ -65,9 +69,29 @@ release:
   publications:
     discovery: explicit
     # In upload order: the publication of every target before the multiplatform publication that names them.
-    list: []
+    list:
+      - path: com/davils/kaddon-core-jvm
+        artifact: kaddon-core-jvm
+        task: ":kaddon-core:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kaddon-core-wasm-js
+        artifact: kaddon-core-wasm-js
+        task: ":kaddon-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaddon-core-linuxx64
+        artifact: kaddon-core-linuxx64
+        task: ":kaddon-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-core-macosarm64
+        artifact: kaddon-core-macosarm64
+        task: ":kaddon-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-core-mingwx64
+        artifact: kaddon-core-mingwx64
+        task: ":kaddon-core:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-core
+        artifact: kaddon-core
+        task: ":kaddon-core:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
-    subjects: []
+    subjects:
+      - "kaddon-core/build/libs/*.jar"
+      - "kaddon-core/build/libs/*.klib"
   github-release:
     enabled: false
 

@@ -140,4 +140,5 @@ rootProject.name = "kaddon"
 include(":kaddon-core")
 include(":kaddon-manifest")
 include(":kaddon-archive")
+include(":kaddon-loader")
 include(":kaddon-testing")

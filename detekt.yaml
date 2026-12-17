@@ -116,6 +116,12 @@ potential-bugs:
     excludes: []
   UnnamedParameterUse:
     active: true
+  # The leak tests of the loader prove that a released class space becomes unreachable. The JVM collects only when it
+  # decides to, so this one fixture asks for a collection in a bounded retry loop; main code never does.
+  ExplicitGarbageCollectionCall:
+    active: true
+    excludes:
+      - '**/loader/fixture/Events.kt'
 
 coroutines:
   # The rule asks exceptions with fields to implement CopyableThrowable, an experimental API of kotlinx-coroutines,
@@ -179,6 +185,7 @@ style:
       - '**/manifest/ManifestDependency.kt'
       - '**/resolution/InstalledAddon.kt'
       - '**/testing/LifecycleStep.kt'
+      - '**/loader/visibility/Route.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false

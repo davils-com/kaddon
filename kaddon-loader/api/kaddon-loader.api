@@ -1,0 +1,389 @@
+public abstract interface class com/davils/kaddon/loader/ArchiveLoadFailure {
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$Busy : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$Conflict : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConflict ()Lcom/davils/kaddon/loader/PackageConflict;
+	public final fun getPackageName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$Duplicate : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$EntryFailed : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lkotlin/reflect/KClass;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$IncompatibleApi : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApi ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$IncompatibleDependency : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getDependency-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$IncompatibleHost : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHost ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$InvalidEntry : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProblem ()Lcom/davils/kaddon/loader/EntryProblem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$MalformedJarManifest : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/ArchiveLoadFailure$MalformedJarManifest;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$MissingDependency : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getDependency-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$NotLoaded : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/core/LoadFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$NotRead : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/archive/ArchiveFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$NotVerified : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/archive/verification/VerificationFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$RequiresProcess : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/ArchiveLoadFailure$RequiresProcess;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$UnreadableSigners : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/ArchiveLoadFailure$UnreadableSigners;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadFailure$WrongAddon : com/davils/kaddon/loader/ArchiveLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual-nnLEHfM ()Ljava/lang/String;
+	public final fun getExpected-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoader : com/davils/kore/core/validation/Validatable {
+	public final fun getAddons ()Ljava/util/Set;
+	public final fun getHost ()Lcom/davils/kaddon/core/Host;
+	public final fun getReader ()Lcom/davils/kaddon/archive/ArchiveReader;
+	public final fun getTimeouts ()Lcom/davils/kaddon/loader/Timeouts;
+	public final fun getVerifier ()Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public final fun getVisibility ()Lcom/davils/kaddon/loader/visibility/Visibility;
+	public final fun load (Lcom/davils/kaddon/archive/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public final fun unload-Gt2-8dM (Ljava/lang/String;Lcom/davils/kaddon/core/UnloadPolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun unload-Gt2-8dM$default (Lcom/davils/kaddon/loader/ArchiveLoader;Ljava/lang/String;Lcom/davils/kaddon/core/UnloadPolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoaderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/kaddon/loader/ArchiveLoader;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getReader ()Lcom/davils/kaddon/archive/ArchiveReader;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getVerifier ()Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+	public final fun setReader (Lcom/davils/kaddon/archive/ArchiveReader;)V
+	public final fun setVerifier (Lcom/davils/kaddon/archive/verification/ArchiveVerifier;)V
+	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+	public final fun visibility (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kaddon/loader/ArchiveLoadersKt {
+	public static final fun archiveLoader (Lcom/davils/kaddon/core/Host;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/loader/ArchiveLoader;
+}
+
+public final class com/davils/kaddon/loader/EntryProblem : java/lang/Enum {
+	public static final field Abstract Lcom/davils/kaddon/loader/EntryProblem;
+	public static final field Foreign Lcom/davils/kaddon/loader/EntryProblem;
+	public static final field Missing Lcom/davils/kaddon/loader/EntryProblem;
+	public static final field NoPublicConstructor Lcom/davils/kaddon/loader/EntryProblem;
+	public static final field NotAddonEntry Lcom/davils/kaddon/loader/EntryProblem;
+	public static final field NotPublic Lcom/davils/kaddon/loader/EntryProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/loader/EntryProblem;
+	public static fun values ()[Lcom/davils/kaddon/loader/EntryProblem;
+}
+
+public final class com/davils/kaddon/loader/Limits {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/Limits;
+	public static final field MAX_DENIAL_EVENTS I
+	public static final field MAX_MODULES I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_PACKAGES I
+	public static final field MAX_SHOWN_NAME_LENGTH I
+	public final fun getMAX_RELEASE_TIMEOUT-UwyO8pc ()J
+}
+
+public abstract interface class com/davils/kaddon/loader/LoaderEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/loader/LoaderEvent$Companion;
+}
+
+public final class com/davils/kaddon/loader/LoaderEvent$Collected : com/davils/kaddon/loader/LoaderEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/LoaderEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/loader/LoaderEvent$Denied : com/davils/kaddon/loader/LoaderEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getClassName ()Ljava/lang/String;
+	public final fun getDenials ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/LoaderEvent$Refused : com/davils/kaddon/loader/LoaderEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getFailure ()Lcom/davils/kaddon/loader/ArchiveLoadFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/LoaderEvent$Retained : com/davils/kaddon/loader/LoaderEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/PackageConflict : java/lang/Enum {
+	public static final field Dependency Lcom/davils/kaddon/loader/PackageConflict;
+	public static final field Platform Lcom/davils/kaddon/loader/PackageConflict;
+	public static final field Reserved Lcom/davils/kaddon/loader/PackageConflict;
+	public static final field Shared Lcom/davils/kaddon/loader/PackageConflict;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/loader/PackageConflict;
+	public static fun values ()[Lcom/davils/kaddon/loader/PackageConflict;
+}
+
+public final class com/davils/kaddon/loader/Timeouts : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kaddon/loader/Timeouts$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPoll-UwyO8pc ()J
+	public final fun getRelease-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/loader/Timeouts$Companion {
+	public final fun getDEFAULT ()Lcom/davils/kaddon/loader/Timeouts;
+}
+
+public final class com/davils/kaddon/loader/TimeoutsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kaddon/loader/TimeoutsBuilder$Companion;
+	protected fun assemble ()Lcom/davils/kaddon/loader/Timeouts;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getPoll-UwyO8pc ()J
+	public final fun getRelease-UwyO8pc ()J
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun setPoll-LRDsOJo (J)V
+	public final fun setRelease-LRDsOJo (J)V
+}
+
+public final class com/davils/kaddon/loader/TimeoutsBuilder$Companion {
+	public final fun getDEFAULT_POLL-UwyO8pc ()J
+	public final fun getDEFAULT_RELEASE-UwyO8pc ()J
+}
+
+public final class com/davils/kaddon/loader/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/ViolationCodes;
+	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_VERIFIER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOO_MANY_NAMES-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/space/ClassSpace : java/lang/ClassLoader {
+	public final fun close ()V
+	protected fun findClass (Ljava/lang/String;)Ljava/lang/Class;
+	protected fun findLibrary (Ljava/lang/String;)Ljava/lang/String;
+	protected fun findResource (Ljava/lang/String;)Ljava/net/URL;
+	protected fun findResources (Ljava/lang/String;)Ljava/util/Enumeration;
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public fun getResource (Ljava/lang/String;)Ljava/net/URL;
+	public fun getResources (Ljava/lang/String;)Ljava/util/Enumeration;
+	public final fun getVisibility ()Lcom/davils/kaddon/loader/visibility/VisibilityPolicy;
+	public final fun isClosed ()Z
+	protected fun loadClass (Ljava/lang/String;Z)Ljava/lang/Class;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/space/SpaceOrigin : com/davils/kaddon/core/addon/AddonOrigin {
+	public fun enter (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public fun getDescription ()Ljava/lang/String;
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getSpace ()Lcom/davils/kaddon/loader/space/ClassSpace;
+	public fun release (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/visibility/PlatformAccess : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kaddon/loader/visibility/PlatformAccess$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDeniedModules ()Ljava/util/Set;
+	public final fun getDeniedPackages ()Ljava/util/Set;
+	public fun hashCode ()I
+	public final fun isDenied (Ljava/lang/String;Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/loader/visibility/PlatformAccess$Companion {
+	public final fun getDEFAULT ()Lcom/davils/kaddon/loader/visibility/PlatformAccess;
+	public final fun getDEFAULT_MODULES ()Ljava/util/Set;
+	public final fun getDEFAULT_PACKAGES ()Ljava/util/Set;
+}
+
+public final class com/davils/kaddon/loader/visibility/PlatformAccessBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/kaddon/loader/visibility/PlatformAccess;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun deny (Ljava/lang/String;)V
+	public final fun denyModule (Ljava/lang/String;)V
+	public final fun getHasDefaults ()Z
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun setHasDefaults (Z)V
+}
+
+public abstract interface class com/davils/kaddon/loader/visibility/Route {
+}
+
+public final class com/davils/kaddon/loader/visibility/Route$Denied : com/davils/kaddon/loader/visibility/Route {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/visibility/Route$Denied;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/visibility/Route$Dependency : com/davils/kaddon/loader/visibility/Route {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSpace ()Lcom/davils/kaddon/loader/space/ClassSpace;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/visibility/Route$Host : com/davils/kaddon/loader/visibility/Route {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/visibility/Route$Host;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/visibility/Route$Own : com/davils/kaddon/loader/visibility/Route {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/visibility/Route$Own;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/visibility/Route$Platform : com/davils/kaddon/loader/visibility/Route {
+	public static final field INSTANCE Lcom/davils/kaddon/loader/visibility/Route$Platform;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/loader/visibility/SharedPackages : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kaddon/loader/visibility/SharedPackages$Companion;
+	public final fun contains (Ljava/lang/String;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPackages ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/loader/visibility/SharedPackages$Companion {
+	public final fun getDEFAULT ()Lcom/davils/kaddon/loader/visibility/SharedPackages;
+	public final fun getDEFAULTS ()Ljava/util/Set;
+}
+
+public final class com/davils/kaddon/loader/visibility/SharedPackagesBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/kaddon/loader/visibility/SharedPackages;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getHasDefaults ()Z
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun setHasDefaults (Z)V
+	public final fun share (Ljava/lang/String;)V
+}
+
+public final class com/davils/kaddon/loader/visibility/Visibility : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHostLoader ()Ljava/lang/ClassLoader;
+	public final fun getPlatform ()Lcom/davils/kaddon/loader/visibility/PlatformAccess;
+	public final fun getShared ()Lcom/davils/kaddon/loader/visibility/SharedPackages;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/loader/visibility/VisibilityBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/kaddon/loader/visibility/Visibility;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getHostLoader ()Ljava/lang/ClassLoader;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun platform (Lkotlin/jvm/functions/Function1;)V
+	public final fun setHostLoader (Ljava/lang/ClassLoader;)V
+	public final fun shared (Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class com/davils/kaddon/loader/visibility/VisibilityPolicy {
+	public abstract fun route (Ljava/lang/String;)Lcom/davils/kaddon/loader/visibility/Route;
+	public abstract fun routeResource (Ljava/lang/String;)Lcom/davils/kaddon/loader/visibility/Route;
+}
+

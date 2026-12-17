@@ -91,6 +91,7 @@ kreate {
                 ":kaddon-core",
                 ":kaddon-manifest",
                 ":kaddon-archive",
+                ":kaddon-loader",
                 ":kaddon-testing",
             )
         }

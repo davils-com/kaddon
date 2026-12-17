@@ -20,9 +20,9 @@ import com.davils.krypt.core.encoding.Hex
 import kotlinx.io.bytestring.ByteString
 
 /**
- * An archive an addon process received from its host, put together from its parts and checked against its digest.
+ * An archive an addon process received from its server, put together from its parts and checked against its digest.
  *
- * The digest only proves that the bytes arrived as the host sent them. The agent still verifies the archive with the
+ * The digest only proves that the bytes arrived as the server sent them. The client still verifies the archive with the
  * verifier of its own configuration, at least by pinning it to [digest], before it loads a class of it.
  *
  * @property bytes the bytes of the archive.

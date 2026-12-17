@@ -18,7 +18,7 @@ package com.davils.kaddon.remote.message
 
 /**
  * Why an addon process could not answer a call, as a `Fault` names it on the wire: a closed set, so that no message
- * or stack trace of the addon process ever reaches the host. The numbers never change once released.
+ * or stack trace of the addon process ever reaches the server. The numbers never change once released.
  *
  * @property id the number on the wire.
  * @since 1.0.0

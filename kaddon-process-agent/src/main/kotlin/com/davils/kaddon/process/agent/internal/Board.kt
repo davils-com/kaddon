@@ -24,7 +24,7 @@ import com.davils.kaddon.core.extension.Extensions
 import com.davils.kaddon.process.agent.channel.AgentChannels
 import com.davils.kaddon.process.agent.channel.PublishedChannel
 import com.davils.kaddon.process.agent.channel.ServedChannel
-import com.davils.kaddon.remote.session.AgentSession
+import com.davils.kaddon.remote.session.ClientSession
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -42,12 +42,12 @@ internal class Board {
         start { this@Board }
     }
 
-    suspend fun serve(session: AgentSession) {
+    suspend fun serve(session: ClientSession) {
         val channels = served.await().values
         channels.value.forEach { extension -> extension.value.serveOn(session) }
     }
 
-    suspend fun publish(session: AgentSession, scope: CoroutineScope) {
+    suspend fun publish(session: ClientSession, scope: CoroutineScope) {
         val notifications = published.await().values
         notifications.value.forEach { extension ->
             val publication = extension.value

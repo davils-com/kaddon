@@ -16,7 +16,7 @@
 
 package com.davils.kaddon.remote.internal
 
-internal enum class AgentPhase {
+internal enum class ClientPhase {
     Greeting,
     Waiting,
     Loading,

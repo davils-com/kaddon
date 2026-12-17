@@ -24,7 +24,7 @@ package com.davils.kaddon.remote.message
  */
 public enum class ByeReason(public val id: Int) {
     /**
-     * One side asked for the end, such as a host that shuts down.
+     * One side asked for the end, such as a server that shuts down.
      *
      * @since 1.0.0
      */

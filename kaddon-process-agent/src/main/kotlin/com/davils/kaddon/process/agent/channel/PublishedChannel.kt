@@ -17,8 +17,8 @@
 package com.davils.kaddon.process.agent.channel
 
 import com.davils.kaddon.remote.channel.NotificationChannel
-import com.davils.kaddon.remote.session.AgentSession
 import com.davils.kaddon.remote.session.CallFailure
+import com.davils.kaddon.remote.session.ClientSession
 import com.davils.kore.core.outcome.failureOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.takeWhile
  * @since 1.0.0
  */
 public class PublishedChannel<T>(public val channel: NotificationChannel<T>, public val values: Flow<T>) {
-    internal suspend fun publishTo(session: AgentSession) {
+    internal suspend fun publishTo(session: ClientSession) {
         val published = values.takeWhile { value ->
             session.notify(channel = channel, value = value).failureOrNull() !is CallFailure.Closed
         }

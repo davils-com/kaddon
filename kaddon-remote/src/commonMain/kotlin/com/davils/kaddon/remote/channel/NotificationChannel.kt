@@ -17,7 +17,7 @@
 package com.davils.kaddon.remote.channel
 
 /**
- * A channel on which the addon process publishes notifications and the host collects them: a name and the codec of
+ * A channel on which the addon process publishes notifications and the server collects them: a name and the codec of
  * the notifications.
  *
  * @param T the type of the notifications.

@@ -27,8 +27,8 @@ import com.davils.kaddon.remote.message.Ready
 import com.davils.kaddon.remote.message.Settings
 import com.davils.kaddon.remote.message.Start
 import com.davils.kaddon.remote.message.Started
-import com.davils.kaddon.remote.session.AgentSession
-import com.davils.kaddon.remote.session.HostSession
+import com.davils.kaddon.remote.session.ClientSession
+import com.davils.kaddon.remote.session.ServerSession
 import com.davils.kaddon.remote.session.SessionOptionsBuilder
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.version.SemanticVersion
@@ -42,29 +42,29 @@ import kotlinx.io.bytestring.ByteString
 
 internal val TOKEN: ByteString = filled(size = 32, value = 7)
 
-internal val HOST_VERSION: SemanticVersion = SemanticVersion(major = 2, minor = 4, patch = 1)
+internal val SERVER_VERSION: SemanticVersion = SemanticVersion(major = 2, minor = 4, patch = 1)
 
 internal val SETTINGS: Map<String, String> = mapOf("billing.currency" to "EUR", "billing.secret" to "s3cr3t")
 
-internal class Sessions(val host: HostSession, val agent: AgentSession)
+internal class Sessions(val server: ServerSession, val client: ClientSession)
 
 internal suspend fun Sessions.open(): Ready = coroutineScope {
-    val accepted = async { host.accept(TOKEN, HOST_VERSION) }
-    val ready = agent.hello(TOKEN)
+    val accepted = async { server.accept(TOKEN, SERVER_VERSION) }
+    val ready = client.hello(TOKEN)
     accepted.await() shouldBe Outcome.Success(Unit)
     ready.shouldBeInstanceOf<Outcome.Success<Ready>>().value
 }
 
 internal suspend fun Sessions.running(archive: ByteString = filled(size = 100)) {
     open()
-    host.load(archive) shouldBe Outcome.Success(Unit)
-    agent.archive().shouldBeInstanceOf<Outcome.Success<*>>()
-    host.configure(SETTINGS) shouldBe Outcome.Success(Unit)
-    agent.settings() shouldBe Outcome.Success(SETTINGS)
+    server.load(archive) shouldBe Outcome.Success(Unit)
+    client.archive().shouldBeInstanceOf<Outcome.Success<*>>()
+    server.configure(SETTINGS) shouldBe Outcome.Success(Unit)
+    client.settings() shouldBe Outcome.Success(SETTINGS)
     coroutineScope {
-        val started = async { host.start() }
-        agent.awaitStart() shouldBe Outcome.Success(Unit)
-        agent.started() shouldBe Outcome.Success(Unit)
+        val started = async { server.start() }
+        client.awaitStart() shouldBe Outcome.Success(Unit)
+        client.started() shouldBe Outcome.Success(Unit)
         started.await() shouldBe Outcome.Success(Unit)
     }
 }
@@ -77,28 +77,28 @@ internal val BLOBS: RemoteChannel<ByteString, ByteString> =
 
 internal val TICKS: NotificationChannel<String> = NotificationChannel(ChannelName("test.ticks"), RemoteCodecs.text())
 
-internal suspend fun Bench.openHost(block: SessionOptionsBuilder.() -> Unit = {}): Pair<HostSession, RawPeer> =
+internal suspend fun Bench.openServer(block: SessionOptionsBuilder.() -> Unit = {}): Pair<ServerSession, RawPeer> =
     coroutineScope {
-        val (session, peer) = hostWithPeer(block)
-        val accepted = async { session.accept(TOKEN, HOST_VERSION) }
+        val (session, peer) = serverWithPeer(block)
+        val accepted = async { session.accept(TOKEN, SERVER_VERSION) }
         peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
         accepted.await() shouldBe Outcome.Success(Unit)
         peer.receive().shouldBeInstanceOf<Ready>()
         session to peer
     }
 
-internal suspend fun Bench.openAgent(block: SessionOptionsBuilder.() -> Unit = {}): Pair<AgentSession, RawPeer> =
+internal suspend fun Bench.openClient(block: SessionOptionsBuilder.() -> Unit = {}): Pair<ClientSession, RawPeer> =
     coroutineScope {
-        val (session, peer) = agentWithPeer(block)
+        val (session, peer) = clientWithPeer(block)
         val ready = async { session.hello(TOKEN) }
         peer.receive().shouldBeInstanceOf<Hello>()
-        peer.send(Ready(protocol = Protocol.VERSION, version = HOST_VERSION))
+        peer.send(Ready(protocol = Protocol.VERSION, version = SERVER_VERSION))
         ready.await().shouldBeInstanceOf<Outcome.Success<Ready>>()
         session to peer
     }
 
-internal suspend fun Bench.runningAgent(block: SessionOptionsBuilder.() -> Unit = {}): Pair<AgentSession, RawPeer> {
-    val (session, peer) = openAgent(block)
+internal suspend fun Bench.runningClient(block: SessionOptionsBuilder.() -> Unit = {}): Pair<ClientSession, RawPeer> {
+    val (session, peer) = openClient(block)
     val archive = filled(1)
     val digest = Crypto().digests.digest(data = archive, algorithm = DigestAlgorithm.Sha256)
     peer.send(Load(part = 0, total = 1, digest = digest, bytes = archive))

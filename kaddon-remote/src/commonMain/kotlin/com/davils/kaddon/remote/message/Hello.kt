@@ -20,9 +20,9 @@ import com.davils.kaddon.remote.Limits
 import kotlinx.io.bytestring.ByteString
 
 /**
- * The first message of an addon process: the version of the protocol it speaks and the token the host gave it.
+ * The first message of an addon process: the version of the protocol it speaks and the token the server gave it.
  *
- * The host accepts it only with exactly [com.davils.kaddon.remote.Protocol.VERSION] and the token it expects,
+ * The server accepts it only with exactly [com.davils.kaddon.remote.Protocol.VERSION] and the token it expects,
  * compared in constant time, and answers with [Ready]; otherwise it answers with [Bye] and closes. The text form
  * shows the size of the token, never the token.
  *

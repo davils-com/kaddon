@@ -17,7 +17,7 @@
 package com.davils.kaddon.process.agent.channel
 
 import com.davils.kaddon.remote.channel.RemoteChannel
-import com.davils.kaddon.remote.session.AgentSession
+import com.davils.kaddon.remote.session.ClientSession
 
 /**
  * A channel an addon in an agent serves: the host calls [channel] and the agent answers with [handler]. An extension of
@@ -38,7 +38,7 @@ public class ServedChannel<Req, Res>(
     public val channel: RemoteChannel<Req, Res>,
     public val handler: suspend (Req) -> Res,
 ) {
-    internal fun serveOn(session: AgentSession) {
+    internal fun serveOn(session: ClientSession) {
         session.serve(channel = channel, handler = handler)
     }
 

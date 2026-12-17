@@ -28,7 +28,7 @@ import com.davils.kore.core.text.SafeText
 import com.davils.kore.kheck.LogLevel
 
 /**
- * A log record of the addon process, which a host takes at a bounded rate. Every text comes from the addon
+ * A log record of the addon process, which a server takes at a bounded rate. Every text comes from the addon
  * process: the text form shows the logger escaped and shortened by `SafeText` of Kore, and only the length of the
  * message and the number of fields.
  *

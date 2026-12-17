@@ -28,11 +28,11 @@ import com.davils.kaddon.process.agent.Limits
 import com.davils.kaddon.remote.message.ByeReason
 import com.davils.kaddon.remote.message.Log
 import com.davils.kaddon.remote.message.Ready
-import com.davils.kaddon.remote.session.AgentSession
+import com.davils.kaddon.remote.session.ClientSession
 import com.davils.kaddon.remote.session.Connection
 import com.davils.kaddon.remote.session.ReceivedArchive
 import com.davils.kaddon.remote.session.SessionState
-import com.davils.kaddon.remote.session.agentSession
+import com.davils.kaddon.remote.session.clientSession
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
@@ -71,7 +71,7 @@ internal class Serving(
             version = WIRE_VERSION
         }
     }
-    private val session: AgentSession = agentSession(host = wire, connection = connection)
+    private val session: ClientSession = clientSession(host = wire, connection = connection)
     private val logger: ForwardingLogger =
         ForwardingLogger(name = LoggerName.ROOT, threshold = configuration.level, records = records)
     private val log: AgentLog = AgentLog(logger)

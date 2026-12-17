@@ -102,34 +102,38 @@ class ValuesTest : FunSpec({
 
     context("the events of a session") {
         test("compare by their fields and show them") {
-            checkEquality(RemoteEvent.Opened(Role.Host), RemoteEvent.Opened(Role.Host), RemoteEvent.Opened(Role.Agent))
             checkEquality(
-                RemoteEvent.Refused(Role.Host, ProtocolFailure.Unauthorized),
-                RemoteEvent.Refused(Role.Host, ProtocolFailure.Unauthorized),
-                RemoteEvent.Refused(Role.Agent, ProtocolFailure.Unauthorized),
-                RemoteEvent.Refused(Role.Host, ProtocolFailure.TimedOut),
+                RemoteEvent.Opened(Role.Server),
+                RemoteEvent.Opened(Role.Server),
+                RemoteEvent.Opened(Role.Client),
             )
             checkEquality(
-                RemoteEvent.Violated(Role.Host, ProtocolFailure.TimedOut, isClosing = true),
-                RemoteEvent.Violated(Role.Host, ProtocolFailure.TimedOut, isClosing = true),
-                RemoteEvent.Violated(Role.Agent, ProtocolFailure.TimedOut, isClosing = true),
-                RemoteEvent.Violated(Role.Host, ProtocolFailure.Unauthorized, isClosing = true),
-                RemoteEvent.Violated(Role.Host, ProtocolFailure.TimedOut, isClosing = false),
+                RemoteEvent.Refused(Role.Server, ProtocolFailure.Unauthorized),
+                RemoteEvent.Refused(Role.Server, ProtocolFailure.Unauthorized),
+                RemoteEvent.Refused(Role.Client, ProtocolFailure.Unauthorized),
+                RemoteEvent.Refused(Role.Server, ProtocolFailure.TimedOut),
             )
             checkEquality(
-                RemoteEvent.Closed(Role.Host, ByeReason.Failed, isRemote = true),
-                RemoteEvent.Closed(Role.Host, ByeReason.Failed, isRemote = true),
-                RemoteEvent.Closed(Role.Agent, ByeReason.Failed, isRemote = true),
-                RemoteEvent.Closed(Role.Host, ByeReason.Requested, isRemote = true),
-                RemoteEvent.Closed(Role.Host, ByeReason.Failed, isRemote = false),
+                RemoteEvent.Violated(Role.Server, ProtocolFailure.TimedOut, isClosing = true),
+                RemoteEvent.Violated(Role.Server, ProtocolFailure.TimedOut, isClosing = true),
+                RemoteEvent.Violated(Role.Client, ProtocolFailure.TimedOut, isClosing = true),
+                RemoteEvent.Violated(Role.Server, ProtocolFailure.Unauthorized, isClosing = true),
+                RemoteEvent.Violated(Role.Server, ProtocolFailure.TimedOut, isClosing = false),
             )
-            RemoteEvent.Opened(Role.Host).toString() shouldBe "Opened(role=Host)"
-            RemoteEvent.Refused(Role.Host, ProtocolFailure.Unauthorized).toString() shouldBe
-                "Refused(role=Host, failure=Unauthorized)"
-            RemoteEvent.Violated(Role.Agent, ProtocolFailure.TimedOut, isClosing = false).toString() shouldBe
-                "Violated(role=Agent, failure=TimedOut, isClosing=false)"
-            RemoteEvent.Closed(Role.Host, ByeReason.Failed, isRemote = true).toString() shouldBe
-                "Closed(role=Host, reason=Failed, isRemote=true)"
+            checkEquality(
+                RemoteEvent.Closed(Role.Server, ByeReason.Failed, isRemote = true),
+                RemoteEvent.Closed(Role.Server, ByeReason.Failed, isRemote = true),
+                RemoteEvent.Closed(Role.Client, ByeReason.Failed, isRemote = true),
+                RemoteEvent.Closed(Role.Server, ByeReason.Requested, isRemote = true),
+                RemoteEvent.Closed(Role.Server, ByeReason.Failed, isRemote = false),
+            )
+            RemoteEvent.Opened(Role.Server).toString() shouldBe "Opened(role=Server)"
+            RemoteEvent.Refused(Role.Server, ProtocolFailure.Unauthorized).toString() shouldBe
+                "Refused(role=Server, failure=Unauthorized)"
+            RemoteEvent.Violated(Role.Client, ProtocolFailure.TimedOut, isClosing = false).toString() shouldBe
+                "Violated(role=Client, failure=TimedOut, isClosing=false)"
+            RemoteEvent.Closed(Role.Server, ByeReason.Failed, isRemote = true).toString() shouldBe
+                "Closed(role=Server, reason=Failed, isRemote=true)"
             RemoteEvent.TOPIC.name.toString() shouldBe "kaddon.remote"
         }
     }

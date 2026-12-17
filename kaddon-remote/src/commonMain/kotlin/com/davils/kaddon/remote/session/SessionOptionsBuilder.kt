@@ -22,7 +22,7 @@ import com.davils.kore.kheck.Logger
 import com.davils.krypt.primitive.Crypto
 
 /**
- * Describes the options of a session for [hostSession] and [agentSession]. Every option has a default; each limit
+ * Describes the options of a session for [serverSession] and [clientSession]. Every option has a default; each limit
  * lies between 1 and its hard maximum in [com.davils.kaddon.remote.Limits], and a value outside is reported with
  * [com.davils.kaddon.remote.ViolationCodes.INVALID_LIMIT].
  *
@@ -37,7 +37,7 @@ public class SessionOptionsBuilder internal constructor() : ValidatingBuilder<Se
     override val subject: String get() = "session"
 
     /**
-     * The most calls and health checks a host waits for at once, and an addon process serves at once;
+     * The most calls and health checks a server waits for at once, and an addon process serves at once;
      * [DEFAULT_IN_FLIGHT] by default.
      *
      * @since 1.0.0
@@ -49,7 +49,7 @@ public class SessionOptionsBuilder internal constructor() : ValidatingBuilder<Se
         }
 
     /**
-     * The most notifications one channel buffers for its collectors, and the most log records a host buffers;
+     * The most notifications one channel buffers for its collectors, and the most log records a server buffers;
      * [DEFAULT_NOTIFICATION_BUFFER] by default.
      *
      * @since 1.0.0
@@ -61,7 +61,7 @@ public class SessionOptionsBuilder internal constructor() : ValidatingBuilder<Se
         }
 
     /**
-     * The most log records a host takes from its addon process per second; [DEFAULT_LOG_RATE] by default.
+     * The most log records a server takes from its addon process per second; [DEFAULT_LOG_RATE] by default.
      *
      * @since 1.0.0
      */

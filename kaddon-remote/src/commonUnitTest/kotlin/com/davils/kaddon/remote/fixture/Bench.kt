@@ -18,11 +18,11 @@ package com.davils.kaddon.remote.fixture
 
 import com.davils.kaddon.core.Host
 import com.davils.kaddon.remote.RemoteEvent
-import com.davils.kaddon.remote.session.AgentSession
-import com.davils.kaddon.remote.session.HostSession
+import com.davils.kaddon.remote.session.ClientSession
+import com.davils.kaddon.remote.session.ServerSession
 import com.davils.kaddon.remote.session.SessionOptionsBuilder
-import com.davils.kaddon.remote.session.agentSession
-import com.davils.kaddon.remote.session.hostSession
+import com.davils.kaddon.remote.session.clientSession
+import com.davils.kaddon.remote.session.serverSession
 import com.davils.kaddon.testing.RecordingLogger
 import com.davils.kaddon.testing.recorderOf
 import com.davils.kaddon.testing.testHost
@@ -47,34 +47,34 @@ internal class Bench(
         scheduler.runCurrent()
     }
 
-    fun hostSide(connection: MemoryConnection, block: SessionOptionsBuilder.() -> Unit = {}): HostSession =
-        hostSession(host = host, connection = connection) {
+    fun serverSide(connection: MemoryConnection, block: SessionOptionsBuilder.() -> Unit = {}): ServerSession =
+        serverSession(host = host, connection = connection) {
             logger = this@Bench.logger
             block()
         }
 
-    fun agentSide(connection: MemoryConnection, block: SessionOptionsBuilder.() -> Unit = {}): AgentSession =
-        agentSession(host = host, connection = connection) {
+    fun clientSide(connection: MemoryConnection, block: SessionOptionsBuilder.() -> Unit = {}): ClientSession =
+        clientSession(host = host, connection = connection) {
             logger = this@Bench.logger
             block()
         }
 
     fun pair(
-        hostOptions: SessionOptionsBuilder.() -> Unit = {},
-        agentOptions: SessionOptionsBuilder.() -> Unit = {},
+        serverOptions: SessionOptionsBuilder.() -> Unit = {},
+        clientOptions: SessionOptionsBuilder.() -> Unit = {},
     ): Sessions {
         val (near, far) = connectionPair()
-        return Sessions(host = hostSide(near, hostOptions), agent = agentSide(far, agentOptions))
+        return Sessions(server = serverSide(near, serverOptions), client = clientSide(far, clientOptions))
     }
 
-    fun hostWithPeer(block: SessionOptionsBuilder.() -> Unit = {}): Pair<HostSession, RawPeer> {
+    fun serverWithPeer(block: SessionOptionsBuilder.() -> Unit = {}): Pair<ServerSession, RawPeer> {
         val (near, far) = connectionPair()
-        return hostSide(near, block) to RawPeer(far)
+        return serverSide(near, block) to RawPeer(far)
     }
 
-    fun agentWithPeer(block: SessionOptionsBuilder.() -> Unit = {}): Pair<AgentSession, RawPeer> {
+    fun clientWithPeer(block: SessionOptionsBuilder.() -> Unit = {}): Pair<ClientSession, RawPeer> {
         val (near, far) = connectionPair()
-        return agentSide(far, block) to RawPeer(near)
+        return clientSide(far, block) to RawPeer(near)
     }
 }
 

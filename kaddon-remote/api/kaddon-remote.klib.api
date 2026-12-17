@@ -139,8 +139,8 @@ final enum class com.davils.kaddon.remote/MalformedReason : kotlin/Enum<com.davi
 }
 
 final enum class com.davils.kaddon.remote/Role : kotlin/Enum<com.davils.kaddon.remote/Role> { // com.davils.kaddon.remote/Role|null[0]
-    enum entry Agent // com.davils.kaddon.remote/Role.Agent|null[0]
-    enum entry Host // com.davils.kaddon.remote/Role.Host|null[0]
+    enum entry Client // com.davils.kaddon.remote/Role.Client|null[0]
+    enum entry Server // com.davils.kaddon.remote/Role.Server|null[0]
 
     final val entries // com.davils.kaddon.remote/Role.entries|#static{}entries[0]
         final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote/Role> // com.davils.kaddon.remote/Role.entries.<get-entries>|<get-entries>#static(){}[0]
@@ -585,45 +585,25 @@ final class com.davils.kaddon.remote.message/Settings : com.davils.kaddon.remote
     final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Settings.toString|toString(){}[0]
 }
 
-final class com.davils.kaddon.remote.session/AgentSession { // com.davils.kaddon.remote.session/AgentSession|null[0]
-    final val options // com.davils.kaddon.remote.session/AgentSession.options|{}options[0]
-        final fun <get-options>(): com.davils.kaddon.remote.session/SessionOptions // com.davils.kaddon.remote.session/AgentSession.options.<get-options>|<get-options>(){}[0]
-    final val state // com.davils.kaddon.remote.session/AgentSession.state|{}state[0]
-        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.remote.session/SessionState> // com.davils.kaddon.remote.session/AgentSession.state.<get-state>|<get-state>(){}[0]
+final class com.davils.kaddon.remote.session/ClientSession { // com.davils.kaddon.remote.session/ClientSession|null[0]
+    final val options // com.davils.kaddon.remote.session/ClientSession.options|{}options[0]
+        final fun <get-options>(): com.davils.kaddon.remote.session/SessionOptions // com.davils.kaddon.remote.session/ClientSession.options.<get-options>|<get-options>(){}[0]
+    final val state // com.davils.kaddon.remote.session/ClientSession.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.remote.session/SessionState> // com.davils.kaddon.remote.session/ClientSession.state.<get-state>|<get-state>(){}[0]
 
-    final fun <#A1: kotlin/Any?, #B1: kotlin/Any?> serve(com.davils.kaddon.remote.channel/RemoteChannel<#A1, #B1>, kotlin.coroutines/SuspendFunction1<#A1, #B1>) // com.davils.kaddon.remote.session/AgentSession.serve|serve(com.davils.kaddon.remote.channel.RemoteChannel<0:0,0:1>;kotlin.coroutines.SuspendFunction1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-    final fun health(kotlin.coroutines/SuspendFunction0<com.davils.kaddon.core.health/HealthStatus>) // com.davils.kaddon.remote.session/AgentSession.health|health(kotlin.coroutines.SuspendFunction0<com.davils.kaddon.core.health.HealthStatus>){}[0]
-    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/AgentSession.toString|toString(){}[0]
-    final suspend fun <#A1: kotlin/Any?> notify(com.davils.kaddon.remote.channel/NotificationChannel<#A1>, #A1): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.notify|notify(com.davils.kaddon.remote.channel.NotificationChannel<0:0>;0:0){0§<kotlin.Any?>}[0]
-    final suspend fun archive(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.remote.session/ReceivedArchive, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.archive|archive(){}[0]
-    final suspend fun awaitStart(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.awaitStart|awaitStart(){}[0]
-    final suspend fun awaitStop(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.awaitStop|awaitStop(){}[0]
-    final suspend fun close(com.davils.kaddon.remote.message/ByeReason = ...) // com.davils.kaddon.remote.session/AgentSession.close|close(com.davils.kaddon.remote.message.ByeReason){}[0]
-    final suspend fun hello(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.remote.message/Ready, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.hello|hello(kotlinx.io.bytestring.ByteString){}[0]
-    final suspend fun log(com.davils.kaddon.remote.message/Log): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.log|log(com.davils.kaddon.remote.message.Log){}[0]
-    final suspend fun settings(): com.davils.kore.core.outcome/Outcome<kotlin.collections/Map<kotlin/String, kotlin/String>, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.settings|settings(){}[0]
-    final suspend fun started(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.started|started(){}[0]
-    final suspend fun stopped(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.stopped|stopped(){}[0]
-}
-
-final class com.davils.kaddon.remote.session/HostSession { // com.davils.kaddon.remote.session/HostSession|null[0]
-    final val logs // com.davils.kaddon.remote.session/HostSession.logs|{}logs[0]
-        final fun <get-logs>(): kotlinx.coroutines.flow/Flow<com.davils.kaddon.remote.message/Log> // com.davils.kaddon.remote.session/HostSession.logs.<get-logs>|<get-logs>(){}[0]
-    final val options // com.davils.kaddon.remote.session/HostSession.options|{}options[0]
-        final fun <get-options>(): com.davils.kaddon.remote.session/SessionOptions // com.davils.kaddon.remote.session/HostSession.options.<get-options>|<get-options>(){}[0]
-    final val state // com.davils.kaddon.remote.session/HostSession.state|{}state[0]
-        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.remote.session/SessionState> // com.davils.kaddon.remote.session/HostSession.state.<get-state>|<get-state>(){}[0]
-
-    final fun <#A1: kotlin/Any?> notifications(com.davils.kaddon.remote.channel/NotificationChannel<#A1>): kotlinx.coroutines.flow/Flow<#A1> // com.davils.kaddon.remote.session/HostSession.notifications|notifications(com.davils.kaddon.remote.channel.NotificationChannel<0:0>){0§<kotlin.Any?>}[0]
-    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/HostSession.toString|toString(){}[0]
-    final suspend fun <#A1: kotlin/Any?, #B1: kotlin/Any?> call(com.davils.kaddon.remote.channel/RemoteChannel<#A1, #B1>, #A1): com.davils.kore.core.outcome/Outcome<#B1, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.call|call(com.davils.kaddon.remote.channel.RemoteChannel<0:0,0:1>;0:0){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-    final suspend fun accept(kotlinx.io.bytestring/ByteString, com.davils.kore.core.version/SemanticVersion): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/HostSession.accept|accept(kotlinx.io.bytestring.ByteString;com.davils.kore.core.version.SemanticVersion){}[0]
-    final suspend fun close(com.davils.kaddon.remote.message/ByeReason = ...) // com.davils.kaddon.remote.session/HostSession.close|close(com.davils.kaddon.remote.message.ByeReason){}[0]
-    final suspend fun configure(kotlin.collections/Map<kotlin/String, kotlin/String>): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.configure|configure(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
-    final suspend fun health(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core.health/HealthStatus, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.health|health(){}[0]
-    final suspend fun load(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.load|load(kotlinx.io.bytestring.ByteString){}[0]
-    final suspend fun start(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.start|start(){}[0]
-    final suspend fun stop(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.stop|stop(){}[0]
+    final fun <#A1: kotlin/Any?, #B1: kotlin/Any?> serve(com.davils.kaddon.remote.channel/RemoteChannel<#A1, #B1>, kotlin.coroutines/SuspendFunction1<#A1, #B1>) // com.davils.kaddon.remote.session/ClientSession.serve|serve(com.davils.kaddon.remote.channel.RemoteChannel<0:0,0:1>;kotlin.coroutines.SuspendFunction1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    final fun health(kotlin.coroutines/SuspendFunction0<com.davils.kaddon.core.health/HealthStatus>) // com.davils.kaddon.remote.session/ClientSession.health|health(kotlin.coroutines.SuspendFunction0<com.davils.kaddon.core.health.HealthStatus>){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/ClientSession.toString|toString(){}[0]
+    final suspend fun <#A1: kotlin/Any?> notify(com.davils.kaddon.remote.channel/NotificationChannel<#A1>, #A1): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ClientSession.notify|notify(com.davils.kaddon.remote.channel.NotificationChannel<0:0>;0:0){0§<kotlin.Any?>}[0]
+    final suspend fun archive(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.remote.session/ReceivedArchive, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/ClientSession.archive|archive(){}[0]
+    final suspend fun awaitStart(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/ClientSession.awaitStart|awaitStart(){}[0]
+    final suspend fun awaitStop(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/ClientSession.awaitStop|awaitStop(){}[0]
+    final suspend fun close(com.davils.kaddon.remote.message/ByeReason = ...) // com.davils.kaddon.remote.session/ClientSession.close|close(com.davils.kaddon.remote.message.ByeReason){}[0]
+    final suspend fun hello(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.remote.message/Ready, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/ClientSession.hello|hello(kotlinx.io.bytestring.ByteString){}[0]
+    final suspend fun log(com.davils.kaddon.remote.message/Log): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ClientSession.log|log(com.davils.kaddon.remote.message.Log){}[0]
+    final suspend fun settings(): com.davils.kore.core.outcome/Outcome<kotlin.collections/Map<kotlin/String, kotlin/String>, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/ClientSession.settings|settings(){}[0]
+    final suspend fun started(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ClientSession.started|started(){}[0]
+    final suspend fun stopped(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ClientSession.stopped|stopped(){}[0]
 }
 
 final class com.davils.kaddon.remote.session/ReceivedArchive { // com.davils.kaddon.remote.session/ReceivedArchive|null[0]
@@ -635,6 +615,26 @@ final class com.davils.kaddon.remote.session/ReceivedArchive { // com.davils.kad
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.session/ReceivedArchive.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.session/ReceivedArchive.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kaddon.remote.session/ReceivedArchive.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.session/ServerSession { // com.davils.kaddon.remote.session/ServerSession|null[0]
+    final val logs // com.davils.kaddon.remote.session/ServerSession.logs|{}logs[0]
+        final fun <get-logs>(): kotlinx.coroutines.flow/Flow<com.davils.kaddon.remote.message/Log> // com.davils.kaddon.remote.session/ServerSession.logs.<get-logs>|<get-logs>(){}[0]
+    final val options // com.davils.kaddon.remote.session/ServerSession.options|{}options[0]
+        final fun <get-options>(): com.davils.kaddon.remote.session/SessionOptions // com.davils.kaddon.remote.session/ServerSession.options.<get-options>|<get-options>(){}[0]
+    final val state // com.davils.kaddon.remote.session/ServerSession.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.remote.session/SessionState> // com.davils.kaddon.remote.session/ServerSession.state.<get-state>|<get-state>(){}[0]
+
+    final fun <#A1: kotlin/Any?> notifications(com.davils.kaddon.remote.channel/NotificationChannel<#A1>): kotlinx.coroutines.flow/Flow<#A1> // com.davils.kaddon.remote.session/ServerSession.notifications|notifications(com.davils.kaddon.remote.channel.NotificationChannel<0:0>){0§<kotlin.Any?>}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/ServerSession.toString|toString(){}[0]
+    final suspend fun <#A1: kotlin/Any?, #B1: kotlin/Any?> call(com.davils.kaddon.remote.channel/RemoteChannel<#A1, #B1>, #A1): com.davils.kore.core.outcome/Outcome<#B1, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ServerSession.call|call(com.davils.kaddon.remote.channel.RemoteChannel<0:0,0:1>;0:0){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    final suspend fun accept(kotlinx.io.bytestring/ByteString, com.davils.kore.core.version/SemanticVersion): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/ServerSession.accept|accept(kotlinx.io.bytestring.ByteString;com.davils.kore.core.version.SemanticVersion){}[0]
+    final suspend fun close(com.davils.kaddon.remote.message/ByeReason = ...) // com.davils.kaddon.remote.session/ServerSession.close|close(com.davils.kaddon.remote.message.ByeReason){}[0]
+    final suspend fun configure(kotlin.collections/Map<kotlin/String, kotlin/String>): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ServerSession.configure|configure(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    final suspend fun health(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core.health/HealthStatus, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ServerSession.health|health(){}[0]
+    final suspend fun load(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ServerSession.load|load(kotlinx.io.bytestring.ByteString){}[0]
+    final suspend fun start(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ServerSession.start|start(){}[0]
+    final suspend fun stop(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/ServerSession.stop|stop(){}[0]
 }
 
 final class com.davils.kaddon.remote.session/SessionOptions : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.remote.session/SessionOptions|null[0]
@@ -879,5 +879,5 @@ final object com.davils.kaddon.remote/ViolationCodes { // com.davils.kaddon.remo
         final fun <get-INVALID_TIMEOUT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.remote/ViolationCodes.INVALID_TIMEOUT.<get-INVALID_TIMEOUT>|<get-INVALID_TIMEOUT>(){}[0]
 }
 
-final fun com.davils.kaddon.remote.session/agentSession(com.davils.kaddon.core/Host, com.davils.kaddon.remote.session/Connection, kotlin/Function1<com.davils.kaddon.remote.session/SessionOptionsBuilder, kotlin/Unit> = ...): com.davils.kaddon.remote.session/AgentSession // com.davils.kaddon.remote.session/agentSession|agentSession(com.davils.kaddon.core.Host;com.davils.kaddon.remote.session.Connection;kotlin.Function1<com.davils.kaddon.remote.session.SessionOptionsBuilder,kotlin.Unit>){}[0]
-final fun com.davils.kaddon.remote.session/hostSession(com.davils.kaddon.core/Host, com.davils.kaddon.remote.session/Connection, kotlin/Function1<com.davils.kaddon.remote.session/SessionOptionsBuilder, kotlin/Unit> = ...): com.davils.kaddon.remote.session/HostSession // com.davils.kaddon.remote.session/hostSession|hostSession(com.davils.kaddon.core.Host;com.davils.kaddon.remote.session.Connection;kotlin.Function1<com.davils.kaddon.remote.session.SessionOptionsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kaddon.remote.session/clientSession(com.davils.kaddon.core/Host, com.davils.kaddon.remote.session/Connection, kotlin/Function1<com.davils.kaddon.remote.session/SessionOptionsBuilder, kotlin/Unit> = ...): com.davils.kaddon.remote.session/ClientSession // com.davils.kaddon.remote.session/clientSession|clientSession(com.davils.kaddon.core.Host;com.davils.kaddon.remote.session.Connection;kotlin.Function1<com.davils.kaddon.remote.session.SessionOptionsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kaddon.remote.session/serverSession(com.davils.kaddon.core/Host, com.davils.kaddon.remote.session/Connection, kotlin/Function1<com.davils.kaddon.remote.session/SessionOptionsBuilder, kotlin/Unit> = ...): com.davils.kaddon.remote.session/ServerSession // com.davils.kaddon.remote.session/serverSession|serverSession(com.davils.kaddon.core.Host;com.davils.kaddon.remote.session.Connection;kotlin.Function1<com.davils.kaddon.remote.session.SessionOptionsBuilder,kotlin.Unit>){}[0]

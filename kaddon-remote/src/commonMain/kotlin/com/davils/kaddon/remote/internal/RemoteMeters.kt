@@ -44,7 +44,7 @@ internal class RemoteMeters(registry: MeterRegistry, private val host: String, r
     private val calls: Family<Counter> = counterOf(
         registry = registry,
         metric = "kaddon.remote.calls",
-        text = "The calls, health checks and lifecycle requests a host made, by outcome.",
+        text = "The calls, health checks and lifecycle requests a server made, by outcome.",
         label = "outcome",
     )
     private val faults: Family<Counter> = counterOf(
@@ -62,7 +62,7 @@ internal class RemoteMeters(registry: MeterRegistry, private val host: String, r
     private val dropped: Family<Counter> = counterOf(
         registry = registry,
         metric = "kaddon.remote.dropped",
-        text = "The notifications and log records a host dropped, by kind.",
+        text = "The notifications and log records a server dropped, by kind.",
         label = "kind",
     )
 

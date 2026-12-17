@@ -19,7 +19,7 @@ package com.davils.kaddon.remote.session
 import kotlinx.io.bytestring.ByteString
 
 /**
- * A stream of bytes between a host and an addon process, such as a connection of Konnect over a Unix domain socket or
+ * A stream of bytes between a server and an addon process, such as a connection of Konnect over a Unix domain socket or
  * a named pipe, or a pair of channels in memory for a test.
  *
  * A session owns its connection: it sends with [send] from one coroutine at a time, receives with [receive] from one

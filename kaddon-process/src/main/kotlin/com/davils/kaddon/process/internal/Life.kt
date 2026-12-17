@@ -21,7 +21,7 @@ import com.davils.kaddon.process.ProcessFailure
 import com.davils.kaddon.process.Timeouts
 import com.davils.kaddon.remote.message.ByeReason
 import com.davils.kaddon.remote.session.CallFailure
-import com.davils.kaddon.remote.session.HostSession
+import com.davils.kaddon.remote.session.ServerSession
 import com.davils.kaddon.remote.session.SessionState
 import com.davils.knot.process.ProcessResult
 import com.davils.knot.process.RunningProcess
@@ -37,7 +37,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 internal class Life(
     private val process: RunningProcess,
-    val session: HostSession,
+    val session: ServerSession,
     private val timeouts: Timeouts,
 ) {
     private val reported: MutableStateFlow<HealthStatus> = MutableStateFlow(HealthStatus.Up)

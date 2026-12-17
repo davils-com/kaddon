@@ -24,7 +24,7 @@ import com.davils.kaddon.remote.ProtocolFailure
 import com.davils.kaddon.remote.RemoteEvent
 import com.davils.kaddon.remote.Role
 import com.davils.kaddon.remote.fixture.BrokenConnection
-import com.davils.kaddon.remote.fixture.HOST_VERSION
+import com.davils.kaddon.remote.fixture.SERVER_VERSION
 import com.davils.kaddon.remote.fixture.SETTINGS
 import com.davils.kaddon.remote.fixture.TOKEN
 import com.davils.kaddon.remote.fixture.bench
@@ -68,13 +68,13 @@ class LifecycleTest : FunSpec({
     coroutineTestScope = true
 
     context("loading an archive") {
-        test("hands the archive in parts to the agent, which checks its digest") {
+        test("hands the archive in parts to the client, which checks its digest") {
             bench(testCoroutineScheduler) {
                 val sessions = pair()
                 sessions.open()
                 val archive = ByteString(ByteArray(Limits.MAX_PART_BYTES * 2 + 5) { index -> index.toByte() })
-                sessions.host.load(archive) shouldBe Outcome.Success(Unit)
-                val received = sessions.agent
+                sessions.server.load(archive) shouldBe Outcome.Success(Unit)
+                val received = sessions.client
                     .archive()
                     .shouldBeInstanceOf<Outcome.Success<ReceivedArchive>>()
                     .value
@@ -83,29 +83,29 @@ class LifecycleTest : FunSpec({
                 received.toString() shouldBe "ReceivedArchive(bytes=${archive.size}, digest=sha256:${Hex.encode(
                     received.digest,
                 )})"
-                registry.valuesOf("kaddon.remote.frames")[listOf(TestHosts.NAME, "host", "out")] shouldBe
+                registry.valuesOf("kaddon.remote.frames")[listOf(TestHosts.NAME, "server", "out")] shouldBe
                     (PARTS + 1).toDouble()
             }
         }
 
         test("refuses an empty archive and one beyond its largest size") {
             bench(testCoroutineScheduler) {
-                val sessions = pair(hostOptions = { archiveBytes = 4 })
+                val sessions = pair(serverOptions = { archiveBytes = 4 })
                 sessions.open()
-                sessions.host.load(ByteString()) shouldBe Outcome.Failure(CallFailure.TooLarge)
-                sessions.host.load(filled(size = 5)) shouldBe Outcome.Failure(CallFailure.TooLarge)
+                sessions.server.load(ByteString()) shouldBe Outcome.Failure(CallFailure.TooLarge)
+                sessions.server.load(filled(size = 5)) shouldBe Outcome.Failure(CallFailure.TooLarge)
             }
         }
 
-        test("closes the agent when the archive breaks its limit") {
+        test("closes the client when the archive breaks its limit") {
             bench(testCoroutineScheduler) {
-                val sessions = pair(agentOptions = { archiveBytes = 4 })
+                val sessions = pair(clientOptions = { archiveBytes = 4 })
                 sessions.open()
-                sessions.host.load(filled(size = 5)) shouldBe Outcome.Success(Unit)
-                sessions.agent.archive() shouldBe
+                sessions.server.load(filled(size = 5)) shouldBe Outcome.Success(Unit)
+                sessions.client.archive() shouldBe
                     Outcome.Failure(ProtocolFailure.Archive(ArchiveProblem.TooLarge))
                 settle()
-                sessions.host.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = true)
+                sessions.server.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = true)
             }
         }
     }
@@ -115,76 +115,76 @@ class LifecycleTest : FunSpec({
             bench(testCoroutineScheduler) {
                 val sessions = pair()
                 sessions.running()
-                sessions.agent.health { HealthStatus.Degraded }
-                sessions.host.health() shouldBe Outcome.Success(HealthStatus.Degraded)
-                val stopped = async { sessions.host.stop() }
-                sessions.agent.awaitStop() shouldBe Outcome.Success(Unit)
-                sessions.agent.stopped() shouldBe Outcome.Success(Unit)
+                sessions.client.health { HealthStatus.Degraded }
+                sessions.server.health() shouldBe Outcome.Success(HealthStatus.Degraded)
+                val stopped = async { sessions.server.stop() }
+                sessions.client.awaitStop() shouldBe Outcome.Success(Unit)
+                sessions.client.stopped() shouldBe Outcome.Success(Unit)
                 stopped.await() shouldBe Outcome.Success(Unit)
-                sessions.host.close()
+                sessions.server.close()
                 settle()
-                sessions.host.state.value shouldBe SessionState.Closed(ByeReason.Requested, isRemote = false)
-                sessions.agent.state.value shouldBe SessionState.Closed(ByeReason.Requested, isRemote = true)
-                events.payloads shouldContain RemoteEvent.Closed(Role.Host, ByeReason.Requested, isRemote = false)
-                events.payloads shouldContain RemoteEvent.Closed(Role.Agent, ByeReason.Requested, isRemote = true)
+                sessions.server.state.value shouldBe SessionState.Closed(ByeReason.Requested, isRemote = false)
+                sessions.client.state.value shouldBe SessionState.Closed(ByeReason.Requested, isRemote = true)
+                events.payloads shouldContain RemoteEvent.Closed(Role.Server, ByeReason.Requested, isRemote = false)
+                events.payloads shouldContain RemoteEvent.Closed(Role.Client, ByeReason.Requested, isRemote = true)
                 registry.valuesOf("kaddon.remote.calls") shouldBe mapOf(
-                    listOf(TestHosts.NAME, "host", "Success") to THRICE,
+                    listOf(TestHosts.NAME, "server", "Success") to THRICE,
                 )
                 logger.records.map { record -> record.message } shouldContain "A session was closed"
             }
         }
 
-        test("refuses to answer start and stop the host did not ask for") {
+        test("refuses to answer start and stop the server did not ask for") {
             bench(testCoroutineScheduler) {
                 val sessions = pair()
                 sessions.open()
-                shouldThrow<IllegalStateException> { sessions.agent.started() }
-                shouldThrow<IllegalStateException> { sessions.agent.stopped() }
+                shouldThrow<IllegalStateException> { sessions.client.started() }
+                shouldThrow<IllegalStateException> { sessions.client.stopped() }
             }
         }
 
-        test("times out a start and a stop the agent does not answer") {
+        test("times out a start and a stop the client does not answer") {
             bench(testCoroutineScheduler) {
-                val sessions = pair(hostOptions = {
+                val sessions = pair(serverOptions = {
                     timeouts {
                         start = 2.seconds
                         stop = 2.seconds
                     }
                 })
                 sessions.open()
-                sessions.host.load(filled(size = 1))
-                sessions.host.configure(emptyMap())
-                sessions.host.start() shouldBe Outcome.Failure(CallFailure.TimedOut)
-                sessions.agent.awaitStart() shouldBe Outcome.Success(Unit)
-                sessions.agent.started() shouldBe Outcome.Success(Unit)
+                sessions.server.load(filled(size = 1))
+                sessions.server.configure(emptyMap())
+                sessions.server.start() shouldBe Outcome.Failure(CallFailure.TimedOut)
+                sessions.client.awaitStart() shouldBe Outcome.Success(Unit)
+                sessions.client.started() shouldBe Outcome.Success(Unit)
                 settle()
-                sessions.host.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
+                sessions.server.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
             }
         }
 
-        test("ends every wait of the agent when the session closes") {
+        test("ends every wait of the client when the session closes") {
             bench(testCoroutineScheduler) {
                 val sessions = pair()
                 sessions.open()
-                sessions.host.close(ByeReason.Failed)
+                sessions.server.close(ByeReason.Failed)
                 settle()
                 val closed = Outcome.Failure(ProtocolFailure.Closed(ByeReason.Failed))
-                sessions.agent.archive() shouldBe closed
-                sessions.agent.settings() shouldBe closed
-                sessions.agent.awaitStart() shouldBe closed
-                sessions.agent.awaitStop() shouldBe closed
-                sessions.host.start() shouldBe Outcome.Failure(CallFailure.Closed(ByeReason.Failed))
-                sessions.host.close()
+                sessions.client.archive() shouldBe closed
+                sessions.client.settings() shouldBe closed
+                sessions.client.awaitStart() shouldBe closed
+                sessions.client.awaitStop() shouldBe closed
+                sessions.server.start() shouldBe Outcome.Failure(CallFailure.Closed(ByeReason.Failed))
+                sessions.server.close()
             }
         }
 
         test("ends a wait for Started when the session closes") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = hostWithPeer()
-                val accepted = async { host.accept(TOKEN, HOST_VERSION) }
+                val (server, peer) = serverWithPeer()
+                val accepted = async { server.accept(TOKEN, SERVER_VERSION) }
                 peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
                 accepted.await()
-                val started = async { host.start() }
+                val started = async { server.start() }
                 peer.receive()
                 peer.receive() shouldBe Start
                 peer.send(Bye(ByeReason.Failed))
@@ -193,8 +193,8 @@ class LifecycleTest : FunSpec({
         }
     }
 
-    context("the order of the messages of the agent") {
-        test("closes the agent on settings, start or stop out of order") {
+    context("the order of the messages of the client") {
+        test("closes the client on settings, start or stop out of order") {
             listOf(
                 Settings(SETTINGS),
                 Start,
@@ -202,11 +202,11 @@ class LifecycleTest : FunSpec({
                 Load(part = 0, total = 1, digest = filled(size = Limits.DIGEST_BYTES), bytes = filled(size = 1)),
             ).forEachIndexed { index, message ->
                 bench(testCoroutineScheduler) {
-                    val (agent, peer) = agentWithPeer()
-                    val ready = async { agent.hello(TOKEN) }
+                    val (client, peer) = clientWithPeer()
+                    val ready = async { client.hello(TOKEN) }
                     peer.receive()
-                    peer.send(Ready(protocol = Protocol.VERSION, version = HOST_VERSION))
-                    ready.await().getOrNull() shouldBe Ready(protocol = Protocol.VERSION, version = HOST_VERSION)
+                    peer.send(Ready(protocol = Protocol.VERSION, version = SERVER_VERSION))
+                    ready.await().getOrNull() shouldBe Ready(protocol = Protocol.VERSION, version = SERVER_VERSION)
                     val isLoading = index == PARTS
                     if (isLoading) {
                         peer.send(
@@ -224,11 +224,11 @@ class LifecycleTest : FunSpec({
             }
         }
 
-        test("closes the host on Started or Stopped it did not ask for") {
+        test("closes the server on Started or Stopped it did not ask for") {
             listOf(Started, Stopped).forEach { message ->
                 bench(testCoroutineScheduler) {
-                    val (host, peer) = hostWithPeer()
-                    val accepted = async { host.accept(TOKEN, HOST_VERSION) }
+                    val (server, peer) = serverWithPeer()
+                    val accepted = async { server.accept(TOKEN, SERVER_VERSION) }
                     peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
                     accepted.await()
                     peer.receive()
@@ -242,28 +242,28 @@ class LifecycleTest : FunSpec({
     context("the connection") {
         test("closes the session when it ends") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = hostWithPeer()
+                val (server, peer) = serverWithPeer()
                 peer.close()
                 settle()
-                host.state.value shouldBe SessionState.Closed(ByeReason.Disconnected, isRemote = true)
+                server.state.value shouldBe SessionState.Closed(ByeReason.Disconnected, isRemote = true)
             }
         }
 
         test("closes the session when a send fails or the host ends") {
             bench(testCoroutineScheduler) {
-                val session = hostSession(host = host, connection = BrokenConnection(isReceiving = true))
+                val session = serverSession(host = host, connection = BrokenConnection(isReceiving = true))
                 session.load(filled(size = 1)) shouldBe Outcome.Failure(CallFailure.NotOpen)
                 session.close(ByeReason.Requested)
                 session.state.value shouldBe SessionState.Closed(ByeReason.Disconnected, isRemote = true)
             }
             bench(testCoroutineScheduler) {
-                val session = hostSession(host = host, connection = BrokenConnection(isReceiving = false))
+                val session = serverSession(host = host, connection = BrokenConnection(isReceiving = false))
                 settle()
                 session.state.value shouldBe SessionState.Closed(ByeReason.Disconnected, isRemote = true)
             }
             bench(testCoroutineScheduler) {
                 val (near, _) = connectionPair()
-                val session = hostSession(host = host, connection = near)
+                val session = serverSession(host = host, connection = near)
                 host.scope.cancel()
                 settle()
                 session.state.value shouldBe SessionState.Closed(ByeReason.Disconnected, isRemote = false)

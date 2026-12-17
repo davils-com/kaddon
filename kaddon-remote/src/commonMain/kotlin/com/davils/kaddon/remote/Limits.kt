@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.seconds
 import com.davils.kaddon.core.Limits as CoreLimits
 
 /**
- * The hard limits of the protocol between a host and an addon process. Both sides check them before the work grows
+ * The hard limits of the protocol between a server and an addon process. Both sides check them before the work grows
  * with the input: the length of a frame before its bytes are allocated, every field of a message before the message
  * exists.
  *
@@ -43,7 +43,7 @@ public object Limits {
     public const val MAX_PAYLOAD_BYTES: Int = 8_388_608
 
     /**
-     * The most bytes of one part of an archive that a host sends in a `Load` message: 1 MiB.
+     * The most bytes of one part of an archive that a server sends in a `Load` message: 1 MiB.
      *
      * @since 1.0.0
      */
@@ -176,7 +176,7 @@ public object Limits {
     public const val MAX_NOTIFICATION_BUFFER: Int = 4_096
 
     /**
-     * The most log records a host takes from an addon process per second.
+     * The most log records a server takes from an addon process per second.
      *
      * @since 1.0.0
      */

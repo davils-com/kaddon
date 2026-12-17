@@ -17,7 +17,7 @@
 package com.davils.kaddon.remote.message
 
 /**
- * A message of the protocol between a host and an addon process, one per frame.
+ * A message of the protocol between a server and an addon process, one per frame.
  *
  * Every message is immutable and checks its fields against [com.davils.kaddon.remote.Limits] when it is created, so
  * that every message that exists fits into one frame. [MessageCodec] writes it as a map of CBOR with integer keys in

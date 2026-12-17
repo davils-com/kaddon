@@ -17,10 +17,10 @@
 package com.davils.kaddon.remote
 
 /**
- * The version of the protocol between a host and an addon process.
+ * The version of the protocol between a server and an addon process.
  *
- * Both sides speak exactly one version. A host refuses an addon process whose `Hello` names another version, and an
- * addon process refuses a host whose `Ready` names another version; neither side falls back to an older version.
+ * Both sides speak exactly one version. A server refuses an addon process whose `Hello` names another version, and an
+ * addon process refuses a server whose `Ready` names another version; neither side falls back to an older version.
  *
  * @since 1.0.0
  */

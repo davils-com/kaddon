@@ -22,8 +22,8 @@ import com.davils.kaddon.process.agent.AgentEnvironment
 import com.davils.kaddon.process.agent.Limits
 import com.davils.kaddon.remote.message.ByeReason
 import com.davils.kaddon.remote.session.Connection
-import com.davils.kaddon.remote.session.HostSession
-import com.davils.kaddon.remote.session.hostSession
+import com.davils.kaddon.remote.session.ServerSession
+import com.davils.kaddon.remote.session.serverSession
 import com.davils.knot.environment.environment
 import com.davils.knot.process.Command
 import com.davils.knot.process.ProcessStream
@@ -93,7 +93,7 @@ internal class Launching(
         return Outcome.Success(Life(process = process, session = session, timeouts = options.timeouts))
     }
 
-    private suspend fun rejectionOf(session: HostSession): ProcessFailure? {
+    private suspend fun rejectionOf(session: ServerSession): ProcessFailure? {
         val steps = listOf(session.load(archive), session.configure(settings), session.start())
         val rejection = steps.firstNotNullOfOrNull { step -> step.failureOrNull() }
         return rejection?.let(ProcessFailure::Rejected)
@@ -109,9 +109,9 @@ internal class Launching(
         return accepted ?: NOT_CONNECTED
     }
 
-    private fun sessionOf(connection: Connection): HostSession {
+    private fun sessionOf(connection: Connection): ServerSession {
         val timeouts = options.timeouts
-        return hostSession(host = options.host, connection = connection) {
+        return serverSession(host = options.host, connection = connection) {
             logger = options.logger
             timeouts {
                 handshake = timeouts.handshake
@@ -153,7 +153,7 @@ internal class Launching(
 
     private class Attempt {
         var process: RunningProcess? = null
-        var session: HostSession? = null
+        var session: ServerSession? = null
         var isHandedOver: Boolean = false
 
         suspend fun abandon() {

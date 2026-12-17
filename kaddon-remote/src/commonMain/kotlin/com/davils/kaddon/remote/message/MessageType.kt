@@ -25,7 +25,7 @@ package com.davils.kaddon.remote.message
  */
 public enum class MessageType(public val id: Int) {
     /**
-     * An addon process opens the session with the version of the protocol and the token the host gave it. Sent by
+     * An addon process opens the session with the version of the protocol and the token the server gave it. Sent by
      * the addon process.
      *
      * @since 1.0.0
@@ -33,28 +33,28 @@ public enum class MessageType(public val id: Int) {
     Hello(id = 1),
 
     /**
-     * The host accepts the `Hello`: the version of the protocol and its own version. Sent by the host.
+     * The server accepts the `Hello`: the version of the protocol and its own version. Sent by the server.
      *
      * @since 1.0.0
      */
     Ready(id = 2),
 
     /**
-     * One part of the archive the addon process loads. Sent by the host.
+     * One part of the archive the addon process loads. Sent by the server.
      *
      * @since 1.0.0
      */
     Load(id = 3),
 
     /**
-     * The settings of the addon. Sent by the host.
+     * The settings of the addon. Sent by the server.
      *
      * @since 1.0.0
      */
     Settings(id = 4),
 
     /**
-     * The host asks the addon process to start its addon. Sent by the host.
+     * The server asks the addon process to start its addon. Sent by the server.
      *
      * @since 1.0.0
      */
@@ -68,7 +68,7 @@ public enum class MessageType(public val id: Int) {
     Started(id = 6),
 
     /**
-     * The host asks the addon process to stop its addon. Sent by the host.
+     * The server asks the addon process to stop its addon. Sent by the server.
      *
      * @since 1.0.0
      */
@@ -82,7 +82,7 @@ public enum class MessageType(public val id: Int) {
     Stopped(id = 8),
 
     /**
-     * The host asks for the health of the addon. Sent by the host.
+     * The server asks for the health of the addon. Sent by the server.
      *
      * @since 1.0.0
      */
@@ -96,7 +96,7 @@ public enum class MessageType(public val id: Int) {
     HealthReply(id = 10),
 
     /**
-     * The host calls a channel of the addon. Sent by the host.
+     * The server calls a channel of the addon. Sent by the server.
      *
      * @since 1.0.0
      */
@@ -124,7 +124,7 @@ public enum class MessageType(public val id: Int) {
     Notify(id = 14),
 
     /**
-     * The addon process hands the host a log record. Sent by the addon process.
+     * The addon process hands the server a log record. Sent by the addon process.
      *
      * @since 1.0.0
      */

@@ -24,11 +24,11 @@ import com.davils.kaddon.remote.ProtocolFailure
 import com.davils.kaddon.remote.Role
 import com.davils.kaddon.remote.channel.NotificationChannel
 import com.davils.kaddon.remote.channel.RemoteChannel
-import com.davils.kaddon.remote.internal.AgentPhase
 import com.davils.kaddon.remote.internal.Assembly
+import com.davils.kaddon.remote.internal.ClientPhase
 import com.davils.kaddon.remote.internal.Engine
+import com.davils.kaddon.remote.internal.Responder
 import com.davils.kaddon.remote.internal.Served
-import com.davils.kaddon.remote.internal.Server
 import com.davils.kaddon.remote.internal.completed
 import com.davils.kaddon.remote.message.Bye
 import com.davils.kaddon.remote.message.ByeReason
@@ -59,15 +59,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.bytestring.ByteString
 
 /**
- * The side of the agent of a session in an addon process, made by [agentSession].
+ * The side of the client of a session in an addon process, made by [clientSession].
  *
- * The agent opens the session with [hello], receives the archive with [archive] and the settings with [settings],
+ * The client opens the session with [hello], receives the archive with [archive] and the settings with [settings],
  * waits for the request to start with [awaitStart], answers it with [started] once its addon runs, serves the channels
  * it declared with [serve] and answers health checks with the probe of [health]. It publishes notifications with
- * [notify], hands log records to the host with [log], waits for the request to stop with [awaitStop], answers it with
- * [stopped] and ends with [close] or when the host sends `Bye`.
+ * [notify], hands log records to the server with [log], waits for the request to stop with [awaitStop], answers it with
+ * [stopped] and ends with [close] or when the server sends `Bye`.
  *
- * The agent takes the messages of its host in a strict order: `Ready` only after its `Hello`, then the parts of the
+ * The client takes the messages of its server in a strict order: `Ready` only after its `Hello`, then the parts of the
  * archive in order, the settings once, `Start` once and `Stop` once after [started]; `Health` and `Call` at any time
  * after `Ready`. Anything else closes the session with `Bye` [ByeReason.Violation], as does a call whose id is not
  * greater than the id of the call before. The parts of the archive must come in order without gaps or duplicates,
@@ -83,12 +83,12 @@ import kotlinx.io.bytestring.ByteString
  * @property options the options of the session.
  * @since 1.0.0
  */
-public class AgentSession internal constructor(
+public class ClientSession internal constructor(
     host: Host,
     connection: Connection,
     public val options: SessionOptions,
 ) {
-    private val phase: MutableStateFlow<AgentPhase> = MutableStateFlow(AgentPhase.Greeting)
+    private val phase: MutableStateFlow<ClientPhase> = MutableStateFlow(ClientPhase.Greeting)
     private val ready: CompletableDeferred<Outcome<Ready, ProtocolFailure>> = CompletableDeferred()
     private val received: CompletableDeferred<Outcome<ReceivedArchive, ProtocolFailure>> = CompletableDeferred()
     private val configured: CompletableDeferred<Outcome<Map<String, String>, ProtocolFailure>> = CompletableDeferred()
@@ -98,12 +98,12 @@ public class AgentSession internal constructor(
     private val engine: Engine = Engine(
         host = host,
         connection = connection,
-        role = Role.Agent,
+        role = Role.Client,
         options = options,
         receiver = ::receive,
         ended = ::ended,
     )
-    private val server: Server = Server(
+    private val responder: Responder = Responder(
         engine = engine,
         scope = host.scope,
         phase = phase,
@@ -122,20 +122,20 @@ public class AgentSession internal constructor(
     }
 
     /**
-     * Opens the session: sends `Hello` with [Protocol.VERSION] and [token] and waits for the `Ready` of the host within
-     * [Timeouts.handshake]. A `Ready` that names another version is answered with `Bye` [ByeReason.Unsupported]; no
-     * answer in time with `Bye` [ByeReason.TimedOut]. Call it once.
+     * Opens the session: sends `Hello` with [Protocol.VERSION] and [token] and waits for the `Ready` of the server
+     * within [Timeouts.handshake]. A `Ready` that names another version is answered with `Bye` [ByeReason.Unsupported];
+     * no answer in time with `Bye` [ByeReason.TimedOut]. Call it once.
      *
-     * @param token the one-time token the host gave the addon process, from 1 to [Limits.MAX_TOKEN_BYTES] bytes.
-     * @return the `Ready` of the host, or [ProtocolFailure.UnsupportedProtocol], [ProtocolFailure.TimedOut],
-     *   [ProtocolFailure.Unexpected] on a second call, or [ProtocolFailure.Closed] with the reason of the host, such as
-     *   [ByeReason.Unauthorized].
+     * @param token the one-time token the server gave the addon process, from 1 to [Limits.MAX_TOKEN_BYTES] bytes.
+     * @return the `Ready` of the server, or [ProtocolFailure.UnsupportedProtocol], [ProtocolFailure.TimedOut],
+     *   [ProtocolFailure.Unexpected] on a second call, or [ProtocolFailure.Closed] with the reason of the server, such
+     *   as [ByeReason.Unauthorized].
      * @throws IllegalArgumentException if [token] is empty or too long.
      * @since 1.0.0
      */
     public suspend fun hello(token: ByteString): Outcome<Ready, ProtocolFailure> {
         val message = Hello(protocol = Protocol.VERSION, token = token)
-        val isFirst = phase.compareAndSet(expect = AgentPhase.Greeting, update = AgentPhase.Waiting)
+        val isFirst = phase.compareAndSet(expect = ClientPhase.Greeting, update = ClientPhase.Waiting)
         if (!isFirst) return Outcome.Failure(ProtocolFailure.Unexpected(message.type))
         return greeted(message)
     }
@@ -157,7 +157,7 @@ public class AgentSession internal constructor(
     public suspend fun settings(): Outcome<Map<String, String>, ProtocolFailure> = configured.await()
 
     /**
-     * Waits for the request of the host to start the addon.
+     * Waits for the request of the server to start the addon.
      *
      * @return nothing, or [ProtocolFailure.Closed].
      * @since 1.0.0
@@ -165,20 +165,20 @@ public class AgentSession internal constructor(
     public suspend fun awaitStart(): Outcome<Unit, ProtocolFailure> = starting.await()
 
     /**
-     * Tells the host that the addon started; from now on the channels are served.
+     * Tells the server that the addon started; from now on the channels are served.
      *
      * @return nothing, or [CallFailure.Closed].
-     * @throws IllegalStateException if the host did not ask to start, or [started] was called before.
+     * @throws IllegalStateException if the server did not ask to start, or [started] was called before.
      * @since 1.0.0
      */
     public suspend fun started(): Outcome<Unit, CallFailure> {
-        val isStarting = phase.compareAndSet(expect = AgentPhase.Starting, update = AgentPhase.Running)
-        check(isStarting) { "The host did not ask to start" }
+        val isStarting = phase.compareAndSet(expect = ClientPhase.Starting, update = ClientPhase.Running)
+        check(isStarting) { "The server did not ask to start" }
         return completed(engine.send(Started))
     }
 
     /**
-     * Waits for the request of the host to stop the addon; from then on calls are answered with
+     * Waits for the request of the server to stop the addon; from then on calls are answered with
      * [FaultCode.Unavailable].
      *
      * @return nothing, or [ProtocolFailure.Closed].
@@ -187,15 +187,15 @@ public class AgentSession internal constructor(
     public suspend fun awaitStop(): Outcome<Unit, ProtocolFailure> = stopping.await()
 
     /**
-     * Tells the host that the addon stopped.
+     * Tells the server that the addon stopped.
      *
      * @return nothing, or [CallFailure.Closed].
-     * @throws IllegalStateException if the host did not ask to stop, or [stopped] was called before.
+     * @throws IllegalStateException if the server did not ask to stop, or [stopped] was called before.
      * @since 1.0.0
      */
     public suspend fun stopped(): Outcome<Unit, CallFailure> {
-        val isStopping = phase.compareAndSet(expect = AgentPhase.Stopping, update = AgentPhase.Stopped)
-        check(isStopping) { "The host did not ask to stop" }
+        val isStopping = phase.compareAndSet(expect = ClientPhase.Stopping, update = ClientPhase.Stopped)
+        check(isStopping) { "The server did not ask to stop" }
         return completed(engine.send(Stopped))
     }
 
@@ -213,11 +213,11 @@ public class AgentSession internal constructor(
      * @since 1.0.0
      */
     public fun <Req, Res> serve(channel: RemoteChannel<Req, Res>, handler: suspend (Req) -> Res) {
-        server.serve(name = channel.name, handler = Served(channel, handler))
+        responder.serve(name = channel.name, handler = Served(channel, handler))
     }
 
     /**
-     * Answers the health checks of the host with [probe], which runs in the scope of the host; an exception of the
+     * Answers the health checks of the server with [probe], which runs in the scope of the host; an exception of the
      * probe is answered with [FaultCode.Failed]. Without a probe, a health check is answered with
      * [FaultCode.Unavailable].
      *
@@ -225,7 +225,7 @@ public class AgentSession internal constructor(
      * @since 1.0.0
      */
     public fun health(probe: suspend () -> HealthStatus) {
-        server.probe(probe)
+        responder.probe(probe)
     }
 
     /**
@@ -246,7 +246,7 @@ public class AgentSession internal constructor(
     }
 
     /**
-     * Hands [record] to the host, which takes a bounded number of records per second.
+     * Hands [record] to the server, which takes a bounded number of records per second.
      *
      * @param record the record.
      * @return nothing, or [CallFailure.NotOpen] or [CallFailure.Closed].
@@ -271,7 +271,7 @@ public class AgentSession internal constructor(
      * @return the session as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "AgentSession(state=${state.value})"
+    override fun toString(): String = "ClientSession(state=${state.value})"
 
     private suspend fun receive(message: Message) {
         when (message) {
@@ -281,8 +281,8 @@ public class AgentSession internal constructor(
             is Settings -> advanced(message = message, signal = configured, value = message.values)
             Start -> advanced(message = message, signal = starting, value = Unit)
             Stop -> advanced(message = message, signal = stopping, value = Unit)
-            is Health -> greetedOnly(message) { server.probed(message) }
-            is Call -> greetedOnly(message) { server.called(message) }
+            is Health -> greetedOnly(message) { responder.probed(message) }
+            is Call -> greetedOnly(message) { responder.called(message) }
             is Hello, Started, Stopped, is HealthReply, is Reply, is Fault, is Notify, is Log -> unexpected(message)
         }
     }
@@ -303,19 +303,19 @@ public class AgentSession internal constructor(
     }
 
     private suspend fun readied(message: Ready) {
-        if (phase.value != AgentPhase.Waiting) return engine.violate(ProtocolFailure.Unexpected(message.type))
+        if (phase.value != ClientPhase.Waiting) return engine.violate(ProtocolFailure.Unexpected(message.type))
         if (message.protocol != Protocol.VERSION) {
             val failure = ProtocolFailure.UnsupportedProtocol(message.protocol)
             val _ = ready.complete(Outcome.Failure(failure))
             return engine.refuse(failure, ByeReason.Unsupported)
         }
-        phase.value = AgentPhase.Loading
+        phase.value = ClientPhase.Loading
         engine.open()
         val _ = ready.complete(Outcome.Success(message))
     }
 
     private suspend fun loaded(load: Load) {
-        if (phase.value != AgentPhase.Loading) return unexpected(load)
+        if (phase.value != ClientPhase.Loading) return unexpected(load)
         when (val added = assembly.add(load)) {
             is Outcome.Success -> added.value?.let { archive -> assembled(archive) }
             is Outcome.Failure -> refusedArchive(ProtocolFailure.Archive(added.failure))
@@ -323,7 +323,7 @@ public class AgentSession internal constructor(
     }
 
     private fun assembled(archive: ReceivedArchive) {
-        phase.value = AgentPhase.Configuring
+        phase.value = ClientPhase.Configuring
         val _ = received.complete(Outcome.Success(archive))
     }
 
@@ -344,7 +344,7 @@ public class AgentSession internal constructor(
     }
 
     private suspend fun greetedOnly(message: Message, then: suspend () -> Unit) {
-        if (phase.value < AgentPhase.Loading) return unexpected(message)
+        if (phase.value < ClientPhase.Loading) return unexpected(message)
         then()
     }
 
@@ -358,10 +358,10 @@ public class AgentSession internal constructor(
     }
 
     private companion object {
-        private val STEPS: Map<MessageType, Pair<AgentPhase, AgentPhase>> = mapOf(
-            MessageType.Settings to (AgentPhase.Configuring to AgentPhase.Idle),
-            MessageType.Start to (AgentPhase.Idle to AgentPhase.Starting),
-            MessageType.Stop to (AgentPhase.Running to AgentPhase.Stopping),
+        private val STEPS: Map<MessageType, Pair<ClientPhase, ClientPhase>> = mapOf(
+            MessageType.Settings to (ClientPhase.Configuring to ClientPhase.Idle),
+            MessageType.Start to (ClientPhase.Idle to ClientPhase.Starting),
+            MessageType.Stop to (ClientPhase.Running to ClientPhase.Stopping),
         )
     }
 }

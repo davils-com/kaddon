@@ -29,10 +29,10 @@ import kotlin.time.Duration
  * Immutable and thread-safe.
  *
  * @property handshake how long the handshake may take.
- * @property call how long a host waits for the answer to a call.
- * @property start how long a host waits for `Started`.
- * @property stop how long a host waits for `Stopped`.
- * @property health how long a host waits for the answer to a health check.
+ * @property call how long a server waits for the answer to a call.
+ * @property start how long a server waits for `Started`.
+ * @property stop how long a server waits for `Stopped`.
+ * @property health how long a server waits for the answer to a health check.
  * @since 1.0.0
  */
 public class Timeouts internal constructor(

@@ -20,7 +20,7 @@ import com.davils.kaddon.remote.Limits
 import kotlinx.io.bytestring.ByteString
 
 /**
- * One part of the archive a host sends to an addon process, which puts the parts together in order and checks the
+ * One part of the archive a server sends to an addon process, which puts the parts together in order and checks the
  * digest at the end. The text form shows the numbers of the part and the size of its bytes.
  *
  * @property part the number of the part, from 0 to [total] - 1.

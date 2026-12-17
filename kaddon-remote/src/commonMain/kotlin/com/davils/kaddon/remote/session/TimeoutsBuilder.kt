@@ -37,8 +37,8 @@ public class TimeoutsBuilder internal constructor() : ValidatingBuilder<Timeouts
     override val subject: String get() = "timeouts"
 
     /**
-     * How long a host waits for the `Hello` of the addon process, and the addon process for the `Ready` of its host;
-     * [DEFAULT_HANDSHAKE] by default.
+     * How long a server waits for the `Hello` of the addon process, and the addon process for the `Ready` of its
+     * server; [DEFAULT_HANDSHAKE] by default.
      *
      * @since 1.0.0
      */
@@ -49,7 +49,7 @@ public class TimeoutsBuilder internal constructor() : ValidatingBuilder<Timeouts
         }
 
     /**
-     * How long a host waits for the answer to a call; [DEFAULT_CALL] by default.
+     * How long a server waits for the answer to a call; [DEFAULT_CALL] by default.
      *
      * @since 1.0.0
      */
@@ -60,7 +60,7 @@ public class TimeoutsBuilder internal constructor() : ValidatingBuilder<Timeouts
         }
 
     /**
-     * How long a host waits for `Started`; [DEFAULT_START] by default.
+     * How long a server waits for `Started`; [DEFAULT_START] by default.
      *
      * @since 1.0.0
      */
@@ -71,7 +71,7 @@ public class TimeoutsBuilder internal constructor() : ValidatingBuilder<Timeouts
         }
 
     /**
-     * How long a host waits for `Stopped`; [DEFAULT_STOP] by default.
+     * How long a server waits for `Stopped`; [DEFAULT_STOP] by default.
      *
      * @since 1.0.0
      */
@@ -82,7 +82,7 @@ public class TimeoutsBuilder internal constructor() : ValidatingBuilder<Timeouts
         }
 
     /**
-     * How long a host waits for the answer to a health check; [DEFAULT_HEALTH] by default.
+     * How long a server waits for the answer to a health check; [DEFAULT_HEALTH] by default.
      *
      * @since 1.0.0
      */

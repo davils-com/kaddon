@@ -28,7 +28,7 @@ import com.davils.kaddon.remote.fixture.bench
 import com.davils.kaddon.remote.fixture.filled
 import com.davils.kaddon.remote.fixture.hex
 import com.davils.kaddon.remote.fixture.open
-import com.davils.kaddon.remote.fixture.openHost
+import com.davils.kaddon.remote.fixture.openServer
 import com.davils.kaddon.remote.fixture.valuesOf
 import com.davils.kaddon.remote.message.Bye
 import com.davils.kaddon.remote.message.ByeReason
@@ -51,6 +51,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val LETTERS: Int = 4
 private const val DROPPED: String = "kaddon.remote.dropped"
+private const val SERVER: String = "server"
 
 private fun record(index: Int): Log =
     Log(level = LogLevel.Info, logger = "addon", message = "line $index", fields = emptyMap())
@@ -63,12 +64,12 @@ class NotificationsTest : FunSpec({
             bench(testCoroutineScheduler) {
                 val sessions = pair()
                 sessions.open()
-                val ticks = sessions.host.notifications(TICKS)
+                val ticks = sessions.server.notifications(TICKS)
                 val first = async(start = CoroutineStart.UNDISPATCHED) { ticks.take(2).toList() }
                 val second = async(start = CoroutineStart.UNDISPATCHED) { ticks.take(2).toList() }
                 settle()
-                sessions.agent.notify(TICKS, "one") shouldBe Outcome.Success(Unit)
-                sessions.agent.notify(TICKS, "two") shouldBe Outcome.Success(Unit)
+                sessions.client.notify(TICKS, "one") shouldBe Outcome.Success(Unit)
+                sessions.client.notify(TICKS, "two") shouldBe Outcome.Success(Unit)
                 first.await() shouldBe listOf("one", "two")
                 second.await() shouldBe listOf("one", "two")
             }
@@ -76,17 +77,17 @@ class NotificationsTest : FunSpec({
 
         test("are dropped and counted when nobody collects them or their codec refuses them") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = openHost()
+                val (server, peer) = openServer()
                 peer.send(Notify(channel = TICKS.name, payload = filled(size = 1, value = 0x61)))
-                val ticks = host.notifications(TICKS)
+                val ticks = server.notifications(TICKS)
                 val received = async(start = CoroutineStart.UNDISPATCHED) { ticks.take(1).toList() }
                 settle()
                 peer.send(Notify(channel = TICKS.name, payload = hex("FF")))
                 peer.send(Notify(channel = TICKS.name, payload = filled(size = 1, value = 0x62)))
                 received.await() shouldBe listOf("b")
                 registry.valuesOf(DROPPED) shouldBe mapOf(
-                    listOf(TestHosts.NAME, "host", "unrouted") to 1.0,
-                    listOf(TestHosts.NAME, "host", "malformed") to 1.0,
+                    listOf(TestHosts.NAME, SERVER, "unrouted") to 1.0,
+                    listOf(TestHosts.NAME, SERVER, "malformed") to 1.0,
                 )
             }
         }
@@ -96,14 +97,14 @@ class NotificationsTest : FunSpec({
                 val sessions = pair()
                 sessions.open()
                 val received = async(start = CoroutineStart.UNDISPATCHED) {
-                    sessions.host.notifications(TICKS).toList()
+                    sessions.server.notifications(TICKS).toList()
                 }
-                val logs = async(start = CoroutineStart.UNDISPATCHED) { sessions.host.logs.toList() }
+                val logs = async(start = CoroutineStart.UNDISPATCHED) { sessions.server.logs.toList() }
                 settle()
-                sessions.agent.close()
+                sessions.client.close()
                 received.await() shouldBe emptyList()
                 logs.await() shouldBe emptyList()
-                sessions.agent.notify(TICKS, "late") shouldBe Outcome.Failure(CallFailure.Closed(ByeReason.Requested))
+                sessions.client.notify(TICKS, "late") shouldBe Outcome.Failure(CallFailure.Closed(ByeReason.Requested))
             }
         }
 
@@ -112,7 +113,7 @@ class NotificationsTest : FunSpec({
                 val sessions = pair()
                 sessions.open()
                 val blobs = NotificationChannel(ChannelName("test.blobs"), RemoteCodecs.bytes)
-                sessions.agent.notify(blobs, filled(Limits.MAX_PAYLOAD_BYTES + 1)) shouldBe
+                sessions.client.notify(blobs, filled(Limits.MAX_PAYLOAD_BYTES + 1)) shouldBe
                     Outcome.Failure(CallFailure.TooLarge)
             }
         }
@@ -121,29 +122,29 @@ class NotificationsTest : FunSpec({
     context("a collector that falls behind") {
         test("loses the newest notification and keeps the session open by default") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = openHost { notificationBuffer = 1 }
+                val (server, peer) = openServer { notificationBuffer = 1 }
                 val stuck = async(start = CoroutineStart.UNDISPATCHED) {
-                    host.notifications(TICKS).collect { _ -> awaitCancellation() }
+                    server.notifications(TICKS).collect { _ -> awaitCancellation() }
                 }
                 settle()
                 repeat(LETTERS) { index ->
                     peer.send(Notify(channel = TICKS.name, payload = filled(size = 1, value = 0x61 + index)))
                     settle()
                 }
-                host.state.value shouldBe SessionState.Open
-                registry.valuesOf(DROPPED) shouldBe mapOf(listOf(TestHosts.NAME, "host", "overflow") to 1.0)
+                server.state.value shouldBe SessionState.Open
+                registry.valuesOf(DROPPED) shouldBe mapOf(listOf(TestHosts.NAME, SERVER, "overflow") to 1.0)
                 stuck.cancel()
             }
         }
 
         test("closes the session when the policy of overflow closes") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = openHost {
+                val (server, peer) = openServer {
                     notificationBuffer = 1
                     overflow = ViolationPolicy.Close
                 }
                 val stuck = async(start = CoroutineStart.UNDISPATCHED) {
-                    host.notifications(TICKS).collect { _ -> awaitCancellation() }
+                    server.notifications(TICKS).collect { _ -> awaitCancellation() }
                 }
                 settle()
                 repeat(LETTERS) { index ->
@@ -151,30 +152,30 @@ class NotificationsTest : FunSpec({
                     settle()
                 }
                 peer.receive() shouldBe Bye(ByeReason.Violation)
-                host.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
+                server.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
                 events.payloads shouldContain
-                    RemoteEvent.Violated(Role.Host, ProtocolFailure.Overflow(TICKS.name), isClosing = true)
+                    RemoteEvent.Violated(Role.Server, ProtocolFailure.Overflow(TICKS.name), isClosing = true)
                 stuck.cancel()
             }
         }
     }
 
     context("log records") {
-        test("reach the host up to the rate per second and are dropped and counted beyond it") {
+        test("reach the server up to the rate per second and are dropped and counted beyond it") {
             bench(testCoroutineScheduler) {
-                val sessions = pair(hostOptions = { logRate = 2 })
+                val sessions = pair(serverOptions = { logRate = 2 })
                 sessions.open()
                 val logs = async(start = CoroutineStart.UNDISPATCHED) {
-                    sessions.host.logs
+                    sessions.server.logs
                         .take(3)
                         .toList()
                 }
                 settle()
-                repeat(times = 3) { index -> sessions.agent.log(record(index)) shouldBe Outcome.Success(Unit) }
+                repeat(times = 3) { index -> sessions.client.log(record(index)) shouldBe Outcome.Success(Unit) }
                 delay(1.seconds)
-                sessions.agent.log(record(index = 3))
+                sessions.client.log(record(index = 3))
                 logs.await() shouldBe listOf(record(index = 0), record(index = 1), record(index = 3))
-                registry.valuesOf(DROPPED) shouldBe mapOf(listOf(TestHosts.NAME, "host", "log") to 1.0)
+                registry.valuesOf(DROPPED) shouldBe mapOf(listOf(TestHosts.NAME, SERVER, "log") to 1.0)
             }
         }
     }

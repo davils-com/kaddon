@@ -22,9 +22,9 @@ import com.davils.kaddon.process.agent.AgentEnvironment
 import com.davils.kaddon.process.agent.internal.AgentRun
 import com.davils.kaddon.process.agent.internal.Connector
 import com.davils.kaddon.remote.message.ByeReason
-import com.davils.kaddon.remote.session.HostSession
+import com.davils.kaddon.remote.session.ServerSession
 import com.davils.kaddon.remote.session.SessionState
-import com.davils.kaddon.remote.session.hostSession
+import com.davils.kaddon.remote.session.serverSession
 import com.davils.kaddon.testing.TestArchives
 import com.davils.kaddon.testing.TestManifests
 import com.davils.kaddon.testing.testHost
@@ -49,7 +49,7 @@ internal val HOST_VERSION: SemanticVersion = SemanticVersion(major = 2, minor = 
 
 internal const val ADDRESS: String = "user:kaddon-agent-test"
 
-internal class AgentBench(val session: HostSession, val archives: TestArchives, private val run: Job) {
+internal class AgentBench(val session: ServerSession, val archives: TestArchives, private val run: Job) {
     suspend fun ended() {
         withTimeout(10.seconds) { run.join() }
     }
@@ -96,7 +96,7 @@ internal suspend fun withAgent(
     try {
         val host = testHost(scope) {}
         val (near, far) = connectionPair()
-        val session = hostSession(host = host, connection = near)
+        val session = serverSession(host = host, connection = near)
         val run = agentRun(
             variables = hostVariables(),
             connector = Connector { _ -> far },

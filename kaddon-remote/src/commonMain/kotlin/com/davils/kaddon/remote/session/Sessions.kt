@@ -19,10 +19,10 @@ package com.davils.kaddon.remote.session
 import com.davils.kaddon.core.Host
 
 /**
- * Creates the side of the host of a session over [connection] with the options [block] describes, validated at once,
+ * Creates the side of the server of a session over [connection] with the options [block] describes, validated at once,
  * and starts to read the connection in the scope of [host].
  * ```
- * val session = hostSession(host, connection) {
+ * val session = serverSession(host, connection) {
  *     timeouts { call = 5.seconds }
  * }
  * session.accept(token, version).getOrThrow()
@@ -37,32 +37,35 @@ import com.davils.kaddon.core.Host
  *   with every problem reported at once.
  * @since 1.0.0
  */
-public fun hostSession(host: Host, connection: Connection, block: SessionOptionsBuilder.() -> Unit = {}): HostSession =
-    HostSession(host = host, connection = connection, options = optionsOf(block))
+public fun serverSession(
+    host: Host,
+    connection: Connection,
+    block: SessionOptionsBuilder.() -> Unit = {},
+): ServerSession = ServerSession(host = host, connection = connection, options = optionsOf(block))
 
 /**
- * Creates the side of the agent of a session over [connection] with the options [block] describes, validated at
+ * Creates the side of the client of a session over [connection] with the options [block] describes, validated at
  * once, and starts to read the connection in the scope of [host].
  * ```
- * val session = agentSession(host, connection)
+ * val session = clientSession(host, connection)
  * session.hello(token)
  * val archive = session.archive()
  * ```
  *
  * @param host the host of the addon process whose scope, dispatcher, time source, event bus and meter registry the
  *   session uses.
- * @param connection the connection to the host, which the session owns from now on.
+ * @param connection the connection to the server, which the session owns from now on.
  * @param block describes the options.
  * @return the session, ready to send its `Hello`.
  * @throws com.davils.kore.core.validation.report.ValidationException if a limit or a timeout lies outside its bounds,
  *   with every problem reported at once.
  * @since 1.0.0
  */
-public fun agentSession(
+public fun clientSession(
     host: Host,
     connection: Connection,
     block: SessionOptionsBuilder.() -> Unit = {},
-): AgentSession = AgentSession(host = host, connection = connection, options = optionsOf(block))
+): ClientSession = ClientSession(host = host, connection = connection, options = optionsOf(block))
 
 private fun optionsOf(block: SessionOptionsBuilder.() -> Unit): SessionOptions {
     val builder = SessionOptionsBuilder()

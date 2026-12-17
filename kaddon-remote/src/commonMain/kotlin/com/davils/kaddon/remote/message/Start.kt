@@ -17,7 +17,7 @@
 package com.davils.kaddon.remote.message
 
 /**
- * The host asks the addon process to start its addon, after the archive and the settings.
+ * The server asks the addon process to start its addon, after the archive and the settings.
  *
  * @since 1.0.0
  */

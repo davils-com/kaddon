@@ -68,16 +68,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.bytestring.ByteString
 
 /**
- * The side of the host of a session with an addon process, made by [hostSession].
+ * The side of the server of a session with an addon process, made by [serverSession].
  *
- * The host waits for the `Hello` of the addon process with [accept], sends it the archive with [load], its settings
+ * The server waits for the `Hello` of the addon process with [accept], sends it the archive with [load], its settings
  * with [configure] and starts it with [start]. It then calls the channels of the addon with [call], collects its
  * notifications with [notifications] and its log records with [logs], checks its health with [health], stops it with
  * [stop] and ends the session with [close].
  *
  * Everything the addon process sends is treated as hostile. A frame is refused before its bytes are allocated when it
  * announces more than [Limits.MAX_FRAME_BYTES]; every message is decoded strictly by
- * [com.davils.kaddon.remote.message.MessageCodec]. A message the host never takes, such as a `Load`, anything but
+ * [com.davils.kaddon.remote.message.MessageCodec]. A message the server never takes, such as a `Load`, anything but
  * `Hello` and `Bye` before the handshake, a second `Hello` and a `Started` or `Stopped` nobody waits for close the
  * session with `Bye` [ByeReason.Violation]. A reply whose id answers no call or health check that waits, as
  * [com.davils.kaddon.remote.CorrelationProblem.Unknown], `Duplicate` or `Late`, is handled by
@@ -95,7 +95,7 @@ import kotlinx.io.bytestring.ByteString
  * @property options the options of the session.
  * @since 1.0.0
  */
-public class HostSession internal constructor(
+public class ServerSession internal constructor(
     host: Host,
     connection: Connection,
     public val options: SessionOptions,
@@ -113,7 +113,7 @@ public class HostSession internal constructor(
     private val engine: Engine = Engine(
         host = host,
         connection = connection,
-        role = Role.Host,
+        role = Role.Server,
         options = options,
         receiver = ::receive,
         ended = ::ended,
@@ -145,13 +145,13 @@ public class HostSession internal constructor(
     /**
      * Waits for the `Hello` of the addon process within [Timeouts.handshake] and checks it: the protocol must be
      * exactly [Protocol.VERSION] and the token must equal [token], compared in constant time with `ConstantTime` of
-     * krypt. On success the host answers `Ready` with [Protocol.VERSION] and [version] and the session is open.
-     * Otherwise the host answers `Bye` with [ByeReason.Unsupported], [ByeReason.Unauthorized] or
+     * krypt. On success the server answers `Ready` with [Protocol.VERSION] and [version] and the session is open.
+     * Otherwise the server answers `Bye` with [ByeReason.Unsupported], [ByeReason.Unauthorized] or
      * [ByeReason.TimedOut], publishes [com.davils.kaddon.remote.RemoteEvent.Refused] and closes the session. Call it
      * once.
      *
-     * @param token the one-time token the host gave the addon process, such as 32 bytes of `SecureEntropy` of Kore.
-     * @param version the version the host announces, such as the version of the application.
+     * @param token the one-time token the server gave the addon process, such as 32 bytes of `SecureEntropy` of Kore.
+     * @param version the version the server announces, such as the version of the application.
      * @return nothing, or [ProtocolFailure.UnsupportedProtocol], [ProtocolFailure.Unauthorized],
      *   [ProtocolFailure.TimedOut] or [ProtocolFailure.Closed] when the session closed before.
      * @since 1.0.0
@@ -166,7 +166,7 @@ public class HostSession internal constructor(
      * Sends [archive] in parts of at most [Limits.MAX_PART_BYTES], each with the SHA-256 digest of the whole archive,
      * which the addon process checks once it has every part.
      *
-     * @param archive the bytes of the archive, which the host verified before.
+     * @param archive the bytes of the archive, which the server verified before.
      * @return nothing, or [CallFailure.TooLarge] if the archive is empty or larger than [SessionOptions.archiveBytes],
      *   [CallFailure.NotOpen] or [CallFailure.Closed].
      * @since 1.0.0
@@ -284,7 +284,7 @@ public class HostSession internal constructor(
      * @return the session as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "HostSession(state=${state.value})"
+    override fun toString(): String = "ServerSession(state=${state.value})"
 
     private suspend fun receive(message: Message) {
         if (state.value == SessionState.Opening) return opening(message)

@@ -21,14 +21,14 @@ import com.davils.kaddon.remote.ArchiveProblem
 import com.davils.kaddon.remote.Limits
 import com.davils.kaddon.remote.Protocol
 import com.davils.kaddon.remote.ProtocolFailure
-import com.davils.kaddon.remote.fixture.HOST_VERSION
 import com.davils.kaddon.remote.fixture.RawPeer
+import com.davils.kaddon.remote.fixture.SERVER_VERSION
 import com.davils.kaddon.remote.fixture.TICKS
 import com.davils.kaddon.remote.fixture.TOKEN
 import com.davils.kaddon.remote.fixture.bench
 import com.davils.kaddon.remote.fixture.connectionPair
 import com.davils.kaddon.remote.fixture.filled
-import com.davils.kaddon.remote.fixture.openAgent
+import com.davils.kaddon.remote.fixture.openClient
 import com.davils.kaddon.remote.message.Bye
 import com.davils.kaddon.remote.message.ByeReason
 import com.davils.kaddon.remote.message.Fault
@@ -53,7 +53,7 @@ import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.async
 
-private val agentMessages: List<Message> = listOf(
+private val clientMessages: List<Message> = listOf(
     Hello(protocol = Protocol.VERSION, token = TOKEN),
     Started,
     Stopped,
@@ -64,29 +64,29 @@ private val agentMessages: List<Message> = listOf(
     Log(level = LogLevel.Info, logger = "addon", message = "", fields = emptyMap()),
 )
 
-class AgentTest : FunSpec({
+class ClientTest : FunSpec({
     coroutineTestScope = true
 
-    context("a message only an agent sends") {
-        test("closes the agent when its host sends it") {
-            agentMessages.forEach { message ->
+    context("a message only a client sends") {
+        test("closes the client when its server sends it") {
+            clientMessages.forEach { message ->
                 bench(testCoroutineScheduler) {
-                    val (agent, peer) = openAgent()
+                    val (client, peer) = openClient()
                     peer.send(message)
                     peer.receive() shouldBe Bye(ByeReason.Violation)
-                    agent.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
+                    client.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
                 }
             }
         }
     }
 
     context("a message before the handshake") {
-        test("closes the agent when a health check or a call comes before Ready") {
+        test("closes the client when a health check or a call comes before Ready") {
             bench(testCoroutineScheduler) {
                 val (near, far) = connectionPair()
-                val agent = agentSession(host = host, connection = far)
+                val client = clientSession(host = host, connection = far)
                 val peer = RawPeer(near)
-                val ready = async { agent.hello(TOKEN) }
+                val ready = async { client.hello(TOKEN) }
                 peer.receive() shouldBe Hello(protocol = Protocol.VERSION, token = TOKEN)
                 peer.send(Health(id = 1))
                 peer.receive() shouldBe Bye(ByeReason.Violation)
@@ -96,46 +96,46 @@ class AgentTest : FunSpec({
 
         test("fails the hello when the connection already ended") {
             bench(testCoroutineScheduler) {
-                val (agent, peer) = agentWithPeer()
+                val (client, peer) = clientWithPeer()
                 peer.close()
                 settle()
-                agent.hello(TOKEN) shouldBe Outcome.Failure(ProtocolFailure.Closed(ByeReason.Disconnected))
+                client.hello(TOKEN) shouldBe Outcome.Failure(ProtocolFailure.Closed(ByeReason.Disconnected))
             }
         }
     }
 
     context("the parts of an archive") {
-        test("close the agent when a part comes after the archive was complete") {
+        test("close the client when a part comes after the archive was complete") {
             bench(testCoroutineScheduler) {
-                val (agent, peer) = openAgent()
+                val (client, peer) = openClient()
                 val archive = filled(size = 1)
                 val digest = Crypto().digests.digest(data = archive, algorithm = DigestAlgorithm.Sha256)
                 peer.send(Load(part = 0, total = 1, digest = digest, bytes = archive))
-                agent.archive() shouldBe Outcome.Success(ReceivedArchive(bytes = archive, digest = digest))
+                client.archive() shouldBe Outcome.Success(ReceivedArchive(bytes = archive, digest = digest))
                 peer.send(Load(part = 0, total = 1, digest = digest, bytes = archive))
                 peer.receive() shouldBe Bye(ByeReason.Violation)
             }
         }
 
-        test("close the agent when a part breaks the order of the parts") {
+        test("close the client when a part breaks the order of the parts") {
             bench(testCoroutineScheduler) {
-                val (agent, peer) = openAgent()
+                val (client, peer) = openClient()
                 val digest = filled(size = Limits.DIGEST_BYTES)
                 peer.send(Load(part = 1, total = 2, digest = digest, bytes = filled(size = 1)))
-                agent.archive() shouldBe Outcome.Failure(ProtocolFailure.Archive(ArchiveProblem.Gap))
+                client.archive() shouldBe Outcome.Failure(ProtocolFailure.Archive(ArchiveProblem.Gap))
                 peer.receive() shouldBe Bye(ByeReason.Violation)
             }
         }
     }
 
-    context("a host whose Ready names its version") {
-        test("hands the Ready to the agent") {
+    context("a server whose Ready names its version") {
+        test("hands the Ready to the client") {
             bench(testCoroutineScheduler) {
-                val (agent, peer) = agentWithPeer()
-                val ready = async { agent.hello(TOKEN) }
+                val (client, peer) = clientWithPeer()
+                val ready = async { client.hello(TOKEN) }
                 peer.receive()
-                peer.send(Ready(protocol = Protocol.VERSION, version = HOST_VERSION))
-                ready.await() shouldBe Outcome.Success(Ready(protocol = Protocol.VERSION, version = HOST_VERSION))
+                peer.send(Ready(protocol = Protocol.VERSION, version = SERVER_VERSION))
+                ready.await() shouldBe Outcome.Success(Ready(protocol = Protocol.VERSION, version = SERVER_VERSION))
             }
         }
     }

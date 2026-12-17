@@ -17,10 +17,10 @@
 package com.davils.kaddon.remote.message
 
 /**
- * The host asks for the health of the addon; the addon process answers with [HealthReply] or [Fault] under the
+ * The server asks for the health of the addon; the addon process answers with [HealthReply] or [Fault] under the
  * same id.
  *
- * @property id the id, positive and unique among the requests of the host.
+ * @property id the id, positive and unique among the requests of the server.
  * @constructor Checks and creates the message.
  * @throws IllegalArgumentException if [id] is not positive.
  * @since 1.0.0

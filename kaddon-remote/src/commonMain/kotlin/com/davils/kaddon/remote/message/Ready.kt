@@ -20,10 +20,10 @@ import com.davils.kaddon.remote.Limits
 import com.davils.kore.core.version.SemanticVersion
 
 /**
- * The answer of a host that accepted a [Hello]: the version of the protocol and the version of the host.
+ * The answer of a server that accepted a [Hello]: the version of the protocol and the version of the server.
  *
  * @property protocol the version of the protocol, from 0 to [Limits.MAX_PROTOCOL].
- * @property version the version of the host, at most [Limits.MAX_VERSION_LENGTH] characters as text.
+ * @property version the version of the server, at most [Limits.MAX_VERSION_LENGTH] characters as text.
  * @constructor Checks and creates the message.
  * @throws IllegalArgumentException if a field is out of its range.
  * @since 1.0.0

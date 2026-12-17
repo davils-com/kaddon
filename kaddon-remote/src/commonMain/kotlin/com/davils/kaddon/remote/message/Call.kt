@@ -21,7 +21,7 @@ import com.davils.kaddon.remote.channel.ChannelName
 import kotlinx.io.bytestring.ByteString
 
 /**
- * The host calls a channel of the addon; the addon process answers with [Reply] or [Fault] under the same id.
+ * The server calls a channel of the addon; the addon process answers with [Reply] or [Fault] under the same id.
  * The text form shows the size of the payload, never the payload.
  *
  * @property id the id, positive and greater than the id of every call before.

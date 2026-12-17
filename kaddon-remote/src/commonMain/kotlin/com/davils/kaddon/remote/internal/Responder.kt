@@ -36,10 +36,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 
-internal class Server(
+internal class Responder(
     private val engine: Engine,
     private val scope: CoroutineScope,
-    private val phase: StateFlow<AgentPhase>,
+    private val phase: StateFlow<ClientPhase>,
     maxInFlight: Int,
 ) {
     private val handlers: MutableStateFlow<Map<ChannelName, Handler>> = MutableStateFlow(emptyMap())
@@ -75,7 +75,7 @@ internal class Server(
     }
 
     private suspend fun dispatched(call: Call) {
-        if (phase.value != AgentPhase.Running) return faulted(call.id, FaultCode.Unavailable)
+        if (phase.value != ClientPhase.Running) return faulted(call.id, FaultCode.Unavailable)
         val handler = handlers.value[call.channel] ?: return faulted(call.id, FaultCode.UnknownChannel)
         served(call.id) {
             when (val answer = handler.answer(call.payload)) {

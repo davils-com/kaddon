@@ -25,8 +25,8 @@ import com.davils.kaddon.remote.channel.RemoteChannel
 import com.davils.kaddon.remote.channel.RemoteCodecs
 import com.davils.kaddon.remote.message.ByeReason
 import com.davils.kaddon.remote.message.Log
-import com.davils.kaddon.remote.session.AgentSession
-import com.davils.kaddon.remote.session.agentSession
+import com.davils.kaddon.remote.session.ClientSession
+import com.davils.kaddon.remote.session.clientSession
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.kheck.LogLevel
 import kotlinx.coroutines.awaitCancellation
@@ -60,7 +60,7 @@ internal class Agents(private val host: Host, private val wire: Wire) {
     val exiting: AgentScript = AgentScript { process -> process.exit(EXIT_CODE) }
 
     val impostor: AgentScript = AgentScript { _ ->
-        val session = agentSession(host = host, connection = wire.dial())
+        val session = clientSession(host = host, connection = wire.dial())
         val _ = session.hello(ByteString(ByteArray(size = 32)))
     }
 
@@ -73,14 +73,14 @@ internal class Agents(private val host: Host, private val wire: Wire) {
     }
 
     val greeting: AgentScript = AgentScript { process ->
-        val session = agentSession(host = host, connection = wire.dial())
+        val session = clientSession(host = host, connection = wire.dial())
         val token = process.variable(AgentEnvironment.TOKEN)?.let(AgentEnvironment::tokenOf)
         val _ = session.hello(checkNotNull(token) { NO_TOKEN })
         session.close(ByeReason.Failed)
     }
 
     val unpacking: AgentScript = AgentScript { process ->
-        val session = agentSession(host = host, connection = wire.dial())
+        val session = clientSession(host = host, connection = wire.dial())
         val token = process.variable(AgentEnvironment.TOKEN)?.let(AgentEnvironment::tokenOf)
         val _ = session.hello(checkNotNull(token) { NO_TOKEN })
         val _ = session.archive()
@@ -93,8 +93,8 @@ internal class Agents(private val host: Host, private val wire: Wire) {
         session.close(ByeReason.Failed)
     }
 
-    private suspend fun opened(process: FakeProcess): AgentSession {
-        val session = agentSession(host = host, connection = wire.dial())
+    private suspend fun opened(process: FakeProcess): ClientSession {
+        val session = clientSession(host = host, connection = wire.dial())
         val token = process.variable(AgentEnvironment.TOKEN)?.let(AgentEnvironment::tokenOf)
         val _ = session.hello(checkNotNull(token) { NO_TOKEN })
         val _ = session.archive()
@@ -122,7 +122,7 @@ internal class Agents(private val host: Host, private val wire: Wire) {
         process.exit(0)
     }
 
-    private suspend fun ticked(session: AgentSession) {
+    private suspend fun ticked(session: ClientSession) {
         while (true) {
             val _ = session.notify(TICKS, "tick")
             delay(100.milliseconds)

@@ -17,7 +17,7 @@
 package com.davils.kaddon.remote.message
 
 /**
- * The host asks the addon process to stop its addon.
+ * The server asks the addon process to stop its addon.
  *
  * @since 1.0.0
  */

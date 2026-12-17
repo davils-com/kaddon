@@ -185,8 +185,8 @@ public final class com/davils/kaddon/remote/RemoteEvent$Violated : com/davils/ka
 }
 
 public final class com/davils/kaddon/remote/Role : java/lang/Enum {
-	public static final field Agent Lcom/davils/kaddon/remote/Role;
-	public static final field Host Lcom/davils/kaddon/remote/Role;
+	public static final field Client Lcom/davils/kaddon/remote/Role;
+	public static final field Server Lcom/davils/kaddon/remote/Role;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/Role;
 	public static fun values ()[Lcom/davils/kaddon/remote/Role;
@@ -463,25 +463,6 @@ public final class com/davils/kaddon/remote/message/Stopped : com/davils/kaddon/
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/davils/kaddon/remote/session/AgentSession {
-	public final fun archive (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun awaitStart (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun awaitStop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun close (Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun close$default (Lcom/davils/kaddon/remote/session/AgentSession;Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public final fun getOptions ()Lcom/davils/kaddon/remote/session/SessionOptions;
-	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
-	public final fun health (Lkotlin/jvm/functions/Function1;)V
-	public final fun hello (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun log (Lcom/davils/kaddon/remote/message/Log;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun notify (Lcom/davils/kaddon/remote/channel/NotificationChannel;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun serve (Lcom/davils/kaddon/remote/channel/RemoteChannel;Lkotlin/jvm/functions/Function2;)V
-	public final fun settings (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun started (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun stopped (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun toString ()Ljava/lang/String;
-}
-
 public abstract interface class com/davils/kaddon/remote/session/CallFailure {
 }
 
@@ -526,17 +507,44 @@ public final class com/davils/kaddon/remote/session/CallFailure$TooLarge : com/d
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kaddon/remote/session/ClientSession {
+	public final fun archive (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun awaitStart (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun awaitStop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close (Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun close$default (Lcom/davils/kaddon/remote/session/ClientSession;Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getOptions ()Lcom/davils/kaddon/remote/session/SessionOptions;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun health (Lkotlin/jvm/functions/Function1;)V
+	public final fun hello (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun log (Lcom/davils/kaddon/remote/message/Log;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun notify (Lcom/davils/kaddon/remote/channel/NotificationChannel;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun serve (Lcom/davils/kaddon/remote/channel/RemoteChannel;Lkotlin/jvm/functions/Function2;)V
+	public final fun settings (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun started (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun stopped (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kaddon/remote/session/Connection {
 	public abstract fun close ()V
 	public abstract fun receive (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun send (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class com/davils/kaddon/remote/session/HostSession {
+public final class com/davils/kaddon/remote/session/ReceivedArchive {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getDigest ()Lkotlinx/io/bytestring/ByteString;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/ServerSession {
 	public final fun accept (Lkotlinx/io/bytestring/ByteString;Lcom/davils/kore/core/version/SemanticVersion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun call (Lcom/davils/kaddon/remote/channel/RemoteChannel;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun close (Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun close$default (Lcom/davils/kaddon/remote/session/HostSession;Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun close$default (Lcom/davils/kaddon/remote/session/ServerSession;Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun configure (Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getLogs ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getOptions ()Lcom/davils/kaddon/remote/session/SessionOptions;
@@ -546,14 +554,6 @@ public final class com/davils/kaddon/remote/session/HostSession {
 	public final fun notifications (Lcom/davils/kaddon/remote/channel/NotificationChannel;)Lkotlinx/coroutines/flow/Flow;
 	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun toString ()Ljava/lang/String;
-}
-
-public final class com/davils/kaddon/remote/session/ReceivedArchive {
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
-	public final fun getDigest ()Lkotlinx/io/bytestring/ByteString;
-	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -622,10 +622,10 @@ public final class com/davils/kaddon/remote/session/SessionState$Opening : com/d
 }
 
 public final class com/davils/kaddon/remote/session/SessionsKt {
-	public static final fun agentSession (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/remote/session/AgentSession;
-	public static synthetic fun agentSession$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/remote/session/AgentSession;
-	public static final fun hostSession (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/remote/session/HostSession;
-	public static synthetic fun hostSession$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/remote/session/HostSession;
+	public static final fun clientSession (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/remote/session/ClientSession;
+	public static synthetic fun clientSession$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/remote/session/ClientSession;
+	public static final fun serverSession (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/remote/session/ServerSession;
+	public static synthetic fun serverSession$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/remote/session/ServerSession;
 }
 
 public final class com/davils/kaddon/remote/session/Timeouts : com/davils/kore/core/validation/Validatable {

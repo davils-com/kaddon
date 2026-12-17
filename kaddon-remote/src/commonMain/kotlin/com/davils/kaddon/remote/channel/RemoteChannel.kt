@@ -17,7 +17,7 @@
 package com.davils.kaddon.remote.channel
 
 /**
- * A channel the host calls and the addon process serves: a name and the codecs of its requests and responses.
+ * A channel the server calls and the addon process serves: a name and the codecs of its requests and responses.
  *
  * Both sides declare the same channel, usually as a top-level value of an API both depend on:
  * ```

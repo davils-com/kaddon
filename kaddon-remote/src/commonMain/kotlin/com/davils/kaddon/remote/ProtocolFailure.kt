@@ -130,7 +130,7 @@ public sealed interface ProtocolFailure {
     }
 
     /**
-     * The addon process presented a token other than the one the host expects.
+     * The addon process presented a token other than the one the server expects.
      *
      * @since 1.0.0
      */
@@ -146,7 +146,7 @@ public sealed interface ProtocolFailure {
 
     /**
      * A message came that its receiver never takes, or not at this point of the session, such as a `Load` sent to a
-     * host or a `Start` before the settings.
+     * server or a `Start` before the settings.
      *
      * @property type the type of the message.
      * @since 1.0.0

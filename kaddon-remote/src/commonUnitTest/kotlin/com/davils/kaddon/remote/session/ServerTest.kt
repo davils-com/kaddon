@@ -25,7 +25,7 @@ import com.davils.kaddon.remote.Role
 import com.davils.kaddon.remote.channel.RemoteChannel
 import com.davils.kaddon.remote.channel.RemoteCodecs
 import com.davils.kaddon.remote.fixture.BLOBS
-import com.davils.kaddon.remote.fixture.HOST_VERSION
+import com.davils.kaddon.remote.fixture.SERVER_VERSION
 import com.davils.kaddon.remote.fixture.TICKS
 import com.davils.kaddon.remote.fixture.TOKEN
 import com.davils.kaddon.remote.fixture.ThrowingCodec
@@ -33,7 +33,7 @@ import com.davils.kaddon.remote.fixture.ThrowingLogger
 import com.davils.kaddon.remote.fixture.bench
 import com.davils.kaddon.remote.fixture.filled
 import com.davils.kaddon.remote.fixture.hex
-import com.davils.kaddon.remote.fixture.openHost
+import com.davils.kaddon.remote.fixture.openServer
 import com.davils.kaddon.remote.fixture.running
 import com.davils.kaddon.remote.fixture.valuesOf
 import com.davils.kaddon.remote.message.Bye
@@ -61,9 +61,9 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 
-private val hostMessages: List<Message> = listOf(
+private val serverMessages: List<Message> = listOf(
     Hello(protocol = Protocol.VERSION, token = TOKEN),
-    Ready(protocol = Protocol.VERSION, version = HOST_VERSION),
+    Ready(protocol = Protocol.VERSION, version = SERVER_VERSION),
     Load(part = 0, total = 1, digest = filled(size = Limits.DIGEST_BYTES), bytes = filled(size = 1)),
     Settings(emptyMap()),
     Start,
@@ -72,48 +72,48 @@ private val hostMessages: List<Message> = listOf(
     Call(id = 1, channel = BLOBS.name, payload = filled(size = 1)),
 )
 
-class HostTest : FunSpec({
+class ServerTest : FunSpec({
     coroutineTestScope = true
 
-    context("a message only a host sends") {
-        test("closes the host when its addon process sends it") {
-            hostMessages.forEach { message ->
+    context("a message only a server sends") {
+        test("closes the server when its addon process sends it") {
+            serverMessages.forEach { message ->
                 bench(testCoroutineScheduler) {
-                    val (host, peer) = openHost()
+                    val (server, peer) = openServer()
                     peer.send(message)
                     peer.receive() shouldBe Bye(ByeReason.Violation)
-                    host.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
+                    server.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
                 }
             }
         }
     }
 
     context("hostile frames") {
-        test("close the host on a frame beyond the limit before it reads the frame") {
+        test("close the server on a frame beyond the limit before it reads the frame") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = openHost()
+                val (server, peer) = openServer()
                 peer.sendRaw(hex("FF FF FF FF"))
                 peer.receive() shouldBe Bye(ByeReason.Violation)
                 settle()
                 events.payloads shouldContain RemoteEvent.Violated(
-                    role = Role.Host,
+                    role = Role.Server,
                     failure = ProtocolFailure.FrameTooLarge(size = UInt.MAX_VALUE.toLong()),
                     isClosing = true,
                 )
                 registry.valuesOf("kaddon.remote.violations") shouldBe
-                    mapOf(listOf(TestHosts.NAME, "host", "FrameTooLarge") to 1.0)
-                host.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
+                    mapOf(listOf(TestHosts.NAME, "server", "FrameTooLarge") to 1.0)
+                server.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
             }
         }
 
-        test("close the host on a frame that is no message") {
+        test("close the server on a frame that is no message") {
             bench(testCoroutineScheduler) {
-                val (_, peer) = openHost()
+                val (_, peer) = openServer()
                 peer.sendBody(hex("01"))
                 peer.receive() shouldBe Bye(ByeReason.Violation)
                 settle()
                 events.payloads shouldContain RemoteEvent.Violated(
-                    role = Role.Host,
+                    role = Role.Server,
                     failure = ProtocolFailure.Malformed(MalformedReason.WrongType, ""),
                     isClosing = true,
                 )
@@ -121,11 +121,11 @@ class HostTest : FunSpec({
         }
     }
 
-    context("a host whose connection ends") {
+    context("a server whose connection ends") {
         test("ends a waiting call with the reason of the addon process") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = openHost()
-                val answer = async { host.call(BLOBS, filled(size = 1)) }
+                val (server, peer) = openServer()
+                val answer = async { server.call(BLOBS, filled(size = 1)) }
                 peer.receive().shouldBeInstanceOf<Call>()
                 peer.send(Bye(ByeReason.Failed))
                 answer.await() shouldBe Outcome.Failure(CallFailure.Closed(ByeReason.Failed))
@@ -134,10 +134,10 @@ class HostTest : FunSpec({
 
         test("fails the handshake when the connection ends before Ready") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = hostWithPeer()
+                val (server, peer) = serverWithPeer()
                 peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
                 peer.close()
-                host.accept(TOKEN, HOST_VERSION) shouldBe
+                server.accept(TOKEN, SERVER_VERSION) shouldBe
                     Outcome.Failure(ProtocolFailure.Closed(ByeReason.Disconnected))
             }
         }
@@ -146,8 +146,8 @@ class HostTest : FunSpec({
     context("notifications nobody collects any more") {
         test("are dropped and counted as unrouted") {
             bench(testCoroutineScheduler) {
-                val (host, peer) = openHost()
-                val first = async(start = CoroutineStart.UNDISPATCHED) { host.notifications(TICKS).first() }
+                val (server, peer) = openServer()
+                val first = async(start = CoroutineStart.UNDISPATCHED) { server.notifications(TICKS).first() }
                 settle()
                 peer.send(Notify(channel = TICKS.name, payload = hex("61")))
                 first.await() shouldBe "a"
@@ -155,7 +155,7 @@ class HostTest : FunSpec({
                 peer.send(Notify(channel = TICKS.name, payload = hex("62")))
                 settle()
                 registry.valuesOf("kaddon.remote.dropped") shouldBe
-                    mapOf(listOf(TestHosts.NAME, "host", "unrouted") to 1.0)
+                    mapOf(listOf(TestHosts.NAME, "server", "unrouted") to 1.0)
             }
         }
     }
@@ -164,23 +164,23 @@ class HostTest : FunSpec({
         test("never breaks a session when the logger or a codec throws") {
             bench(testCoroutineScheduler) {
                 val sessions = pair(
-                    hostOptions = {
+                    serverOptions = {
                         logger = ThrowingLogger()
                         crypto = Crypto()
                     },
-                    agentOptions = { logger = ThrowingLogger() },
+                    clientOptions = { logger = ThrowingLogger() },
                 )
                 val throwing = RemoteChannel(
                     name = BLOBS.name,
                     request = ThrowingCodec(),
                     response = RemoteCodecs.bytes,
                 )
-                sessions.agent.serve(throwing) { request -> request }
+                sessions.client.serve(throwing) { request -> request }
                 sessions.running()
-                sessions.host.call(BLOBS, filled(size = 1)) shouldBe
+                sessions.server.call(BLOBS, filled(size = 1)) shouldBe
                     Outcome.Failure(CallFailure.Faulted(FaultCode.Malformed))
-                sessions.host.close()
-                sessions.host.state.value shouldBe SessionState.Closed(ByeReason.Requested, isRemote = false)
+                sessions.server.close()
+                sessions.server.state.value shouldBe SessionState.Closed(ByeReason.Requested, isRemote = false)
             }
         }
     }

@@ -23,16 +23,16 @@ package com.davils.kaddon.remote
  */
 public enum class Role {
     /**
-     * The host, which starts the addon process, sends it the archive and calls its channels.
+     * The server, which starts the addon process, sends it the archive and calls its channels.
      *
      * @since 1.0.0
      */
-    Host,
+    Server,
 
     /**
-     * The agent in the addon process, which loads the archive and serves its channels.
+     * The client in the addon process, which loads the archive and serves its channels.
      *
      * @since 1.0.0
      */
-    Agent,
+    Client,
 }

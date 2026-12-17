@@ -24,7 +24,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableMap
 
 /**
- * The settings of the addon, which the host sends once, after the archive. A setting may be a secret: the text form
+ * The settings of the addon, which the server sends once, after the archive. A setting may be a secret: the text form
  * shows how many there are, never a key or a value.
  *
  * @constructor Checks and copies the settings.

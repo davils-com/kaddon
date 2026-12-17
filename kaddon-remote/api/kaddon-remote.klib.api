@@ -1,0 +1,883 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kaddon-remote>
+final enum class com.davils.kaddon.remote.channel/CodecFailure : kotlin/Enum<com.davils.kaddon.remote.channel/CodecFailure> { // com.davils.kaddon.remote.channel/CodecFailure|null[0]
+    enum entry Malformed // com.davils.kaddon.remote.channel/CodecFailure.Malformed|null[0]
+    enum entry TooLarge // com.davils.kaddon.remote.channel/CodecFailure.TooLarge|null[0]
+
+    final val entries // com.davils.kaddon.remote.channel/CodecFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote.channel/CodecFailure> // com.davils.kaddon.remote.channel/CodecFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote.channel/CodecFailure // com.davils.kaddon.remote.channel/CodecFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote.channel/CodecFailure> // com.davils.kaddon.remote.channel/CodecFailure.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote.message/ByeReason : kotlin/Enum<com.davils.kaddon.remote.message/ByeReason> { // com.davils.kaddon.remote.message/ByeReason|null[0]
+    enum entry Disconnected // com.davils.kaddon.remote.message/ByeReason.Disconnected|null[0]
+    enum entry Failed // com.davils.kaddon.remote.message/ByeReason.Failed|null[0]
+    enum entry Requested // com.davils.kaddon.remote.message/ByeReason.Requested|null[0]
+    enum entry TimedOut // com.davils.kaddon.remote.message/ByeReason.TimedOut|null[0]
+    enum entry Unauthorized // com.davils.kaddon.remote.message/ByeReason.Unauthorized|null[0]
+    enum entry Unsupported // com.davils.kaddon.remote.message/ByeReason.Unsupported|null[0]
+    enum entry Violation // com.davils.kaddon.remote.message/ByeReason.Violation|null[0]
+
+    final val entries // com.davils.kaddon.remote.message/ByeReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote.message/ByeReason> // com.davils.kaddon.remote.message/ByeReason.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // com.davils.kaddon.remote.message/ByeReason.id|{}id[0]
+        final fun <get-id>(): kotlin/Int // com.davils.kaddon.remote.message/ByeReason.id.<get-id>|<get-id>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote.message/ByeReason // com.davils.kaddon.remote.message/ByeReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote.message/ByeReason> // com.davils.kaddon.remote.message/ByeReason.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote.message/FaultCode : kotlin/Enum<com.davils.kaddon.remote.message/FaultCode> { // com.davils.kaddon.remote.message/FaultCode|null[0]
+    enum entry Busy // com.davils.kaddon.remote.message/FaultCode.Busy|null[0]
+    enum entry Failed // com.davils.kaddon.remote.message/FaultCode.Failed|null[0]
+    enum entry Malformed // com.davils.kaddon.remote.message/FaultCode.Malformed|null[0]
+    enum entry TooLarge // com.davils.kaddon.remote.message/FaultCode.TooLarge|null[0]
+    enum entry Unavailable // com.davils.kaddon.remote.message/FaultCode.Unavailable|null[0]
+    enum entry UnknownChannel // com.davils.kaddon.remote.message/FaultCode.UnknownChannel|null[0]
+
+    final val entries // com.davils.kaddon.remote.message/FaultCode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote.message/FaultCode> // com.davils.kaddon.remote.message/FaultCode.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // com.davils.kaddon.remote.message/FaultCode.id|{}id[0]
+        final fun <get-id>(): kotlin/Int // com.davils.kaddon.remote.message/FaultCode.id.<get-id>|<get-id>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote.message/FaultCode // com.davils.kaddon.remote.message/FaultCode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote.message/FaultCode> // com.davils.kaddon.remote.message/FaultCode.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote.message/MessageType : kotlin/Enum<com.davils.kaddon.remote.message/MessageType> { // com.davils.kaddon.remote.message/MessageType|null[0]
+    enum entry Bye // com.davils.kaddon.remote.message/MessageType.Bye|null[0]
+    enum entry Call // com.davils.kaddon.remote.message/MessageType.Call|null[0]
+    enum entry Fault // com.davils.kaddon.remote.message/MessageType.Fault|null[0]
+    enum entry Health // com.davils.kaddon.remote.message/MessageType.Health|null[0]
+    enum entry HealthReply // com.davils.kaddon.remote.message/MessageType.HealthReply|null[0]
+    enum entry Hello // com.davils.kaddon.remote.message/MessageType.Hello|null[0]
+    enum entry Load // com.davils.kaddon.remote.message/MessageType.Load|null[0]
+    enum entry Log // com.davils.kaddon.remote.message/MessageType.Log|null[0]
+    enum entry Notify // com.davils.kaddon.remote.message/MessageType.Notify|null[0]
+    enum entry Ready // com.davils.kaddon.remote.message/MessageType.Ready|null[0]
+    enum entry Reply // com.davils.kaddon.remote.message/MessageType.Reply|null[0]
+    enum entry Settings // com.davils.kaddon.remote.message/MessageType.Settings|null[0]
+    enum entry Start // com.davils.kaddon.remote.message/MessageType.Start|null[0]
+    enum entry Started // com.davils.kaddon.remote.message/MessageType.Started|null[0]
+    enum entry Stop // com.davils.kaddon.remote.message/MessageType.Stop|null[0]
+    enum entry Stopped // com.davils.kaddon.remote.message/MessageType.Stopped|null[0]
+
+    final val entries // com.davils.kaddon.remote.message/MessageType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote.message/MessageType> // com.davils.kaddon.remote.message/MessageType.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // com.davils.kaddon.remote.message/MessageType.id|{}id[0]
+        final fun <get-id>(): kotlin/Int // com.davils.kaddon.remote.message/MessageType.id.<get-id>|<get-id>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/MessageType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote.message/MessageType> // com.davils.kaddon.remote.message/MessageType.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote.session/ViolationPolicy : kotlin/Enum<com.davils.kaddon.remote.session/ViolationPolicy> { // com.davils.kaddon.remote.session/ViolationPolicy|null[0]
+    enum entry Close // com.davils.kaddon.remote.session/ViolationPolicy.Close|null[0]
+    enum entry Drop // com.davils.kaddon.remote.session/ViolationPolicy.Drop|null[0]
+
+    final val entries // com.davils.kaddon.remote.session/ViolationPolicy.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote.session/ViolationPolicy> // com.davils.kaddon.remote.session/ViolationPolicy.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote.session/ViolationPolicy // com.davils.kaddon.remote.session/ViolationPolicy.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote.session/ViolationPolicy> // com.davils.kaddon.remote.session/ViolationPolicy.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote/ArchiveProblem : kotlin/Enum<com.davils.kaddon.remote/ArchiveProblem> { // com.davils.kaddon.remote/ArchiveProblem|null[0]
+    enum entry DigestChanged // com.davils.kaddon.remote/ArchiveProblem.DigestChanged|null[0]
+    enum entry DigestMismatch // com.davils.kaddon.remote/ArchiveProblem.DigestMismatch|null[0]
+    enum entry Duplicate // com.davils.kaddon.remote/ArchiveProblem.Duplicate|null[0]
+    enum entry Gap // com.davils.kaddon.remote/ArchiveProblem.Gap|null[0]
+    enum entry TooLarge // com.davils.kaddon.remote/ArchiveProblem.TooLarge|null[0]
+    enum entry TotalChanged // com.davils.kaddon.remote/ArchiveProblem.TotalChanged|null[0]
+
+    final val entries // com.davils.kaddon.remote/ArchiveProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote/ArchiveProblem> // com.davils.kaddon.remote/ArchiveProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote/ArchiveProblem // com.davils.kaddon.remote/ArchiveProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote/ArchiveProblem> // com.davils.kaddon.remote/ArchiveProblem.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote/CorrelationProblem : kotlin/Enum<com.davils.kaddon.remote/CorrelationProblem> { // com.davils.kaddon.remote/CorrelationProblem|null[0]
+    enum entry Duplicate // com.davils.kaddon.remote/CorrelationProblem.Duplicate|null[0]
+    enum entry Late // com.davils.kaddon.remote/CorrelationProblem.Late|null[0]
+    enum entry Unknown // com.davils.kaddon.remote/CorrelationProblem.Unknown|null[0]
+
+    final val entries // com.davils.kaddon.remote/CorrelationProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote/CorrelationProblem> // com.davils.kaddon.remote/CorrelationProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote/CorrelationProblem // com.davils.kaddon.remote/CorrelationProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote/CorrelationProblem> // com.davils.kaddon.remote/CorrelationProblem.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote/MalformedReason : kotlin/Enum<com.davils.kaddon.remote/MalformedReason> { // com.davils.kaddon.remote/MalformedReason|null[0]
+    enum entry DuplicateKey // com.davils.kaddon.remote/MalformedReason.DuplicateKey|null[0]
+    enum entry IndefiniteLength // com.davils.kaddon.remote/MalformedReason.IndefiniteLength|null[0]
+    enum entry InvalidText // com.davils.kaddon.remote/MalformedReason.InvalidText|null[0]
+    enum entry InvalidValue // com.davils.kaddon.remote/MalformedReason.InvalidValue|null[0]
+    enum entry MissingKey // com.davils.kaddon.remote/MalformedReason.MissingKey|null[0]
+    enum entry NotDeterministic // com.davils.kaddon.remote/MalformedReason.NotDeterministic|null[0]
+    enum entry OverLimit // com.davils.kaddon.remote/MalformedReason.OverLimit|null[0]
+    enum entry Syntax // com.davils.kaddon.remote/MalformedReason.Syntax|null[0]
+    enum entry Truncated // com.davils.kaddon.remote/MalformedReason.Truncated|null[0]
+    enum entry UnknownKey // com.davils.kaddon.remote/MalformedReason.UnknownKey|null[0]
+    enum entry UnknownType // com.davils.kaddon.remote/MalformedReason.UnknownType|null[0]
+    enum entry WrongType // com.davils.kaddon.remote/MalformedReason.WrongType|null[0]
+
+    final val entries // com.davils.kaddon.remote/MalformedReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote/MalformedReason> // com.davils.kaddon.remote/MalformedReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote/MalformedReason // com.davils.kaddon.remote/MalformedReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote/MalformedReason> // com.davils.kaddon.remote/MalformedReason.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.remote/Role : kotlin/Enum<com.davils.kaddon.remote/Role> { // com.davils.kaddon.remote/Role|null[0]
+    enum entry Agent // com.davils.kaddon.remote/Role.Agent|null[0]
+    enum entry Host // com.davils.kaddon.remote/Role.Host|null[0]
+
+    final val entries // com.davils.kaddon.remote/Role.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.remote/Role> // com.davils.kaddon.remote/Role.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.remote/Role // com.davils.kaddon.remote/Role.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.remote/Role> // com.davils.kaddon.remote/Role.values|values#static(){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> com.davils.kaddon.remote.channel/RemoteCodec { // com.davils.kaddon.remote.channel/RemoteCodec|null[0]
+    abstract fun decode(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<#A, com.davils.kaddon.remote.channel/CodecFailure> // com.davils.kaddon.remote.channel/RemoteCodec.decode|decode(kotlinx.io.bytestring.ByteString){}[0]
+    abstract fun encode(#A): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.channel/RemoteCodec.encode|encode(1:0){}[0]
+}
+
+abstract interface com.davils.kaddon.remote.session/Connection { // com.davils.kaddon.remote.session/Connection|null[0]
+    abstract fun close() // com.davils.kaddon.remote.session/Connection.close|close(){}[0]
+    abstract suspend fun receive(): kotlinx.io.bytestring/ByteString? // com.davils.kaddon.remote.session/Connection.receive|receive(){}[0]
+    abstract suspend fun send(kotlinx.io.bytestring/ByteString) // com.davils.kaddon.remote.session/Connection.send|send(kotlinx.io.bytestring.ByteString){}[0]
+}
+
+sealed interface com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Message|null[0]
+    abstract val type // com.davils.kaddon.remote.message/Message.type|{}type[0]
+        abstract fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Message.type.<get-type>|<get-type>(){}[0]
+}
+
+sealed interface com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure|null[0]
+    final class Closed : com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure.Closed|null[0]
+        final val reason // com.davils.kaddon.remote.session/CallFailure.Closed.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kaddon.remote.message/ByeReason // com.davils.kaddon.remote.session/CallFailure.Closed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.session/CallFailure.Closed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.session/CallFailure.Closed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/CallFailure.Closed.toString|toString(){}[0]
+    }
+
+    final class Faulted : com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure.Faulted|null[0]
+        final val code // com.davils.kaddon.remote.session/CallFailure.Faulted.code|{}code[0]
+            final fun <get-code>(): com.davils.kaddon.remote.message/FaultCode // com.davils.kaddon.remote.session/CallFailure.Faulted.code.<get-code>|<get-code>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.session/CallFailure.Faulted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.session/CallFailure.Faulted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/CallFailure.Faulted.toString|toString(){}[0]
+    }
+
+    final class Malformed : com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure.Malformed|null[0]
+        final val failure // com.davils.kaddon.remote.session/CallFailure.Malformed.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.kaddon.remote.channel/CodecFailure // com.davils.kaddon.remote.session/CallFailure.Malformed.failure.<get-failure>|<get-failure>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.session/CallFailure.Malformed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.session/CallFailure.Malformed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/CallFailure.Malformed.toString|toString(){}[0]
+    }
+
+    final object Busy : com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure.Busy|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/CallFailure.Busy.toString|toString(){}[0]
+    }
+
+    final object NotOpen : com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure.NotOpen|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/CallFailure.NotOpen.toString|toString(){}[0]
+    }
+
+    final object TimedOut : com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure.TimedOut|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/CallFailure.TimedOut.toString|toString(){}[0]
+    }
+
+    final object TooLarge : com.davils.kaddon.remote.session/CallFailure { // com.davils.kaddon.remote.session/CallFailure.TooLarge|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/CallFailure.TooLarge.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kaddon.remote.session/SessionState { // com.davils.kaddon.remote.session/SessionState|null[0]
+    final class Closed : com.davils.kaddon.remote.session/SessionState { // com.davils.kaddon.remote.session/SessionState.Closed|null[0]
+        final val isRemote // com.davils.kaddon.remote.session/SessionState.Closed.isRemote|{}isRemote[0]
+            final fun <get-isRemote>(): kotlin/Boolean // com.davils.kaddon.remote.session/SessionState.Closed.isRemote.<get-isRemote>|<get-isRemote>(){}[0]
+        final val reason // com.davils.kaddon.remote.session/SessionState.Closed.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kaddon.remote.message/ByeReason // com.davils.kaddon.remote.session/SessionState.Closed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.session/SessionState.Closed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.session/SessionState.Closed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/SessionState.Closed.toString|toString(){}[0]
+    }
+
+    final object Open : com.davils.kaddon.remote.session/SessionState { // com.davils.kaddon.remote.session/SessionState.Open|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/SessionState.Open.toString|toString(){}[0]
+    }
+
+    final object Opening : com.davils.kaddon.remote.session/SessionState { // com.davils.kaddon.remote.session/SessionState.Opening|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote.session/SessionState.Opening.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure|null[0]
+    final class Archive : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.Archive|null[0]
+        final val problem // com.davils.kaddon.remote/ProtocolFailure.Archive.problem|{}problem[0]
+            final fun <get-problem>(): com.davils.kaddon.remote/ArchiveProblem // com.davils.kaddon.remote/ProtocolFailure.Archive.problem.<get-problem>|<get-problem>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.Archive.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.Archive.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Archive.toString|toString(){}[0]
+    }
+
+    final class Closed : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.Closed|null[0]
+        final val reason // com.davils.kaddon.remote/ProtocolFailure.Closed.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kaddon.remote.message/ByeReason // com.davils.kaddon.remote/ProtocolFailure.Closed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.Closed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.Closed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Closed.toString|toString(){}[0]
+    }
+
+    final class Correlation : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.Correlation|null[0]
+        final val id // com.davils.kaddon.remote/ProtocolFailure.Correlation.id|{}id[0]
+            final fun <get-id>(): kotlin/Long // com.davils.kaddon.remote/ProtocolFailure.Correlation.id.<get-id>|<get-id>(){}[0]
+        final val problem // com.davils.kaddon.remote/ProtocolFailure.Correlation.problem|{}problem[0]
+            final fun <get-problem>(): com.davils.kaddon.remote/CorrelationProblem // com.davils.kaddon.remote/ProtocolFailure.Correlation.problem.<get-problem>|<get-problem>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.Correlation.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.Correlation.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Correlation.toString|toString(){}[0]
+    }
+
+    final class FrameTooLarge : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.FrameTooLarge|null[0]
+        final val size // com.davils.kaddon.remote/ProtocolFailure.FrameTooLarge.size|{}size[0]
+            final fun <get-size>(): kotlin/Long // com.davils.kaddon.remote/ProtocolFailure.FrameTooLarge.size.<get-size>|<get-size>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.FrameTooLarge.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.FrameTooLarge.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.FrameTooLarge.toString|toString(){}[0]
+    }
+
+    final class Malformed : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.Malformed|null[0]
+        final val at // com.davils.kaddon.remote/ProtocolFailure.Malformed.at|{}at[0]
+            final fun <get-at>(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Malformed.at.<get-at>|<get-at>(){}[0]
+        final val reason // com.davils.kaddon.remote/ProtocolFailure.Malformed.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kaddon.remote/MalformedReason // com.davils.kaddon.remote/ProtocolFailure.Malformed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.Malformed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.Malformed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Malformed.toString|toString(){}[0]
+    }
+
+    final class Overflow : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.Overflow|null[0]
+        final val channel // com.davils.kaddon.remote/ProtocolFailure.Overflow.channel|{}channel[0]
+            final fun <get-channel>(): com.davils.kaddon.remote.channel/ChannelName // com.davils.kaddon.remote/ProtocolFailure.Overflow.channel.<get-channel>|<get-channel>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.Overflow.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.Overflow.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Overflow.toString|toString(){}[0]
+    }
+
+    final class Unexpected : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.Unexpected|null[0]
+        final val type // com.davils.kaddon.remote/ProtocolFailure.Unexpected.type|{}type[0]
+            final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote/ProtocolFailure.Unexpected.type.<get-type>|<get-type>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.Unexpected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.Unexpected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Unexpected.toString|toString(){}[0]
+    }
+
+    final class UnsupportedProtocol : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.UnsupportedProtocol|null[0]
+        final val protocol // com.davils.kaddon.remote/ProtocolFailure.UnsupportedProtocol.protocol|{}protocol[0]
+            final fun <get-protocol>(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.UnsupportedProtocol.protocol.<get-protocol>|<get-protocol>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/ProtocolFailure.UnsupportedProtocol.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/ProtocolFailure.UnsupportedProtocol.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.UnsupportedProtocol.toString|toString(){}[0]
+    }
+
+    final object TimedOut : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.TimedOut|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.TimedOut.toString|toString(){}[0]
+    }
+
+    final object Unauthorized : com.davils.kaddon.remote/ProtocolFailure { // com.davils.kaddon.remote/ProtocolFailure.Unauthorized|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/ProtocolFailure.Unauthorized.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kaddon.remote/RemoteEvent : com.davils.konfetti.core/Event { // com.davils.kaddon.remote/RemoteEvent|null[0]
+    abstract val role // com.davils.kaddon.remote/RemoteEvent.role|{}role[0]
+        abstract fun <get-role>(): com.davils.kaddon.remote/Role // com.davils.kaddon.remote/RemoteEvent.role.<get-role>|<get-role>(){}[0]
+
+    final class Closed : com.davils.kaddon.remote/RemoteEvent { // com.davils.kaddon.remote/RemoteEvent.Closed|null[0]
+        final val isRemote // com.davils.kaddon.remote/RemoteEvent.Closed.isRemote|{}isRemote[0]
+            final fun <get-isRemote>(): kotlin/Boolean // com.davils.kaddon.remote/RemoteEvent.Closed.isRemote.<get-isRemote>|<get-isRemote>(){}[0]
+        final val reason // com.davils.kaddon.remote/RemoteEvent.Closed.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kaddon.remote.message/ByeReason // com.davils.kaddon.remote/RemoteEvent.Closed.reason.<get-reason>|<get-reason>(){}[0]
+        final val role // com.davils.kaddon.remote/RemoteEvent.Closed.role|{}role[0]
+            final fun <get-role>(): com.davils.kaddon.remote/Role // com.davils.kaddon.remote/RemoteEvent.Closed.role.<get-role>|<get-role>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/RemoteEvent.Closed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/RemoteEvent.Closed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/RemoteEvent.Closed.toString|toString(){}[0]
+    }
+
+    final class Opened : com.davils.kaddon.remote/RemoteEvent { // com.davils.kaddon.remote/RemoteEvent.Opened|null[0]
+        final val role // com.davils.kaddon.remote/RemoteEvent.Opened.role|{}role[0]
+            final fun <get-role>(): com.davils.kaddon.remote/Role // com.davils.kaddon.remote/RemoteEvent.Opened.role.<get-role>|<get-role>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/RemoteEvent.Opened.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/RemoteEvent.Opened.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/RemoteEvent.Opened.toString|toString(){}[0]
+    }
+
+    final class Refused : com.davils.kaddon.remote/RemoteEvent { // com.davils.kaddon.remote/RemoteEvent.Refused|null[0]
+        final val failure // com.davils.kaddon.remote/RemoteEvent.Refused.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.kaddon.remote/ProtocolFailure // com.davils.kaddon.remote/RemoteEvent.Refused.failure.<get-failure>|<get-failure>(){}[0]
+        final val role // com.davils.kaddon.remote/RemoteEvent.Refused.role|{}role[0]
+            final fun <get-role>(): com.davils.kaddon.remote/Role // com.davils.kaddon.remote/RemoteEvent.Refused.role.<get-role>|<get-role>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/RemoteEvent.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/RemoteEvent.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/RemoteEvent.Refused.toString|toString(){}[0]
+    }
+
+    final class Violated : com.davils.kaddon.remote/RemoteEvent { // com.davils.kaddon.remote/RemoteEvent.Violated|null[0]
+        final val failure // com.davils.kaddon.remote/RemoteEvent.Violated.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.kaddon.remote/ProtocolFailure // com.davils.kaddon.remote/RemoteEvent.Violated.failure.<get-failure>|<get-failure>(){}[0]
+        final val isClosing // com.davils.kaddon.remote/RemoteEvent.Violated.isClosing|{}isClosing[0]
+            final fun <get-isClosing>(): kotlin/Boolean // com.davils.kaddon.remote/RemoteEvent.Violated.isClosing.<get-isClosing>|<get-isClosing>(){}[0]
+        final val role // com.davils.kaddon.remote/RemoteEvent.Violated.role|{}role[0]
+            final fun <get-role>(): com.davils.kaddon.remote/Role // com.davils.kaddon.remote/RemoteEvent.Violated.role.<get-role>|<get-role>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote/RemoteEvent.Violated.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.remote/RemoteEvent.Violated.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.remote/RemoteEvent.Violated.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kaddon.remote/RemoteEvent.Companion|null[0]
+        final val TOPIC // com.davils.kaddon.remote/RemoteEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kaddon.remote/RemoteEvent> // com.davils.kaddon.remote/RemoteEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> com.davils.kaddon.remote.channel/RemoteChannel { // com.davils.kaddon.remote.channel/RemoteChannel|null[0]
+    constructor <init>(com.davils.kaddon.remote.channel/ChannelName, com.davils.kaddon.remote.channel/RemoteCodec<#A>, com.davils.kaddon.remote.channel/RemoteCodec<#B>) // com.davils.kaddon.remote.channel/RemoteChannel.<init>|<init>(com.davils.kaddon.remote.channel.ChannelName;com.davils.kaddon.remote.channel.RemoteCodec<1:0>;com.davils.kaddon.remote.channel.RemoteCodec<1:1>){}[0]
+
+    final val name // com.davils.kaddon.remote.channel/RemoteChannel.name|{}name[0]
+        final fun <get-name>(): com.davils.kaddon.remote.channel/ChannelName // com.davils.kaddon.remote.channel/RemoteChannel.name.<get-name>|<get-name>(){}[0]
+    final val request // com.davils.kaddon.remote.channel/RemoteChannel.request|{}request[0]
+        final fun <get-request>(): com.davils.kaddon.remote.channel/RemoteCodec<#A> // com.davils.kaddon.remote.channel/RemoteChannel.request.<get-request>|<get-request>(){}[0]
+    final val response // com.davils.kaddon.remote.channel/RemoteChannel.response|{}response[0]
+        final fun <get-response>(): com.davils.kaddon.remote.channel/RemoteCodec<#B> // com.davils.kaddon.remote.channel/RemoteChannel.response.<get-response>|<get-response>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.channel/RemoteChannel.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.channel/RemoteChannel.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.channel/RemoteChannel.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any?> com.davils.kaddon.remote.channel/NotificationChannel { // com.davils.kaddon.remote.channel/NotificationChannel|null[0]
+    constructor <init>(com.davils.kaddon.remote.channel/ChannelName, com.davils.kaddon.remote.channel/RemoteCodec<#A>) // com.davils.kaddon.remote.channel/NotificationChannel.<init>|<init>(com.davils.kaddon.remote.channel.ChannelName;com.davils.kaddon.remote.channel.RemoteCodec<1:0>){}[0]
+
+    final val codec // com.davils.kaddon.remote.channel/NotificationChannel.codec|{}codec[0]
+        final fun <get-codec>(): com.davils.kaddon.remote.channel/RemoteCodec<#A> // com.davils.kaddon.remote.channel/NotificationChannel.codec.<get-codec>|<get-codec>(){}[0]
+    final val name // com.davils.kaddon.remote.channel/NotificationChannel.name|{}name[0]
+        final fun <get-name>(): com.davils.kaddon.remote.channel/ChannelName // com.davils.kaddon.remote.channel/NotificationChannel.name.<get-name>|<get-name>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.channel/NotificationChannel.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.channel/NotificationChannel.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.channel/NotificationChannel.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Bye : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Bye|null[0]
+    constructor <init>(com.davils.kaddon.remote.message/ByeReason) // com.davils.kaddon.remote.message/Bye.<init>|<init>(com.davils.kaddon.remote.message.ByeReason){}[0]
+
+    final val reason // com.davils.kaddon.remote.message/Bye.reason|{}reason[0]
+        final fun <get-reason>(): com.davils.kaddon.remote.message/ByeReason // com.davils.kaddon.remote.message/Bye.reason.<get-reason>|<get-reason>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Bye.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Bye.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Bye.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Bye.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Bye.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Call : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Call|null[0]
+    constructor <init>(kotlin/Long, com.davils.kaddon.remote.channel/ChannelName, kotlinx.io.bytestring/ByteString) // com.davils.kaddon.remote.message/Call.<init>|<init>(kotlin.Long;com.davils.kaddon.remote.channel.ChannelName;kotlinx.io.bytestring.ByteString){}[0]
+
+    final val channel // com.davils.kaddon.remote.message/Call.channel|{}channel[0]
+        final fun <get-channel>(): com.davils.kaddon.remote.channel/ChannelName // com.davils.kaddon.remote.message/Call.channel.<get-channel>|<get-channel>(){}[0]
+    final val id // com.davils.kaddon.remote.message/Call.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.davils.kaddon.remote.message/Call.id.<get-id>|<get-id>(){}[0]
+    final val payload // com.davils.kaddon.remote.message/Call.payload|{}payload[0]
+        final fun <get-payload>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.message/Call.payload.<get-payload>|<get-payload>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Call.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Call.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Call.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Call.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Call.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Fault : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Fault|null[0]
+    constructor <init>(kotlin/Long, com.davils.kaddon.remote.message/FaultCode) // com.davils.kaddon.remote.message/Fault.<init>|<init>(kotlin.Long;com.davils.kaddon.remote.message.FaultCode){}[0]
+
+    final val code // com.davils.kaddon.remote.message/Fault.code|{}code[0]
+        final fun <get-code>(): com.davils.kaddon.remote.message/FaultCode // com.davils.kaddon.remote.message/Fault.code.<get-code>|<get-code>(){}[0]
+    final val id // com.davils.kaddon.remote.message/Fault.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.davils.kaddon.remote.message/Fault.id.<get-id>|<get-id>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Fault.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Fault.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Fault.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Fault.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Fault.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Health : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Health|null[0]
+    constructor <init>(kotlin/Long) // com.davils.kaddon.remote.message/Health.<init>|<init>(kotlin.Long){}[0]
+
+    final val id // com.davils.kaddon.remote.message/Health.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.davils.kaddon.remote.message/Health.id.<get-id>|<get-id>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Health.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Health.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Health.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Health.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Health.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/HealthReply : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/HealthReply|null[0]
+    constructor <init>(kotlin/Long, com.davils.kaddon.core.health/HealthStatus) // com.davils.kaddon.remote.message/HealthReply.<init>|<init>(kotlin.Long;com.davils.kaddon.core.health.HealthStatus){}[0]
+
+    final val id // com.davils.kaddon.remote.message/HealthReply.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.davils.kaddon.remote.message/HealthReply.id.<get-id>|<get-id>(){}[0]
+    final val status // com.davils.kaddon.remote.message/HealthReply.status|{}status[0]
+        final fun <get-status>(): com.davils.kaddon.core.health/HealthStatus // com.davils.kaddon.remote.message/HealthReply.status.<get-status>|<get-status>(){}[0]
+    final val type // com.davils.kaddon.remote.message/HealthReply.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/HealthReply.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/HealthReply.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/HealthReply.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/HealthReply.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Hello : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Hello|null[0]
+    constructor <init>(kotlin/Int, kotlinx.io.bytestring/ByteString) // com.davils.kaddon.remote.message/Hello.<init>|<init>(kotlin.Int;kotlinx.io.bytestring.ByteString){}[0]
+
+    final val protocol // com.davils.kaddon.remote.message/Hello.protocol|{}protocol[0]
+        final fun <get-protocol>(): kotlin/Int // com.davils.kaddon.remote.message/Hello.protocol.<get-protocol>|<get-protocol>(){}[0]
+    final val token // com.davils.kaddon.remote.message/Hello.token|{}token[0]
+        final fun <get-token>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.message/Hello.token.<get-token>|<get-token>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Hello.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Hello.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Hello.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Hello.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Hello.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Load : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Load|null[0]
+    constructor <init>(kotlin/Int, kotlin/Int, kotlinx.io.bytestring/ByteString, kotlinx.io.bytestring/ByteString) // com.davils.kaddon.remote.message/Load.<init>|<init>(kotlin.Int;kotlin.Int;kotlinx.io.bytestring.ByteString;kotlinx.io.bytestring.ByteString){}[0]
+
+    final val bytes // com.davils.kaddon.remote.message/Load.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.message/Load.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val digest // com.davils.kaddon.remote.message/Load.digest|{}digest[0]
+        final fun <get-digest>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.message/Load.digest.<get-digest>|<get-digest>(){}[0]
+    final val part // com.davils.kaddon.remote.message/Load.part|{}part[0]
+        final fun <get-part>(): kotlin/Int // com.davils.kaddon.remote.message/Load.part.<get-part>|<get-part>(){}[0]
+    final val total // com.davils.kaddon.remote.message/Load.total|{}total[0]
+        final fun <get-total>(): kotlin/Int // com.davils.kaddon.remote.message/Load.total.<get-total>|<get-total>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Load.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Load.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Load.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Load.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Load.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Log : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Log|null[0]
+    constructor <init>(com.davils.kore.kheck/LogLevel, kotlin/String, kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>) // com.davils.kaddon.remote.message/Log.<init>|<init>(com.davils.kore.kheck.LogLevel;kotlin.String;kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final val fields // com.davils.kaddon.remote.message/Log.fields|{}fields[0]
+        final fun <get-fields>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kaddon.remote.message/Log.fields.<get-fields>|<get-fields>(){}[0]
+    final val level // com.davils.kaddon.remote.message/Log.level|{}level[0]
+        final fun <get-level>(): com.davils.kore.kheck/LogLevel // com.davils.kaddon.remote.message/Log.level.<get-level>|<get-level>(){}[0]
+    final val logger // com.davils.kaddon.remote.message/Log.logger|{}logger[0]
+        final fun <get-logger>(): kotlin/String // com.davils.kaddon.remote.message/Log.logger.<get-logger>|<get-logger>(){}[0]
+    final val message // com.davils.kaddon.remote.message/Log.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.davils.kaddon.remote.message/Log.message.<get-message>|<get-message>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Log.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Log.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Log.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Log.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Log.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Notify : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Notify|null[0]
+    constructor <init>(com.davils.kaddon.remote.channel/ChannelName, kotlinx.io.bytestring/ByteString) // com.davils.kaddon.remote.message/Notify.<init>|<init>(com.davils.kaddon.remote.channel.ChannelName;kotlinx.io.bytestring.ByteString){}[0]
+
+    final val channel // com.davils.kaddon.remote.message/Notify.channel|{}channel[0]
+        final fun <get-channel>(): com.davils.kaddon.remote.channel/ChannelName // com.davils.kaddon.remote.message/Notify.channel.<get-channel>|<get-channel>(){}[0]
+    final val payload // com.davils.kaddon.remote.message/Notify.payload|{}payload[0]
+        final fun <get-payload>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.message/Notify.payload.<get-payload>|<get-payload>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Notify.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Notify.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Notify.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Notify.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Notify.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Ready : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Ready|null[0]
+    constructor <init>(kotlin/Int, com.davils.kore.core.version/SemanticVersion) // com.davils.kaddon.remote.message/Ready.<init>|<init>(kotlin.Int;com.davils.kore.core.version.SemanticVersion){}[0]
+
+    final val protocol // com.davils.kaddon.remote.message/Ready.protocol|{}protocol[0]
+        final fun <get-protocol>(): kotlin/Int // com.davils.kaddon.remote.message/Ready.protocol.<get-protocol>|<get-protocol>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Ready.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Ready.type.<get-type>|<get-type>(){}[0]
+    final val version // com.davils.kaddon.remote.message/Ready.version|{}version[0]
+        final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.remote.message/Ready.version.<get-version>|<get-version>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Ready.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Ready.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Ready.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Reply : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Reply|null[0]
+    constructor <init>(kotlin/Long, kotlinx.io.bytestring/ByteString) // com.davils.kaddon.remote.message/Reply.<init>|<init>(kotlin.Long;kotlinx.io.bytestring.ByteString){}[0]
+
+    final val id // com.davils.kaddon.remote.message/Reply.id|{}id[0]
+        final fun <get-id>(): kotlin/Long // com.davils.kaddon.remote.message/Reply.id.<get-id>|<get-id>(){}[0]
+    final val payload // com.davils.kaddon.remote.message/Reply.payload|{}payload[0]
+        final fun <get-payload>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.message/Reply.payload.<get-payload>|<get-payload>(){}[0]
+    final val type // com.davils.kaddon.remote.message/Reply.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Reply.type.<get-type>|<get-type>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Reply.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Reply.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Reply.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.message/Settings : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Settings|null[0]
+    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/String>) // com.davils.kaddon.remote.message/Settings.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final val type // com.davils.kaddon.remote.message/Settings.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Settings.type.<get-type>|<get-type>(){}[0]
+    final val values // com.davils.kaddon.remote.message/Settings.values|{}values[0]
+        final fun <get-values>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kaddon.remote.message/Settings.values.<get-values>|<get-values>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.message/Settings.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.message/Settings.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Settings.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.session/AgentSession { // com.davils.kaddon.remote.session/AgentSession|null[0]
+    final val options // com.davils.kaddon.remote.session/AgentSession.options|{}options[0]
+        final fun <get-options>(): com.davils.kaddon.remote.session/SessionOptions // com.davils.kaddon.remote.session/AgentSession.options.<get-options>|<get-options>(){}[0]
+    final val state // com.davils.kaddon.remote.session/AgentSession.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.remote.session/SessionState> // com.davils.kaddon.remote.session/AgentSession.state.<get-state>|<get-state>(){}[0]
+
+    final fun <#A1: kotlin/Any?, #B1: kotlin/Any?> serve(com.davils.kaddon.remote.channel/RemoteChannel<#A1, #B1>, kotlin.coroutines/SuspendFunction1<#A1, #B1>) // com.davils.kaddon.remote.session/AgentSession.serve|serve(com.davils.kaddon.remote.channel.RemoteChannel<0:0,0:1>;kotlin.coroutines.SuspendFunction1<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    final fun health(kotlin.coroutines/SuspendFunction0<com.davils.kaddon.core.health/HealthStatus>) // com.davils.kaddon.remote.session/AgentSession.health|health(kotlin.coroutines.SuspendFunction0<com.davils.kaddon.core.health.HealthStatus>){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/AgentSession.toString|toString(){}[0]
+    final suspend fun <#A1: kotlin/Any?> notify(com.davils.kaddon.remote.channel/NotificationChannel<#A1>, #A1): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.notify|notify(com.davils.kaddon.remote.channel.NotificationChannel<0:0>;0:0){0§<kotlin.Any?>}[0]
+    final suspend fun archive(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.remote.session/ReceivedArchive, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.archive|archive(){}[0]
+    final suspend fun awaitStart(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.awaitStart|awaitStart(){}[0]
+    final suspend fun awaitStop(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.awaitStop|awaitStop(){}[0]
+    final suspend fun close(com.davils.kaddon.remote.message/ByeReason = ...) // com.davils.kaddon.remote.session/AgentSession.close|close(com.davils.kaddon.remote.message.ByeReason){}[0]
+    final suspend fun hello(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.remote.message/Ready, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.hello|hello(kotlinx.io.bytestring.ByteString){}[0]
+    final suspend fun log(com.davils.kaddon.remote.message/Log): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.log|log(com.davils.kaddon.remote.message.Log){}[0]
+    final suspend fun settings(): com.davils.kore.core.outcome/Outcome<kotlin.collections/Map<kotlin/String, kotlin/String>, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/AgentSession.settings|settings(){}[0]
+    final suspend fun started(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.started|started(){}[0]
+    final suspend fun stopped(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/AgentSession.stopped|stopped(){}[0]
+}
+
+final class com.davils.kaddon.remote.session/HostSession { // com.davils.kaddon.remote.session/HostSession|null[0]
+    final val logs // com.davils.kaddon.remote.session/HostSession.logs|{}logs[0]
+        final fun <get-logs>(): kotlinx.coroutines.flow/Flow<com.davils.kaddon.remote.message/Log> // com.davils.kaddon.remote.session/HostSession.logs.<get-logs>|<get-logs>(){}[0]
+    final val options // com.davils.kaddon.remote.session/HostSession.options|{}options[0]
+        final fun <get-options>(): com.davils.kaddon.remote.session/SessionOptions // com.davils.kaddon.remote.session/HostSession.options.<get-options>|<get-options>(){}[0]
+    final val state // com.davils.kaddon.remote.session/HostSession.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.remote.session/SessionState> // com.davils.kaddon.remote.session/HostSession.state.<get-state>|<get-state>(){}[0]
+
+    final fun <#A1: kotlin/Any?> notifications(com.davils.kaddon.remote.channel/NotificationChannel<#A1>): kotlinx.coroutines.flow/Flow<#A1> // com.davils.kaddon.remote.session/HostSession.notifications|notifications(com.davils.kaddon.remote.channel.NotificationChannel<0:0>){0§<kotlin.Any?>}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/HostSession.toString|toString(){}[0]
+    final suspend fun <#A1: kotlin/Any?, #B1: kotlin/Any?> call(com.davils.kaddon.remote.channel/RemoteChannel<#A1, #B1>, #A1): com.davils.kore.core.outcome/Outcome<#B1, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.call|call(com.davils.kaddon.remote.channel.RemoteChannel<0:0,0:1>;0:0){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    final suspend fun accept(kotlinx.io.bytestring/ByteString, com.davils.kore.core.version/SemanticVersion): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.session/HostSession.accept|accept(kotlinx.io.bytestring.ByteString;com.davils.kore.core.version.SemanticVersion){}[0]
+    final suspend fun close(com.davils.kaddon.remote.message/ByeReason = ...) // com.davils.kaddon.remote.session/HostSession.close|close(com.davils.kaddon.remote.message.ByeReason){}[0]
+    final suspend fun configure(kotlin.collections/Map<kotlin/String, kotlin/String>): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.configure|configure(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    final suspend fun health(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core.health/HealthStatus, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.health|health(){}[0]
+    final suspend fun load(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.load|load(kotlinx.io.bytestring.ByteString){}[0]
+    final suspend fun start(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.start|start(){}[0]
+    final suspend fun stop(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.remote.session/CallFailure> // com.davils.kaddon.remote.session/HostSession.stop|stop(){}[0]
+}
+
+final class com.davils.kaddon.remote.session/ReceivedArchive { // com.davils.kaddon.remote.session/ReceivedArchive|null[0]
+    final val bytes // com.davils.kaddon.remote.session/ReceivedArchive.bytes|{}bytes[0]
+        final fun <get-bytes>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.session/ReceivedArchive.bytes.<get-bytes>|<get-bytes>(){}[0]
+    final val digest // com.davils.kaddon.remote.session/ReceivedArchive.digest|{}digest[0]
+        final fun <get-digest>(): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.session/ReceivedArchive.digest.<get-digest>|<get-digest>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.session/ReceivedArchive.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.session/ReceivedArchive.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/ReceivedArchive.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.session/SessionOptions : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.remote.session/SessionOptions|null[0]
+    final val archiveBytes // com.davils.kaddon.remote.session/SessionOptions.archiveBytes|{}archiveBytes[0]
+        final fun <get-archiveBytes>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptions.archiveBytes.<get-archiveBytes>|<get-archiveBytes>(){}[0]
+    final val crypto // com.davils.kaddon.remote.session/SessionOptions.crypto|{}crypto[0]
+        final fun <get-crypto>(): com.davils.krypt.primitive/Crypto // com.davils.kaddon.remote.session/SessionOptions.crypto.<get-crypto>|<get-crypto>(){}[0]
+    final val logRate // com.davils.kaddon.remote.session/SessionOptions.logRate|{}logRate[0]
+        final fun <get-logRate>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptions.logRate.<get-logRate>|<get-logRate>(){}[0]
+    final val logger // com.davils.kaddon.remote.session/SessionOptions.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kaddon.remote.session/SessionOptions.logger.<get-logger>|<get-logger>(){}[0]
+    final val maxInFlight // com.davils.kaddon.remote.session/SessionOptions.maxInFlight|{}maxInFlight[0]
+        final fun <get-maxInFlight>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptions.maxInFlight.<get-maxInFlight>|<get-maxInFlight>(){}[0]
+    final val notificationBuffer // com.davils.kaddon.remote.session/SessionOptions.notificationBuffer|{}notificationBuffer[0]
+        final fun <get-notificationBuffer>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptions.notificationBuffer.<get-notificationBuffer>|<get-notificationBuffer>(){}[0]
+    final val overflow // com.davils.kaddon.remote.session/SessionOptions.overflow|{}overflow[0]
+        final fun <get-overflow>(): com.davils.kaddon.remote.session/ViolationPolicy // com.davils.kaddon.remote.session/SessionOptions.overflow.<get-overflow>|<get-overflow>(){}[0]
+    final val replies // com.davils.kaddon.remote.session/SessionOptions.replies|{}replies[0]
+        final fun <get-replies>(): com.davils.kaddon.remote.session/ViolationPolicy // com.davils.kaddon.remote.session/SessionOptions.replies.<get-replies>|<get-replies>(){}[0]
+    final val timeouts // com.davils.kaddon.remote.session/SessionOptions.timeouts|{}timeouts[0]
+        final fun <get-timeouts>(): com.davils.kaddon.remote.session/Timeouts // com.davils.kaddon.remote.session/SessionOptions.timeouts.<get-timeouts>|<get-timeouts>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.remote.session/SessionOptions.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/SessionOptions.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.remote.session/SessionOptionsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.remote.session/SessionOptions> { // com.davils.kaddon.remote.session/SessionOptionsBuilder|null[0]
+    final var archiveBytes // com.davils.kaddon.remote.session/SessionOptionsBuilder.archiveBytes|{}archiveBytes[0]
+        final fun <get-archiveBytes>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.archiveBytes.<get-archiveBytes>|<get-archiveBytes>(){}[0]
+        final fun <set-archiveBytes>(kotlin/Int) // com.davils.kaddon.remote.session/SessionOptionsBuilder.archiveBytes.<set-archiveBytes>|<set-archiveBytes>(kotlin.Int){}[0]
+    final var crypto // com.davils.kaddon.remote.session/SessionOptionsBuilder.crypto|{}crypto[0]
+        final fun <get-crypto>(): com.davils.krypt.primitive/Crypto // com.davils.kaddon.remote.session/SessionOptionsBuilder.crypto.<get-crypto>|<get-crypto>(){}[0]
+        final fun <set-crypto>(com.davils.krypt.primitive/Crypto) // com.davils.kaddon.remote.session/SessionOptionsBuilder.crypto.<set-crypto>|<set-crypto>(com.davils.krypt.primitive.Crypto){}[0]
+    final var logRate // com.davils.kaddon.remote.session/SessionOptionsBuilder.logRate|{}logRate[0]
+        final fun <get-logRate>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.logRate.<get-logRate>|<get-logRate>(){}[0]
+        final fun <set-logRate>(kotlin/Int) // com.davils.kaddon.remote.session/SessionOptionsBuilder.logRate.<set-logRate>|<set-logRate>(kotlin.Int){}[0]
+    final var logger // com.davils.kaddon.remote.session/SessionOptionsBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kaddon.remote.session/SessionOptionsBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.kaddon.remote.session/SessionOptionsBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
+    final var maxInFlight // com.davils.kaddon.remote.session/SessionOptionsBuilder.maxInFlight|{}maxInFlight[0]
+        final fun <get-maxInFlight>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.maxInFlight.<get-maxInFlight>|<get-maxInFlight>(){}[0]
+        final fun <set-maxInFlight>(kotlin/Int) // com.davils.kaddon.remote.session/SessionOptionsBuilder.maxInFlight.<set-maxInFlight>|<set-maxInFlight>(kotlin.Int){}[0]
+    final var notificationBuffer // com.davils.kaddon.remote.session/SessionOptionsBuilder.notificationBuffer|{}notificationBuffer[0]
+        final fun <get-notificationBuffer>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.notificationBuffer.<get-notificationBuffer>|<get-notificationBuffer>(){}[0]
+        final fun <set-notificationBuffer>(kotlin/Int) // com.davils.kaddon.remote.session/SessionOptionsBuilder.notificationBuffer.<set-notificationBuffer>|<set-notificationBuffer>(kotlin.Int){}[0]
+    final var overflow // com.davils.kaddon.remote.session/SessionOptionsBuilder.overflow|{}overflow[0]
+        final fun <get-overflow>(): com.davils.kaddon.remote.session/ViolationPolicy // com.davils.kaddon.remote.session/SessionOptionsBuilder.overflow.<get-overflow>|<get-overflow>(){}[0]
+        final fun <set-overflow>(com.davils.kaddon.remote.session/ViolationPolicy) // com.davils.kaddon.remote.session/SessionOptionsBuilder.overflow.<set-overflow>|<set-overflow>(com.davils.kaddon.remote.session.ViolationPolicy){}[0]
+    final var replies // com.davils.kaddon.remote.session/SessionOptionsBuilder.replies|{}replies[0]
+        final fun <get-replies>(): com.davils.kaddon.remote.session/ViolationPolicy // com.davils.kaddon.remote.session/SessionOptionsBuilder.replies.<get-replies>|<get-replies>(){}[0]
+        final fun <set-replies>(com.davils.kaddon.remote.session/ViolationPolicy) // com.davils.kaddon.remote.session/SessionOptionsBuilder.replies.<set-replies>|<set-replies>(com.davils.kaddon.remote.session.ViolationPolicy){}[0]
+
+    final fun timeouts(kotlin/Function1<com.davils.kaddon.remote.session/TimeoutsBuilder, kotlin/Unit>) // com.davils.kaddon.remote.session/SessionOptionsBuilder.timeouts|timeouts(kotlin.Function1<com.davils.kaddon.remote.session.TimeoutsBuilder,kotlin.Unit>){}[0]
+
+    final object Companion { // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion|null[0]
+        final const val DEFAULT_ARCHIVE_BYTES // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_ARCHIVE_BYTES|{}DEFAULT_ARCHIVE_BYTES[0]
+            final fun <get-DEFAULT_ARCHIVE_BYTES>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_ARCHIVE_BYTES.<get-DEFAULT_ARCHIVE_BYTES>|<get-DEFAULT_ARCHIVE_BYTES>(){}[0]
+        final const val DEFAULT_IN_FLIGHT // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_IN_FLIGHT|{}DEFAULT_IN_FLIGHT[0]
+            final fun <get-DEFAULT_IN_FLIGHT>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_IN_FLIGHT.<get-DEFAULT_IN_FLIGHT>|<get-DEFAULT_IN_FLIGHT>(){}[0]
+        final const val DEFAULT_LOG_RATE // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_LOG_RATE|{}DEFAULT_LOG_RATE[0]
+            final fun <get-DEFAULT_LOG_RATE>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_LOG_RATE.<get-DEFAULT_LOG_RATE>|<get-DEFAULT_LOG_RATE>(){}[0]
+        final const val DEFAULT_NOTIFICATION_BUFFER // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_NOTIFICATION_BUFFER|{}DEFAULT_NOTIFICATION_BUFFER[0]
+            final fun <get-DEFAULT_NOTIFICATION_BUFFER>(): kotlin/Int // com.davils.kaddon.remote.session/SessionOptionsBuilder.Companion.DEFAULT_NOTIFICATION_BUFFER.<get-DEFAULT_NOTIFICATION_BUFFER>|<get-DEFAULT_NOTIFICATION_BUFFER>(){}[0]
+    }
+}
+
+final class com.davils.kaddon.remote.session/Timeouts : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.remote.session/Timeouts|null[0]
+    final val call // com.davils.kaddon.remote.session/Timeouts.call|{}call[0]
+        final fun <get-call>(): kotlin.time/Duration // com.davils.kaddon.remote.session/Timeouts.call.<get-call>|<get-call>(){}[0]
+    final val handshake // com.davils.kaddon.remote.session/Timeouts.handshake|{}handshake[0]
+        final fun <get-handshake>(): kotlin.time/Duration // com.davils.kaddon.remote.session/Timeouts.handshake.<get-handshake>|<get-handshake>(){}[0]
+    final val health // com.davils.kaddon.remote.session/Timeouts.health|{}health[0]
+        final fun <get-health>(): kotlin.time/Duration // com.davils.kaddon.remote.session/Timeouts.health.<get-health>|<get-health>(){}[0]
+    final val start // com.davils.kaddon.remote.session/Timeouts.start|{}start[0]
+        final fun <get-start>(): kotlin.time/Duration // com.davils.kaddon.remote.session/Timeouts.start.<get-start>|<get-start>(){}[0]
+    final val stop // com.davils.kaddon.remote.session/Timeouts.stop|{}stop[0]
+        final fun <get-stop>(): kotlin.time/Duration // com.davils.kaddon.remote.session/Timeouts.stop.<get-stop>|<get-stop>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.remote.session/Timeouts.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.session/Timeouts.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.session/Timeouts.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.session/Timeouts.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kaddon.remote.session/Timeouts.Companion|null[0]
+        final val DEFAULT // com.davils.kaddon.remote.session/Timeouts.Companion.DEFAULT|{}DEFAULT[0]
+            final fun <get-DEFAULT>(): com.davils.kaddon.remote.session/Timeouts // com.davils.kaddon.remote.session/Timeouts.Companion.DEFAULT.<get-DEFAULT>|<get-DEFAULT>(){}[0]
+    }
+}
+
+final class com.davils.kaddon.remote.session/TimeoutsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.remote.session/Timeouts> { // com.davils.kaddon.remote.session/TimeoutsBuilder|null[0]
+    final var call // com.davils.kaddon.remote.session/TimeoutsBuilder.call|{}call[0]
+        final fun <get-call>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.call.<get-call>|<get-call>(){}[0]
+        final fun <set-call>(kotlin.time/Duration) // com.davils.kaddon.remote.session/TimeoutsBuilder.call.<set-call>|<set-call>(kotlin.time.Duration){}[0]
+    final var handshake // com.davils.kaddon.remote.session/TimeoutsBuilder.handshake|{}handshake[0]
+        final fun <get-handshake>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.handshake.<get-handshake>|<get-handshake>(){}[0]
+        final fun <set-handshake>(kotlin.time/Duration) // com.davils.kaddon.remote.session/TimeoutsBuilder.handshake.<set-handshake>|<set-handshake>(kotlin.time.Duration){}[0]
+    final var health // com.davils.kaddon.remote.session/TimeoutsBuilder.health|{}health[0]
+        final fun <get-health>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.health.<get-health>|<get-health>(){}[0]
+        final fun <set-health>(kotlin.time/Duration) // com.davils.kaddon.remote.session/TimeoutsBuilder.health.<set-health>|<set-health>(kotlin.time.Duration){}[0]
+    final var start // com.davils.kaddon.remote.session/TimeoutsBuilder.start|{}start[0]
+        final fun <get-start>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.start.<get-start>|<get-start>(){}[0]
+        final fun <set-start>(kotlin.time/Duration) // com.davils.kaddon.remote.session/TimeoutsBuilder.start.<set-start>|<set-start>(kotlin.time.Duration){}[0]
+    final var stop // com.davils.kaddon.remote.session/TimeoutsBuilder.stop|{}stop[0]
+        final fun <get-stop>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.stop.<get-stop>|<get-stop>(){}[0]
+        final fun <set-stop>(kotlin.time/Duration) // com.davils.kaddon.remote.session/TimeoutsBuilder.stop.<set-stop>|<set-stop>(kotlin.time.Duration){}[0]
+
+    final object Companion { // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion|null[0]
+        final val DEFAULT_CALL // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_CALL|{}DEFAULT_CALL[0]
+            final fun <get-DEFAULT_CALL>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_CALL.<get-DEFAULT_CALL>|<get-DEFAULT_CALL>(){}[0]
+        final val DEFAULT_HANDSHAKE // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_HANDSHAKE|{}DEFAULT_HANDSHAKE[0]
+            final fun <get-DEFAULT_HANDSHAKE>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_HANDSHAKE.<get-DEFAULT_HANDSHAKE>|<get-DEFAULT_HANDSHAKE>(){}[0]
+        final val DEFAULT_HEALTH // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_HEALTH|{}DEFAULT_HEALTH[0]
+            final fun <get-DEFAULT_HEALTH>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_HEALTH.<get-DEFAULT_HEALTH>|<get-DEFAULT_HEALTH>(){}[0]
+        final val DEFAULT_START // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_START|{}DEFAULT_START[0]
+            final fun <get-DEFAULT_START>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_START.<get-DEFAULT_START>|<get-DEFAULT_START>(){}[0]
+        final val DEFAULT_STOP // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_STOP|{}DEFAULT_STOP[0]
+            final fun <get-DEFAULT_STOP>(): kotlin.time/Duration // com.davils.kaddon.remote.session/TimeoutsBuilder.Companion.DEFAULT_STOP.<get-DEFAULT_STOP>|<get-DEFAULT_STOP>(){}[0]
+    }
+}
+
+final value class com.davils.kaddon.remote.channel/ChannelName { // com.davils.kaddon.remote.channel/ChannelName|null[0]
+    constructor <init>(kotlin/String) // com.davils.kaddon.remote.channel/ChannelName.<init>|<init>(kotlin.String){}[0]
+
+    final val value // com.davils.kaddon.remote.channel/ChannelName.value|{}value[0]
+        final fun <get-value>(): kotlin/String // com.davils.kaddon.remote.channel/ChannelName.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.remote.channel/ChannelName.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.remote.channel/ChannelName.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.channel/ChannelName.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kaddon.remote.channel/ChannelName.Companion|null[0]
+        final val RULE // com.davils.kaddon.remote.channel/ChannelName.Companion.RULE|{}RULE[0]
+            final fun <get-RULE>(): com.davils.kore.core.naming/NameRule // com.davils.kaddon.remote.channel/ChannelName.Companion.RULE.<get-RULE>|<get-RULE>(){}[0]
+
+        final fun parseOrNull(kotlin/String): com.davils.kaddon.remote.channel/ChannelName? // com.davils.kaddon.remote.channel/ChannelName.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
+    }
+}
+
+final object com.davils.kaddon.remote.channel/RemoteCodecs { // com.davils.kaddon.remote.channel/RemoteCodecs|null[0]
+    final val bytes // com.davils.kaddon.remote.channel/RemoteCodecs.bytes|{}bytes[0]
+        final fun <get-bytes>(): com.davils.kaddon.remote.channel/RemoteCodec<kotlinx.io.bytestring/ByteString> // com.davils.kaddon.remote.channel/RemoteCodecs.bytes.<get-bytes>|<get-bytes>(){}[0]
+
+    final fun text(kotlin/Int = ...): com.davils.kaddon.remote.channel/RemoteCodec<kotlin/String> // com.davils.kaddon.remote.channel/RemoteCodecs.text|text(kotlin.Int){}[0]
+}
+
+final object com.davils.kaddon.remote.message/MessageCodec { // com.davils.kaddon.remote.message/MessageCodec|null[0]
+    final fun decode(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.remote.message/Message, com.davils.kaddon.remote/ProtocolFailure> // com.davils.kaddon.remote.message/MessageCodec.decode|decode(kotlinx.io.bytestring.ByteString){}[0]
+    final fun encode(com.davils.kaddon.remote.message/Message): kotlinx.io.bytestring/ByteString // com.davils.kaddon.remote.message/MessageCodec.encode|encode(com.davils.kaddon.remote.message.Message){}[0]
+}
+
+final object com.davils.kaddon.remote.message/Start : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Start|null[0]
+    final val type // com.davils.kaddon.remote.message/Start.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Start.type.<get-type>|<get-type>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Start.toString|toString(){}[0]
+}
+
+final object com.davils.kaddon.remote.message/Started : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Started|null[0]
+    final val type // com.davils.kaddon.remote.message/Started.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Started.type.<get-type>|<get-type>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Started.toString|toString(){}[0]
+}
+
+final object com.davils.kaddon.remote.message/Stop : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Stop|null[0]
+    final val type // com.davils.kaddon.remote.message/Stop.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Stop.type.<get-type>|<get-type>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Stop.toString|toString(){}[0]
+}
+
+final object com.davils.kaddon.remote.message/Stopped : com.davils.kaddon.remote.message/Message { // com.davils.kaddon.remote.message/Stopped|null[0]
+    final val type // com.davils.kaddon.remote.message/Stopped.type|{}type[0]
+        final fun <get-type>(): com.davils.kaddon.remote.message/MessageType // com.davils.kaddon.remote.message/Stopped.type.<get-type>|<get-type>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.remote.message/Stopped.toString|toString(){}[0]
+}
+
+final object com.davils.kaddon.remote/Limits { // com.davils.kaddon.remote/Limits|null[0]
+    final const val DIGEST_BYTES // com.davils.kaddon.remote/Limits.DIGEST_BYTES|{}DIGEST_BYTES[0]
+        final fun <get-DIGEST_BYTES>(): kotlin/Int // com.davils.kaddon.remote/Limits.DIGEST_BYTES.<get-DIGEST_BYTES>|<get-DIGEST_BYTES>(){}[0]
+    final const val MAX_ARCHIVE_BYTES // com.davils.kaddon.remote/Limits.MAX_ARCHIVE_BYTES|{}MAX_ARCHIVE_BYTES[0]
+        final fun <get-MAX_ARCHIVE_BYTES>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_ARCHIVE_BYTES.<get-MAX_ARCHIVE_BYTES>|<get-MAX_ARCHIVE_BYTES>(){}[0]
+    final const val MAX_CHANNEL_LENGTH // com.davils.kaddon.remote/Limits.MAX_CHANNEL_LENGTH|{}MAX_CHANNEL_LENGTH[0]
+        final fun <get-MAX_CHANNEL_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_CHANNEL_LENGTH.<get-MAX_CHANNEL_LENGTH>|<get-MAX_CHANNEL_LENGTH>(){}[0]
+    final const val MAX_FRAME_BYTES // com.davils.kaddon.remote/Limits.MAX_FRAME_BYTES|{}MAX_FRAME_BYTES[0]
+        final fun <get-MAX_FRAME_BYTES>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_FRAME_BYTES.<get-MAX_FRAME_BYTES>|<get-MAX_FRAME_BYTES>(){}[0]
+    final const val MAX_IN_FLIGHT // com.davils.kaddon.remote/Limits.MAX_IN_FLIGHT|{}MAX_IN_FLIGHT[0]
+        final fun <get-MAX_IN_FLIGHT>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_IN_FLIGHT.<get-MAX_IN_FLIGHT>|<get-MAX_IN_FLIGHT>(){}[0]
+    final const val MAX_LOGGER_LENGTH // com.davils.kaddon.remote/Limits.MAX_LOGGER_LENGTH|{}MAX_LOGGER_LENGTH[0]
+        final fun <get-MAX_LOGGER_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_LOGGER_LENGTH.<get-MAX_LOGGER_LENGTH>|<get-MAX_LOGGER_LENGTH>(){}[0]
+    final const val MAX_LOG_FIELDS // com.davils.kaddon.remote/Limits.MAX_LOG_FIELDS|{}MAX_LOG_FIELDS[0]
+        final fun <get-MAX_LOG_FIELDS>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_LOG_FIELDS.<get-MAX_LOG_FIELDS>|<get-MAX_LOG_FIELDS>(){}[0]
+    final const val MAX_LOG_FIELD_NAME_LENGTH // com.davils.kaddon.remote/Limits.MAX_LOG_FIELD_NAME_LENGTH|{}MAX_LOG_FIELD_NAME_LENGTH[0]
+        final fun <get-MAX_LOG_FIELD_NAME_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_LOG_FIELD_NAME_LENGTH.<get-MAX_LOG_FIELD_NAME_LENGTH>|<get-MAX_LOG_FIELD_NAME_LENGTH>(){}[0]
+    final const val MAX_LOG_FIELD_VALUE_LENGTH // com.davils.kaddon.remote/Limits.MAX_LOG_FIELD_VALUE_LENGTH|{}MAX_LOG_FIELD_VALUE_LENGTH[0]
+        final fun <get-MAX_LOG_FIELD_VALUE_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_LOG_FIELD_VALUE_LENGTH.<get-MAX_LOG_FIELD_VALUE_LENGTH>|<get-MAX_LOG_FIELD_VALUE_LENGTH>(){}[0]
+    final const val MAX_LOG_MESSAGE_LENGTH // com.davils.kaddon.remote/Limits.MAX_LOG_MESSAGE_LENGTH|{}MAX_LOG_MESSAGE_LENGTH[0]
+        final fun <get-MAX_LOG_MESSAGE_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_LOG_MESSAGE_LENGTH.<get-MAX_LOG_MESSAGE_LENGTH>|<get-MAX_LOG_MESSAGE_LENGTH>(){}[0]
+    final const val MAX_LOG_RATE // com.davils.kaddon.remote/Limits.MAX_LOG_RATE|{}MAX_LOG_RATE[0]
+        final fun <get-MAX_LOG_RATE>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_LOG_RATE.<get-MAX_LOG_RATE>|<get-MAX_LOG_RATE>(){}[0]
+    final const val MAX_NOTIFICATION_BUFFER // com.davils.kaddon.remote/Limits.MAX_NOTIFICATION_BUFFER|{}MAX_NOTIFICATION_BUFFER[0]
+        final fun <get-MAX_NOTIFICATION_BUFFER>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_NOTIFICATION_BUFFER.<get-MAX_NOTIFICATION_BUFFER>|<get-MAX_NOTIFICATION_BUFFER>(){}[0]
+    final const val MAX_PARTS // com.davils.kaddon.remote/Limits.MAX_PARTS|{}MAX_PARTS[0]
+        final fun <get-MAX_PARTS>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_PARTS.<get-MAX_PARTS>|<get-MAX_PARTS>(){}[0]
+    final const val MAX_PART_BYTES // com.davils.kaddon.remote/Limits.MAX_PART_BYTES|{}MAX_PART_BYTES[0]
+        final fun <get-MAX_PART_BYTES>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_PART_BYTES.<get-MAX_PART_BYTES>|<get-MAX_PART_BYTES>(){}[0]
+    final const val MAX_PAYLOAD_BYTES // com.davils.kaddon.remote/Limits.MAX_PAYLOAD_BYTES|{}MAX_PAYLOAD_BYTES[0]
+        final fun <get-MAX_PAYLOAD_BYTES>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_PAYLOAD_BYTES.<get-MAX_PAYLOAD_BYTES>|<get-MAX_PAYLOAD_BYTES>(){}[0]
+    final const val MAX_PROTOCOL // com.davils.kaddon.remote/Limits.MAX_PROTOCOL|{}MAX_PROTOCOL[0]
+        final fun <get-MAX_PROTOCOL>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_PROTOCOL.<get-MAX_PROTOCOL>|<get-MAX_PROTOCOL>(){}[0]
+    final const val MAX_REMEMBERED_IDS // com.davils.kaddon.remote/Limits.MAX_REMEMBERED_IDS|{}MAX_REMEMBERED_IDS[0]
+        final fun <get-MAX_REMEMBERED_IDS>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_REMEMBERED_IDS.<get-MAX_REMEMBERED_IDS>|<get-MAX_REMEMBERED_IDS>(){}[0]
+    final const val MAX_SETTINGS // com.davils.kaddon.remote/Limits.MAX_SETTINGS|{}MAX_SETTINGS[0]
+        final fun <get-MAX_SETTINGS>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_SETTINGS.<get-MAX_SETTINGS>|<get-MAX_SETTINGS>(){}[0]
+    final const val MAX_SETTING_KEY_LENGTH // com.davils.kaddon.remote/Limits.MAX_SETTING_KEY_LENGTH|{}MAX_SETTING_KEY_LENGTH[0]
+        final fun <get-MAX_SETTING_KEY_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_SETTING_KEY_LENGTH.<get-MAX_SETTING_KEY_LENGTH>|<get-MAX_SETTING_KEY_LENGTH>(){}[0]
+    final const val MAX_SETTING_VALUE_LENGTH // com.davils.kaddon.remote/Limits.MAX_SETTING_VALUE_LENGTH|{}MAX_SETTING_VALUE_LENGTH[0]
+        final fun <get-MAX_SETTING_VALUE_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_SETTING_VALUE_LENGTH.<get-MAX_SETTING_VALUE_LENGTH>|<get-MAX_SETTING_VALUE_LENGTH>(){}[0]
+    final const val MAX_TEXT_LENGTH // com.davils.kaddon.remote/Limits.MAX_TEXT_LENGTH|{}MAX_TEXT_LENGTH[0]
+        final fun <get-MAX_TEXT_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_TEXT_LENGTH.<get-MAX_TEXT_LENGTH>|<get-MAX_TEXT_LENGTH>(){}[0]
+    final const val MAX_TOKEN_BYTES // com.davils.kaddon.remote/Limits.MAX_TOKEN_BYTES|{}MAX_TOKEN_BYTES[0]
+        final fun <get-MAX_TOKEN_BYTES>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_TOKEN_BYTES.<get-MAX_TOKEN_BYTES>|<get-MAX_TOKEN_BYTES>(){}[0]
+    final const val MAX_VERSION_LENGTH // com.davils.kaddon.remote/Limits.MAX_VERSION_LENGTH|{}MAX_VERSION_LENGTH[0]
+        final fun <get-MAX_VERSION_LENGTH>(): kotlin/Int // com.davils.kaddon.remote/Limits.MAX_VERSION_LENGTH.<get-MAX_VERSION_LENGTH>|<get-MAX_VERSION_LENGTH>(){}[0]
+
+    final val BYE_TIMEOUT // com.davils.kaddon.remote/Limits.BYE_TIMEOUT|{}BYE_TIMEOUT[0]
+        final fun <get-BYE_TIMEOUT>(): kotlin.time/Duration // com.davils.kaddon.remote/Limits.BYE_TIMEOUT.<get-BYE_TIMEOUT>|<get-BYE_TIMEOUT>(){}[0]
+    final val MAX_TIMEOUT // com.davils.kaddon.remote/Limits.MAX_TIMEOUT|{}MAX_TIMEOUT[0]
+        final fun <get-MAX_TIMEOUT>(): kotlin.time/Duration // com.davils.kaddon.remote/Limits.MAX_TIMEOUT.<get-MAX_TIMEOUT>|<get-MAX_TIMEOUT>(){}[0]
+}
+
+final object com.davils.kaddon.remote/Protocol { // com.davils.kaddon.remote/Protocol|null[0]
+    final const val VERSION // com.davils.kaddon.remote/Protocol.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/Int // com.davils.kaddon.remote/Protocol.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+}
+
+final object com.davils.kaddon.remote/ViolationCodes { // com.davils.kaddon.remote/ViolationCodes|null[0]
+    final val INVALID_LIMIT // com.davils.kaddon.remote/ViolationCodes.INVALID_LIMIT|{}INVALID_LIMIT[0]
+        final fun <get-INVALID_LIMIT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.remote/ViolationCodes.INVALID_LIMIT.<get-INVALID_LIMIT>|<get-INVALID_LIMIT>(){}[0]
+    final val INVALID_TIMEOUT // com.davils.kaddon.remote/ViolationCodes.INVALID_TIMEOUT|{}INVALID_TIMEOUT[0]
+        final fun <get-INVALID_TIMEOUT>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.remote/ViolationCodes.INVALID_TIMEOUT.<get-INVALID_TIMEOUT>|<get-INVALID_TIMEOUT>(){}[0]
+}
+
+final fun com.davils.kaddon.remote.session/agentSession(com.davils.kaddon.core/Host, com.davils.kaddon.remote.session/Connection, kotlin/Function1<com.davils.kaddon.remote.session/SessionOptionsBuilder, kotlin/Unit> = ...): com.davils.kaddon.remote.session/AgentSession // com.davils.kaddon.remote.session/agentSession|agentSession(com.davils.kaddon.core.Host;com.davils.kaddon.remote.session.Connection;kotlin.Function1<com.davils.kaddon.remote.session.SessionOptionsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kaddon.remote.session/hostSession(com.davils.kaddon.core/Host, com.davils.kaddon.remote.session/Connection, kotlin/Function1<com.davils.kaddon.remote.session/SessionOptionsBuilder, kotlin/Unit> = ...): com.davils.kaddon.remote.session/HostSession // com.davils.kaddon.remote.session/hostSession|hostSession(com.davils.kaddon.core.Host;com.davils.kaddon.remote.session.Connection;kotlin.Function1<com.davils.kaddon.remote.session.SessionOptionsBuilder,kotlin.Unit>){}[0]

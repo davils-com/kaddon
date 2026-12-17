@@ -1,0 +1,111 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kaddon.remote.fixture
+
+import com.davils.kaddon.remote.Protocol
+import com.davils.kaddon.remote.channel.ChannelName
+import com.davils.kaddon.remote.channel.NotificationChannel
+import com.davils.kaddon.remote.channel.RemoteChannel
+import com.davils.kaddon.remote.channel.RemoteCodecs
+import com.davils.kaddon.remote.message.Hello
+import com.davils.kaddon.remote.message.Load
+import com.davils.kaddon.remote.message.Ready
+import com.davils.kaddon.remote.message.Settings
+import com.davils.kaddon.remote.message.Start
+import com.davils.kaddon.remote.message.Started
+import com.davils.kaddon.remote.session.AgentSession
+import com.davils.kaddon.remote.session.HostSession
+import com.davils.kaddon.remote.session.SessionOptionsBuilder
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.version.SemanticVersion
+import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.primitive.Crypto
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.io.bytestring.ByteString
+
+internal val TOKEN: ByteString = filled(size = 32, value = 7)
+
+internal val HOST_VERSION: SemanticVersion = SemanticVersion(major = 2, minor = 4, patch = 1)
+
+internal val SETTINGS: Map<String, String> = mapOf("billing.currency" to "EUR", "billing.secret" to "s3cr3t")
+
+internal class Sessions(val host: HostSession, val agent: AgentSession)
+
+internal suspend fun Sessions.open(): Ready = coroutineScope {
+    val accepted = async { host.accept(TOKEN, HOST_VERSION) }
+    val ready = agent.hello(TOKEN)
+    accepted.await() shouldBe Outcome.Success(Unit)
+    ready.shouldBeInstanceOf<Outcome.Success<Ready>>().value
+}
+
+internal suspend fun Sessions.running(archive: ByteString = filled(size = 100)) {
+    open()
+    host.load(archive) shouldBe Outcome.Success(Unit)
+    agent.archive().shouldBeInstanceOf<Outcome.Success<*>>()
+    host.configure(SETTINGS) shouldBe Outcome.Success(Unit)
+    agent.settings() shouldBe Outcome.Success(SETTINGS)
+    coroutineScope {
+        val started = async { host.start() }
+        agent.awaitStart() shouldBe Outcome.Success(Unit)
+        agent.started() shouldBe Outcome.Success(Unit)
+        started.await() shouldBe Outcome.Success(Unit)
+    }
+}
+
+internal val ECHO: RemoteChannel<String, String> =
+    RemoteChannel(name = ChannelName("test.echo"), request = RemoteCodecs.text(), response = RemoteCodecs.text())
+
+internal val BLOBS: RemoteChannel<ByteString, ByteString> =
+    RemoteChannel(name = ChannelName("test.echo"), request = RemoteCodecs.bytes, response = RemoteCodecs.bytes)
+
+internal val TICKS: NotificationChannel<String> = NotificationChannel(ChannelName("test.ticks"), RemoteCodecs.text())
+
+internal suspend fun Bench.openHost(block: SessionOptionsBuilder.() -> Unit = {}): Pair<HostSession, RawPeer> =
+    coroutineScope {
+        val (session, peer) = hostWithPeer(block)
+        val accepted = async { session.accept(TOKEN, HOST_VERSION) }
+        peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
+        accepted.await() shouldBe Outcome.Success(Unit)
+        peer.receive().shouldBeInstanceOf<Ready>()
+        session to peer
+    }
+
+internal suspend fun Bench.openAgent(block: SessionOptionsBuilder.() -> Unit = {}): Pair<AgentSession, RawPeer> =
+    coroutineScope {
+        val (session, peer) = agentWithPeer(block)
+        val ready = async { session.hello(TOKEN) }
+        peer.receive().shouldBeInstanceOf<Hello>()
+        peer.send(Ready(protocol = Protocol.VERSION, version = HOST_VERSION))
+        ready.await().shouldBeInstanceOf<Outcome.Success<Ready>>()
+        session to peer
+    }
+
+internal suspend fun Bench.runningAgent(block: SessionOptionsBuilder.() -> Unit = {}): Pair<AgentSession, RawPeer> {
+    val (session, peer) = openAgent(block)
+    val archive = filled(1)
+    val digest = Crypto().digests.digest(data = archive, algorithm = DigestAlgorithm.Sha256)
+    peer.send(Load(part = 0, total = 1, digest = digest, bytes = archive))
+    peer.send(Settings(emptyMap()))
+    peer.send(Start)
+    session.awaitStart() shouldBe Outcome.Success(Unit)
+    session.started() shouldBe Outcome.Success(Unit)
+    peer.receive() shouldBe Started
+    return session to peer
+}

@@ -188,6 +188,8 @@ style:
       - '**/loader/visibility/Route.kt'
       - '**/remote/channel/RemoteChannel.kt'
       - '**/remote/channel/NotificationChannel.kt'
+      - '**/remote/session/ReceivedArchive.kt'
+      - '**/remote/session/SessionState.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false

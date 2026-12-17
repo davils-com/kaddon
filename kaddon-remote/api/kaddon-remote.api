@@ -1,0 +1,678 @@
+public final class com/davils/kaddon/remote/ArchiveProblem : java/lang/Enum {
+	public static final field DigestChanged Lcom/davils/kaddon/remote/ArchiveProblem;
+	public static final field DigestMismatch Lcom/davils/kaddon/remote/ArchiveProblem;
+	public static final field Duplicate Lcom/davils/kaddon/remote/ArchiveProblem;
+	public static final field Gap Lcom/davils/kaddon/remote/ArchiveProblem;
+	public static final field TooLarge Lcom/davils/kaddon/remote/ArchiveProblem;
+	public static final field TotalChanged Lcom/davils/kaddon/remote/ArchiveProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/ArchiveProblem;
+	public static fun values ()[Lcom/davils/kaddon/remote/ArchiveProblem;
+}
+
+public final class com/davils/kaddon/remote/CorrelationProblem : java/lang/Enum {
+	public static final field Duplicate Lcom/davils/kaddon/remote/CorrelationProblem;
+	public static final field Late Lcom/davils/kaddon/remote/CorrelationProblem;
+	public static final field Unknown Lcom/davils/kaddon/remote/CorrelationProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/CorrelationProblem;
+	public static fun values ()[Lcom/davils/kaddon/remote/CorrelationProblem;
+}
+
+public final class com/davils/kaddon/remote/Limits {
+	public static final field DIGEST_BYTES I
+	public static final field INSTANCE Lcom/davils/kaddon/remote/Limits;
+	public static final field MAX_ARCHIVE_BYTES I
+	public static final field MAX_CHANNEL_LENGTH I
+	public static final field MAX_FRAME_BYTES I
+	public static final field MAX_IN_FLIGHT I
+	public static final field MAX_LOGGER_LENGTH I
+	public static final field MAX_LOG_FIELDS I
+	public static final field MAX_LOG_FIELD_NAME_LENGTH I
+	public static final field MAX_LOG_FIELD_VALUE_LENGTH I
+	public static final field MAX_LOG_MESSAGE_LENGTH I
+	public static final field MAX_LOG_RATE I
+	public static final field MAX_NOTIFICATION_BUFFER I
+	public static final field MAX_PARTS I
+	public static final field MAX_PART_BYTES I
+	public static final field MAX_PAYLOAD_BYTES I
+	public static final field MAX_PROTOCOL I
+	public static final field MAX_REMEMBERED_IDS I
+	public static final field MAX_SETTINGS I
+	public static final field MAX_SETTING_KEY_LENGTH I
+	public static final field MAX_SETTING_VALUE_LENGTH I
+	public static final field MAX_TEXT_LENGTH I
+	public static final field MAX_TOKEN_BYTES I
+	public static final field MAX_VERSION_LENGTH I
+	public final fun getBYE_TIMEOUT-UwyO8pc ()J
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kaddon/remote/MalformedReason : java/lang/Enum {
+	public static final field DuplicateKey Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field IndefiniteLength Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field InvalidText Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field InvalidValue Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field MissingKey Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field NotDeterministic Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field OverLimit Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field Syntax Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field Truncated Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field UnknownKey Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field UnknownType Lcom/davils/kaddon/remote/MalformedReason;
+	public static final field WrongType Lcom/davils/kaddon/remote/MalformedReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/MalformedReason;
+	public static fun values ()[Lcom/davils/kaddon/remote/MalformedReason;
+}
+
+public final class com/davils/kaddon/remote/Protocol {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/Protocol;
+	public static final field VERSION I
+}
+
+public abstract interface class com/davils/kaddon/remote/ProtocolFailure {
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$Archive : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProblem ()Lcom/davils/kaddon/remote/ArchiveProblem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$Closed : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kaddon/remote/message/ByeReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$Correlation : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getProblem ()Lcom/davils/kaddon/remote/CorrelationProblem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$FrameTooLarge : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSize ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$Malformed : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()Ljava/lang/String;
+	public final fun getReason ()Lcom/davils/kaddon/remote/MalformedReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$Overflow : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannel-gK4U5F4 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$TimedOut : com/davils/kaddon/remote/ProtocolFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/ProtocolFailure$TimedOut;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$Unauthorized : com/davils/kaddon/remote/ProtocolFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/ProtocolFailure$Unauthorized;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$Unexpected : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/ProtocolFailure$UnsupportedProtocol : com/davils/kaddon/remote/ProtocolFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProtocol ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/remote/RemoteEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/remote/RemoteEvent$Companion;
+	public abstract fun getRole ()Lcom/davils/kaddon/remote/Role;
+}
+
+public final class com/davils/kaddon/remote/RemoteEvent$Closed : com/davils/kaddon/remote/RemoteEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kaddon/remote/message/ByeReason;
+	public fun getRole ()Lcom/davils/kaddon/remote/Role;
+	public fun hashCode ()I
+	public final fun isRemote ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/RemoteEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/remote/RemoteEvent$Opened : com/davils/kaddon/remote/RemoteEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getRole ()Lcom/davils/kaddon/remote/Role;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/RemoteEvent$Refused : com/davils/kaddon/remote/RemoteEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/remote/ProtocolFailure;
+	public fun getRole ()Lcom/davils/kaddon/remote/Role;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/RemoteEvent$Violated : com/davils/kaddon/remote/RemoteEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/remote/ProtocolFailure;
+	public fun getRole ()Lcom/davils/kaddon/remote/Role;
+	public fun hashCode ()I
+	public final fun isClosing ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/Role : java/lang/Enum {
+	public static final field Agent Lcom/davils/kaddon/remote/Role;
+	public static final field Host Lcom/davils/kaddon/remote/Role;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/Role;
+	public static fun values ()[Lcom/davils/kaddon/remote/Role;
+}
+
+public final class com/davils/kaddon/remote/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/ViolationCodes;
+	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/channel/ChannelName {
+	public static final field Companion Lcom/davils/kaddon/remote/channel/ChannelName$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/kaddon/remote/channel/ChannelName;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/channel/ChannelName$Companion {
+	public final fun getRULE ()Lcom/davils/kore/core/naming/NameRule;
+	public final fun parseOrNull-idjMtII (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/channel/CodecFailure : java/lang/Enum {
+	public static final field Malformed Lcom/davils/kaddon/remote/channel/CodecFailure;
+	public static final field TooLarge Lcom/davils/kaddon/remote/channel/CodecFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/channel/CodecFailure;
+	public static fun values ()[Lcom/davils/kaddon/remote/channel/CodecFailure;
+}
+
+public final class com/davils/kaddon/remote/channel/NotificationChannel {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kaddon/remote/channel/RemoteCodec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCodec ()Lcom/davils/kaddon/remote/channel/RemoteCodec;
+	public final fun getName-gK4U5F4 ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/channel/RemoteChannel {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kaddon/remote/channel/RemoteCodec;Lcom/davils/kaddon/remote/channel/RemoteCodec;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName-gK4U5F4 ()Ljava/lang/String;
+	public final fun getRequest ()Lcom/davils/kaddon/remote/channel/RemoteCodec;
+	public final fun getResponse ()Lcom/davils/kaddon/remote/channel/RemoteCodec;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/remote/channel/RemoteCodec {
+	public abstract fun decode (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kore/core/outcome/Outcome;
+	public abstract fun encode (Ljava/lang/Object;)Lkotlinx/io/bytestring/ByteString;
+}
+
+public final class com/davils/kaddon/remote/channel/RemoteCodecs {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/channel/RemoteCodecs;
+	public final fun getBytes ()Lcom/davils/kaddon/remote/channel/RemoteCodec;
+	public final fun text (I)Lcom/davils/kaddon/remote/channel/RemoteCodec;
+	public static synthetic fun text$default (Lcom/davils/kaddon/remote/channel/RemoteCodecs;IILjava/lang/Object;)Lcom/davils/kaddon/remote/channel/RemoteCodec;
+}
+
+public final class com/davils/kaddon/remote/message/Bye : com/davils/kaddon/remote/message/Message {
+	public fun <init> (Lcom/davils/kaddon/remote/message/ByeReason;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kaddon/remote/message/ByeReason;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/ByeReason : java/lang/Enum {
+	public static final field Disconnected Lcom/davils/kaddon/remote/message/ByeReason;
+	public static final field Failed Lcom/davils/kaddon/remote/message/ByeReason;
+	public static final field Requested Lcom/davils/kaddon/remote/message/ByeReason;
+	public static final field TimedOut Lcom/davils/kaddon/remote/message/ByeReason;
+	public static final field Unauthorized Lcom/davils/kaddon/remote/message/ByeReason;
+	public static final field Unsupported Lcom/davils/kaddon/remote/message/ByeReason;
+	public static final field Violation Lcom/davils/kaddon/remote/message/ByeReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/message/ByeReason;
+	public static fun values ()[Lcom/davils/kaddon/remote/message/ByeReason;
+}
+
+public final class com/davils/kaddon/remote/message/Call : com/davils/kaddon/remote/message/Message {
+	public synthetic fun <init> (JLjava/lang/String;Lkotlinx/io/bytestring/ByteString;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannel-gK4U5F4 ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getPayload ()Lkotlinx/io/bytestring/ByteString;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Fault : com/davils/kaddon/remote/message/Message {
+	public fun <init> (JLcom/davils/kaddon/remote/message/FaultCode;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Lcom/davils/kaddon/remote/message/FaultCode;
+	public final fun getId ()J
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/FaultCode : java/lang/Enum {
+	public static final field Busy Lcom/davils/kaddon/remote/message/FaultCode;
+	public static final field Failed Lcom/davils/kaddon/remote/message/FaultCode;
+	public static final field Malformed Lcom/davils/kaddon/remote/message/FaultCode;
+	public static final field TooLarge Lcom/davils/kaddon/remote/message/FaultCode;
+	public static final field Unavailable Lcom/davils/kaddon/remote/message/FaultCode;
+	public static final field UnknownChannel Lcom/davils/kaddon/remote/message/FaultCode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/message/FaultCode;
+	public static fun values ()[Lcom/davils/kaddon/remote/message/FaultCode;
+}
+
+public final class com/davils/kaddon/remote/message/Health : com/davils/kaddon/remote/message/Message {
+	public fun <init> (J)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/HealthReply : com/davils/kaddon/remote/message/Message {
+	public fun <init> (JLcom/davils/kaddon/core/health/HealthStatus;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getStatus ()Lcom/davils/kaddon/core/health/HealthStatus;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Hello : com/davils/kaddon/remote/message/Message {
+	public fun <init> (ILkotlinx/io/bytestring/ByteString;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProtocol ()I
+	public final fun getToken ()Lkotlinx/io/bytestring/ByteString;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Load : com/davils/kaddon/remote/message/Message {
+	public fun <init> (IILkotlinx/io/bytestring/ByteString;Lkotlinx/io/bytestring/ByteString;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getDigest ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getPart ()I
+	public final fun getTotal ()I
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Log : com/davils/kaddon/remote/message/Message {
+	public fun <init> (Lcom/davils/kore/kheck/LogLevel;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFields ()Ljava/util/Map;
+	public final fun getLevel ()Lcom/davils/kore/kheck/LogLevel;
+	public final fun getLogger ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/remote/message/Message {
+	public abstract fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+}
+
+public final class com/davils/kaddon/remote/message/MessageCodec {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/message/MessageCodec;
+	public final fun decode (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun encode (Lcom/davils/kaddon/remote/message/Message;)Lkotlinx/io/bytestring/ByteString;
+}
+
+public final class com/davils/kaddon/remote/message/MessageType : java/lang/Enum {
+	public static final field Bye Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Call Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Fault Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Health Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field HealthReply Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Hello Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Load Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Log Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Notify Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Ready Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Reply Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Settings Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Start Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Started Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Stop Lcom/davils/kaddon/remote/message/MessageType;
+	public static final field Stopped Lcom/davils/kaddon/remote/message/MessageType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/message/MessageType;
+	public static fun values ()[Lcom/davils/kaddon/remote/message/MessageType;
+}
+
+public final class com/davils/kaddon/remote/message/Notify : com/davils/kaddon/remote/message/Message {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannel-gK4U5F4 ()Ljava/lang/String;
+	public final fun getPayload ()Lkotlinx/io/bytestring/ByteString;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Ready : com/davils/kaddon/remote/message/Message {
+	public fun <init> (ILcom/davils/kore/core/version/SemanticVersion;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProtocol ()I
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Reply : com/davils/kaddon/remote/message/Message {
+	public fun <init> (JLkotlinx/io/bytestring/ByteString;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getPayload ()Lkotlinx/io/bytestring/ByteString;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Settings : com/davils/kaddon/remote/message/Message {
+	public fun <init> (Ljava/util/Map;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public final fun getValues ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Start : com/davils/kaddon/remote/message/Message {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/message/Start;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Started : com/davils/kaddon/remote/message/Message {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/message/Started;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Stop : com/davils/kaddon/remote/message/Message {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/message/Stop;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/message/Stopped : com/davils/kaddon/remote/message/Message {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/message/Stopped;
+	public fun getType ()Lcom/davils/kaddon/remote/message/MessageType;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/AgentSession {
+	public final fun archive (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun awaitStart (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun awaitStop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close (Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun close$default (Lcom/davils/kaddon/remote/session/AgentSession;Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getOptions ()Lcom/davils/kaddon/remote/session/SessionOptions;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun health (Lkotlin/jvm/functions/Function1;)V
+	public final fun hello (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun log (Lcom/davils/kaddon/remote/message/Log;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun notify (Lcom/davils/kaddon/remote/channel/NotificationChannel;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun serve (Lcom/davils/kaddon/remote/channel/RemoteChannel;Lkotlin/jvm/functions/Function2;)V
+	public final fun settings (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun started (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun stopped (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/remote/session/CallFailure {
+}
+
+public final class com/davils/kaddon/remote/session/CallFailure$Busy : com/davils/kaddon/remote/session/CallFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/session/CallFailure$Busy;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/CallFailure$Closed : com/davils/kaddon/remote/session/CallFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kaddon/remote/message/ByeReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/CallFailure$Faulted : com/davils/kaddon/remote/session/CallFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()Lcom/davils/kaddon/remote/message/FaultCode;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/CallFailure$Malformed : com/davils/kaddon/remote/session/CallFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/remote/channel/CodecFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/CallFailure$NotOpen : com/davils/kaddon/remote/session/CallFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/session/CallFailure$NotOpen;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/CallFailure$TimedOut : com/davils/kaddon/remote/session/CallFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/session/CallFailure$TimedOut;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/CallFailure$TooLarge : com/davils/kaddon/remote/session/CallFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/session/CallFailure$TooLarge;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/remote/session/Connection {
+	public abstract fun close ()V
+	public abstract fun receive (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun send (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/remote/session/HostSession {
+	public final fun accept (Lkotlinx/io/bytestring/ByteString;Lcom/davils/kore/core/version/SemanticVersion;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun call (Lcom/davils/kaddon/remote/channel/RemoteChannel;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close (Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun close$default (Lcom/davils/kaddon/remote/session/HostSession;Lcom/davils/kaddon/remote/message/ByeReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun configure (Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getLogs ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getOptions ()Lcom/davils/kaddon/remote/session/SessionOptions;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun health (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun load (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun notifications (Lcom/davils/kaddon/remote/channel/NotificationChannel;)Lkotlinx/coroutines/flow/Flow;
+	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/ReceivedArchive {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getDigest ()Lkotlinx/io/bytestring/ByteString;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/SessionOptions : com/davils/kore/core/validation/Validatable {
+	public final fun getArchiveBytes ()I
+	public final fun getCrypto ()Lcom/davils/krypt/primitive/Crypto;
+	public final fun getLogRate ()I
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getMaxInFlight ()I
+	public final fun getNotificationBuffer ()I
+	public final fun getOverflow ()Lcom/davils/kaddon/remote/session/ViolationPolicy;
+	public final fun getReplies ()Lcom/davils/kaddon/remote/session/ViolationPolicy;
+	public final fun getTimeouts ()Lcom/davils/kaddon/remote/session/Timeouts;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/remote/session/SessionOptionsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kaddon/remote/session/SessionOptionsBuilder$Companion;
+	public static final field DEFAULT_ARCHIVE_BYTES I
+	public static final field DEFAULT_IN_FLIGHT I
+	public static final field DEFAULT_LOG_RATE I
+	public static final field DEFAULT_NOTIFICATION_BUFFER I
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getArchiveBytes ()I
+	public final fun getCrypto ()Lcom/davils/krypt/primitive/Crypto;
+	public final fun getLogRate ()I
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getMaxInFlight ()I
+	public final fun getNotificationBuffer ()I
+	public final fun getOverflow ()Lcom/davils/kaddon/remote/session/ViolationPolicy;
+	public final fun getReplies ()Lcom/davils/kaddon/remote/session/ViolationPolicy;
+	public final fun setArchiveBytes (I)V
+	public final fun setCrypto (Lcom/davils/krypt/primitive/Crypto;)V
+	public final fun setLogRate (I)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+	public final fun setMaxInFlight (I)V
+	public final fun setNotificationBuffer (I)V
+	public final fun setOverflow (Lcom/davils/kaddon/remote/session/ViolationPolicy;)V
+	public final fun setReplies (Lcom/davils/kaddon/remote/session/ViolationPolicy;)V
+	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kaddon/remote/session/SessionOptionsBuilder$Companion {
+}
+
+public abstract interface class com/davils/kaddon/remote/session/SessionState {
+}
+
+public final class com/davils/kaddon/remote/session/SessionState$Closed : com/davils/kaddon/remote/session/SessionState {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kaddon/remote/message/ByeReason;
+	public fun hashCode ()I
+	public final fun isRemote ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/SessionState$Open : com/davils/kaddon/remote/session/SessionState {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/session/SessionState$Open;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/SessionState$Opening : com/davils/kaddon/remote/session/SessionState {
+	public static final field INSTANCE Lcom/davils/kaddon/remote/session/SessionState$Opening;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/remote/session/SessionsKt {
+	public static final fun agentSession (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/remote/session/AgentSession;
+	public static synthetic fun agentSession$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/remote/session/AgentSession;
+	public static final fun hostSession (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/remote/session/HostSession;
+	public static synthetic fun hostSession$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/remote/session/Connection;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/remote/session/HostSession;
+}
+
+public final class com/davils/kaddon/remote/session/Timeouts : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kaddon/remote/session/Timeouts$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCall-UwyO8pc ()J
+	public final fun getHandshake-UwyO8pc ()J
+	public final fun getHealth-UwyO8pc ()J
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStop-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/remote/session/Timeouts$Companion {
+	public final fun getDEFAULT ()Lcom/davils/kaddon/remote/session/Timeouts;
+}
+
+public final class com/davils/kaddon/remote/session/TimeoutsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kaddon/remote/session/TimeoutsBuilder$Companion;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getCall-UwyO8pc ()J
+	public final fun getHandshake-UwyO8pc ()J
+	public final fun getHealth-UwyO8pc ()J
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStop-UwyO8pc ()J
+	public final fun setCall-LRDsOJo (J)V
+	public final fun setHandshake-LRDsOJo (J)V
+	public final fun setHealth-LRDsOJo (J)V
+	public final fun setStart-LRDsOJo (J)V
+	public final fun setStop-LRDsOJo (J)V
+}
+
+public final class com/davils/kaddon/remote/session/TimeoutsBuilder$Companion {
+	public final fun getDEFAULT_CALL-UwyO8pc ()J
+	public final fun getDEFAULT_HANDSHAKE-UwyO8pc ()J
+	public final fun getDEFAULT_HEALTH-UwyO8pc ()J
+	public final fun getDEFAULT_START-UwyO8pc ()J
+	public final fun getDEFAULT_STOP-UwyO8pc ()J
+}
+
+public final class com/davils/kaddon/remote/session/ViolationPolicy : java/lang/Enum {
+	public static final field Close Lcom/davils/kaddon/remote/session/ViolationPolicy;
+	public static final field Drop Lcom/davils/kaddon/remote/session/ViolationPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/remote/session/ViolationPolicy;
+	public static fun values ()[Lcom/davils/kaddon/remote/session/ViolationPolicy;
+}
+

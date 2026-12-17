@@ -24,4 +24,5 @@ module com.davils.kaddon.remote {
     exports com.davils.kaddon.remote;
     exports com.davils.kaddon.remote.channel;
     exports com.davils.kaddon.remote.message;
+    exports com.davils.kaddon.remote.session;
 }

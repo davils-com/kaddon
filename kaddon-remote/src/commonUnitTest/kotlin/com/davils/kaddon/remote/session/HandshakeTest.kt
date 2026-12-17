@@ -1,0 +1,206 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kaddon.remote.session
+
+import com.davils.kaddon.remote.Protocol
+import com.davils.kaddon.remote.ProtocolFailure
+import com.davils.kaddon.remote.RemoteEvent
+import com.davils.kaddon.remote.Role
+import com.davils.kaddon.remote.fixture.HOST_VERSION
+import com.davils.kaddon.remote.fixture.TOKEN
+import com.davils.kaddon.remote.fixture.bench
+import com.davils.kaddon.remote.fixture.filled
+import com.davils.kaddon.remote.fixture.open
+import com.davils.kaddon.remote.message.Bye
+import com.davils.kaddon.remote.message.ByeReason
+import com.davils.kaddon.remote.message.Health
+import com.davils.kaddon.remote.message.Hello
+import com.davils.kaddon.remote.message.Log
+import com.davils.kaddon.remote.message.MessageType
+import com.davils.kaddon.remote.message.Ready
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.kheck.LogLevel
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.core.test.testCoroutineScheduler
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.async
+import kotlin.time.Duration.Companion.seconds
+
+class HandshakeTest : FunSpec({
+    coroutineTestScope = true
+
+    context("a handshake with the right token and protocol") {
+        test("opens both sides, the host answering with its version") {
+            bench(testCoroutineScheduler) {
+                val sessions = pair()
+                val ready = sessions.open()
+                ready shouldBe Ready(protocol = Protocol.VERSION, version = HOST_VERSION)
+                sessions.host.state.value shouldBe SessionState.Open
+                sessions.agent.state.value shouldBe SessionState.Open
+                settle()
+                events.payloads shouldContain RemoteEvent.Opened(Role.Host)
+                events.payloads shouldContain RemoteEvent.Opened(Role.Agent)
+                sessions.host.toString() shouldBe "HostSession(state=Open)"
+                sessions.agent.toString() shouldBe "AgentSession(state=Open)"
+            }
+        }
+    }
+
+    context("a handshake with the wrong token") {
+        test("refuses the agent with Unauthorized") {
+            bench(testCoroutineScheduler) {
+                val sessions = pair()
+                val accepted = async { sessions.host.accept(filled(size = 32, value = 8), HOST_VERSION) }
+                val ready = sessions.agent.hello(TOKEN)
+                accepted.await() shouldBe Outcome.Failure(ProtocolFailure.Unauthorized)
+                ready shouldBe Outcome.Failure(ProtocolFailure.Closed(ByeReason.Unauthorized))
+                sessions.host.state.value shouldBe SessionState.Closed(ByeReason.Unauthorized, isRemote = false)
+                settle()
+                events.payloads shouldContain RemoteEvent.Refused(Role.Host, ProtocolFailure.Unauthorized)
+            }
+        }
+
+        test("refuses a token of another length") {
+            bench(testCoroutineScheduler) {
+                val (host, peer) = hostWithPeer()
+                val accepted = async { host.accept(TOKEN, HOST_VERSION) }
+                peer.send(Hello(protocol = Protocol.VERSION, token = filled(size = 31, value = 7)))
+                accepted.await() shouldBe Outcome.Failure(ProtocolFailure.Unauthorized)
+                peer.receive() shouldBe Bye(ByeReason.Unauthorized)
+                peer.receive() shouldBe null
+            }
+        }
+    }
+
+    context("a handshake with another protocol") {
+        test("is refused by the host with Unsupported") {
+            bench(testCoroutineScheduler) {
+                val (host, peer) = hostWithPeer()
+                val accepted = async { host.accept(TOKEN, HOST_VERSION) }
+                peer.send(Hello(protocol = Protocol.VERSION + 1, token = TOKEN))
+                accepted.await() shouldBe Outcome.Failure(ProtocolFailure.UnsupportedProtocol(Protocol.VERSION + 1))
+                peer.receive() shouldBe Bye(ByeReason.Unsupported)
+            }
+        }
+
+        test("is refused by the agent with Unsupported") {
+            bench(testCoroutineScheduler) {
+                val (agent, peer) = agentWithPeer()
+                val ready = async { agent.hello(TOKEN) }
+                peer.receive() shouldBe Hello(protocol = Protocol.VERSION, token = TOKEN)
+                peer.send(Ready(protocol = 0, version = HOST_VERSION))
+                ready.await() shouldBe Outcome.Failure(ProtocolFailure.UnsupportedProtocol(protocol = 0))
+                peer.receive() shouldBe Bye(ByeReason.Unsupported)
+                agent.state.value shouldBe SessionState.Closed(ByeReason.Unsupported, isRemote = false)
+            }
+        }
+    }
+
+    context("a handshake that does not finish in time") {
+        test("times out on the host after the timeout of the handshake") {
+            bench(testCoroutineScheduler) {
+                val (host, peer) = hostWithPeer { timeouts { handshake = 3.seconds } }
+                val mark = scheduler.timeSource.markNow()
+                host.accept(TOKEN, HOST_VERSION) shouldBe Outcome.Failure(ProtocolFailure.TimedOut)
+                mark.elapsedNow() shouldBe 3.seconds
+                peer.receive() shouldBe Bye(ByeReason.TimedOut)
+            }
+        }
+
+        test("times out on the agent after the timeout of the handshake") {
+            bench(testCoroutineScheduler) {
+                val (agent, peer) = agentWithPeer()
+                agent.hello(TOKEN) shouldBe Outcome.Failure(ProtocolFailure.TimedOut)
+                peer.receive() shouldBe Hello(protocol = Protocol.VERSION, token = TOKEN)
+                peer.receive() shouldBe Bye(ByeReason.TimedOut)
+            }
+        }
+    }
+
+    context("messages around the handshake") {
+        test("close the host when anything but Hello comes first") {
+            bench(testCoroutineScheduler) {
+                val (host, peer) = hostWithPeer()
+                peer.send(Health(id = 1))
+                host.accept(TOKEN, HOST_VERSION) shouldBe Outcome.Failure(ProtocolFailure.Closed(ByeReason.Violation))
+                peer.receive() shouldBe Bye(ByeReason.Violation)
+                settle()
+                events.payloads shouldContain
+                    RemoteEvent.Violated(Role.Host, ProtocolFailure.Unexpected(MessageType.Health), isClosing = true)
+            }
+        }
+
+        test("close the host when a second Hello comes before it accepts") {
+            bench(testCoroutineScheduler) {
+                val (host, peer) = hostWithPeer()
+                peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
+                peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
+                settle()
+                host.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
+            }
+        }
+
+        test("close the host when Hello comes after it opened") {
+            bench(testCoroutineScheduler) {
+                val (host, peer) = hostWithPeer()
+                val accepted = async { host.accept(TOKEN, HOST_VERSION) }
+                peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
+                accepted.await() shouldBe Outcome.Success(Unit)
+                peer.receive() shouldBe Ready(protocol = Protocol.VERSION, version = HOST_VERSION)
+                peer.send(Hello(protocol = Protocol.VERSION, token = TOKEN))
+                peer.receive() shouldBe Bye(ByeReason.Violation)
+            }
+        }
+
+        test("end the handshake when the other side says Bye") {
+            bench(testCoroutineScheduler) {
+                val (host, peer) = hostWithPeer()
+                peer.send(Bye(ByeReason.Failed))
+                host.accept(TOKEN, HOST_VERSION) shouldBe Outcome.Failure(ProtocolFailure.Closed(ByeReason.Failed))
+                host.state.value shouldBe SessionState.Closed(ByeReason.Failed, isRemote = true)
+            }
+        }
+
+        test("refuse a second hello of the agent and a Ready nobody asked for") {
+            bench(testCoroutineScheduler) {
+                val sessions = pair()
+                sessions.open()
+                sessions.agent.hello(TOKEN) shouldBe Outcome.Failure(ProtocolFailure.Unexpected(MessageType.Hello))
+                shouldThrow<IllegalArgumentException> { sessions.agent.hello(filled(size = 0)) }
+            }
+            bench(testCoroutineScheduler) {
+                val (agent, peer) = agentWithPeer()
+                peer.send(Ready(protocol = Protocol.VERSION, version = HOST_VERSION))
+                peer.receive() shouldBe Bye(ByeReason.Violation)
+                agent.state.value shouldBe SessionState.Closed(ByeReason.Violation, isRemote = false)
+            }
+        }
+
+        test("refuse to send anything but the handshake before the session opened") {
+            bench(testCoroutineScheduler) {
+                val sessions = pair()
+                sessions.host.load(filled(size = 1)) shouldBe Outcome.Failure(CallFailure.NotOpen)
+                sessions.host.start() shouldBe Outcome.Failure(CallFailure.NotOpen)
+                sessions.host.health() shouldBe Outcome.Failure(CallFailure.NotOpen)
+                val record = Log(level = LogLevel.Info, logger = "a", message = "", fields = emptyMap())
+                sessions.agent.log(record) shouldBe Outcome.Failure(CallFailure.NotOpen)
+            }
+        }
+    }
+})

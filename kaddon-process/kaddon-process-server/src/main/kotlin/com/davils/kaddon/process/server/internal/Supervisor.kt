@@ -75,8 +75,8 @@ internal class Supervisor(private val options: Options, private val launching: L
         stopping.value = true
         supervision.value.cancelAndJoin()
         lives.value.end()
-        relay.end()
         states.value = RemoteState.Stopped
+        relay.end()
     }
 
     suspend fun terminate() {
@@ -138,8 +138,8 @@ internal class Supervisor(private val options: Options, private val launching: L
     }
 
     private fun gaveUp(failure: ProcessFailure) {
-        relay.end()
         states.value = RemoteState.Failed
+        relay.end()
         options.emit(ProcessEvent.GaveUp(addon = id, failure = failure))
         options.log.gaveUp(addon = id, failure = failure)
     }

@@ -43,6 +43,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the time of the clock, valid for code signing and not revoked. `DigestPinning`, `ArchiveVerifiers.allOf` and
   `anyOf` combine verifiers, and `ArchiveVerifiers.unverified` is the only way around verification, which publishes
   an event and warns on every use.
+- **Class spaces in `kaddon-loader`.** On the JVM, `archiveLoader(host) { }` reads an archive with an
+  `ArchiveReader`, verifies it with the `ArchiveVerifier` it requires, checks the ranges of API and host, finds the
+  running addons it requires, defines its classes in a `ClassSpace` of its own from memory and starts the addon its
+  entry point gives in the host. A class space delegates nothing to a parent: it sees the exported packages of the
+  platform modules without the internals of the JDK, the shared packages of the host, the packages its dependencies
+  export and its own classes; it never defines a class of `java`, `javax`, `kotlin`, a shared package or a package of
+  a dependency, never loads a native library and serves its resources from memory under `kaddon:` URLs. Denied
+  classes are published, counted and logged by name only. `SpaceOrigin` sets the context class loader around the
+  code of the addon and, once released, closes the space and watches it until it becomes unreachable, reporting a
+  space that is retained after the release timeout. Every refusal is a typed `ArchiveLoadFailure`. A class space
+  separates what an addon can see and link against; it is not a sandbox. `Host.scope` and `Host.timeSource` hand
+  out the scope and the time source of a host for such tools.
 - **Test support in `kaddon-testing`.** `testHost` creates a host with a fixed identity; `RecordingLogger`,
   `RecordingTracer`, `recorderOf` and `MapSettings` record what a host logs, traces and publishes and hand it
   settings; `recordingAddon` records the setup, start and stop of addons in a `LifecycleRecorder`; `TestManifests`

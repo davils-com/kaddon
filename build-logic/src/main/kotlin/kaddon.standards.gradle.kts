@@ -50,6 +50,11 @@ kreate {
                     "archive to a trust anchor of the application for code signing, with expiry and revocation, " +
                     "with krypt-x509."
             }
+
+            rfc(8949) {
+                note = "CBOR: kaddon-remote encodes every message between a host and an addon process as canonical " +
+                    "CBOR with krypt-cose and decodes it strictly, bounded and deterministic."
+            }
         }
     }
 }

@@ -26,12 +26,15 @@ check:
     clean-tasks:
       - ":kaddon-core:clean"
       - ":kaddon-manifest:clean"
+      - ":kaddon-testing:clean"
     tasks:
       - ":kaddon-core:jvmJar"
       - ":kaddon-manifest:jvmJar"
+      - ":kaddon-testing:jvmJar"
     artifacts:
       - "kaddon-core/build/libs/*.jar"
       - "kaddon-manifest/build/libs/*.jar"
+      - "kaddon-testing/build/libs/*.jar"
 
 policy:
   # Kaddon builds for the native targets of every operating system, so develop, main and a tag run on Windows and on
@@ -64,6 +67,7 @@ publish:
   tasks:
     - ":kaddon-core:publishAllPublicationsToDavilsRepository"
     - ":kaddon-manifest:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-testing:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kaddon's own build makes every build without a release tag a snapshot.
@@ -110,12 +114,32 @@ release:
       - path: com/davils/kaddon-manifest
         artifact: kaddon-manifest
         task: ":kaddon-manifest:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kaddon-testing-jvm
+        artifact: kaddon-testing-jvm
+        task: ":kaddon-testing:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kaddon-testing-wasm-js
+        artifact: kaddon-testing-wasm-js
+        task: ":kaddon-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kaddon-testing-linuxx64
+        artifact: kaddon-testing-linuxx64
+        task: ":kaddon-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-testing-macosarm64
+        artifact: kaddon-testing-macosarm64
+        task: ":kaddon-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-testing-mingwx64
+        artifact: kaddon-testing-mingwx64
+        task: ":kaddon-testing:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kaddon-testing
+        artifact: kaddon-testing
+        task: ":kaddon-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
   attest:
     subjects:
       - "kaddon-core/build/libs/*.jar"
       - "kaddon-core/build/libs/*.klib"
       - "kaddon-manifest/build/libs/*.jar"
       - "kaddon-manifest/build/libs/*.klib"
+      - "kaddon-testing/build/libs/*.jar"
+      - "kaddon-testing/build/libs/*.klib"
   github-release:
     enabled: false
 

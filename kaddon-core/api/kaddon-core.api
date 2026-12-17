@@ -5,8 +5,10 @@ public final class com/davils/kaddon/core/Host {
 	public final fun getHandles ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getIdentity ()Lcom/davils/kaddon/core/HostIdentity;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
 	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public final fun health (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun load (Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun load$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;

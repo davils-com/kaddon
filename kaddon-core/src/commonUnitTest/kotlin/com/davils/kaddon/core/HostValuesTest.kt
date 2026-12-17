@@ -44,9 +44,14 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.TestTimeSource
+import kotlin.time.TimeSource
 
 private const val VERSION: String = "1.4.0"
 private const val ATLAS: String = "atlas"
@@ -221,6 +226,7 @@ class HostValuesTest : FunSpec({
                     install(random)
                 }
                 host.meters shouldBeSameInstanceAs registry
+                host.timeSource shouldBeSameInstanceAs time
                 host.start()
                 val (entropy, handed, source) = checkNotNull(host.addons.find(random))
                 entropy shouldBeSameInstanceAs fixed
@@ -252,6 +258,20 @@ class HostValuesTest : FunSpec({
                     handled.build().toString() shouldBe "Telemetry(events=true, meters=false, failures=true)"
                 }
             }
+        }
+    }
+
+    context("the scope of a host") {
+        test("is a child of the scope the host was given and ends with it") {
+            val parent = CoroutineScope(SupervisorJob())
+            val host = testHost(parent) { install(Lonely) }
+            val job = checkNotNull(host.scope.coroutineContext[Job])
+            val parentJob = checkNotNull(parent.coroutineContext[Job])
+            (job in parentJob.children) shouldBe true
+            host.timeSource shouldBeSameInstanceAs TimeSource.Monotonic
+            parent.cancel()
+            job.join()
+            job.isCancelled shouldBe true
         }
     }
 

@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.TimeSource
 
 /**
  * A host of addons, as [kaddon] describes it.
@@ -108,6 +109,24 @@ public class Host internal constructor(
      * @since 1.0.0
      */
     public val events: EventBus = environment.events
+
+    /**
+     * The scope of the host: a child of the scope [kaddon] was given, with a supervisor job of its own. The scopes of
+     * the addons are children of it, and tools built on the host, such as a loader of addon archives, run their own
+     * work in it instead of starting threads. Cancelling it cancels every addon of the host; only the owner of the
+     * scope [kaddon] was given should end it, by cancelling that scope.
+     *
+     * @since 1.0.0
+     */
+    public val scope: CoroutineScope = environment.scope
+
+    /**
+     * The time source of the host, as [TelemetryBuilder.timeSource] names it, for every duration the host and the
+     * tools built on it measure.
+     *
+     * @since 1.0.0
+     */
+    public val timeSource: TimeSource.WithComparableMarks = environment.telemetry.timeSource
 
     /**
      * The meters of the host: the registry [TelemetryBuilder.meters] names, or one of its own.

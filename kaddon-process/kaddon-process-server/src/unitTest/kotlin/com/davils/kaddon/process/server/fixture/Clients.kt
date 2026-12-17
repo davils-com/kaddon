@@ -29,6 +29,7 @@ import com.davils.kaddon.remote.session.ClientSession
 import com.davils.kaddon.remote.session.clientSession
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.kheck.LogLevel
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -91,6 +92,41 @@ internal class Clients(private val host: Host, private val wire: Wire) {
         val session = opened(process)
         val _ = session.awaitStart()
         session.close(ByeReason.Failed)
+    }
+
+    fun announcing(gate: Deferred<Unit>, words: List<String>): ClientScript = ClientScript { process ->
+        val session = running(process)
+        gate.await()
+        words.forEach { word -> val _ = session.notify(TICKS, word) }
+        session.close()
+    }
+
+    fun prompt(word: String): ClientScript = ClientScript { process ->
+        val session = running(process)
+        val _ = session.notify(TICKS, word)
+        val _ = session.awaitStop()
+        parted(session = session, process = process)
+    }
+
+    fun parting(word: String): ClientScript = ClientScript { process ->
+        val session = running(process)
+        val _ = session.awaitStop()
+        val _ = session.notify(TICKS, word)
+        parted(session = session, process = process)
+    }
+
+    private suspend fun running(process: FakeProcess): ClientSession {
+        val session = opened(process)
+        session.health { HealthStatus.Up }
+        val _ = session.awaitStart()
+        val _ = session.started()
+        return session
+    }
+
+    private suspend fun parted(session: ClientSession, process: FakeProcess) {
+        val _ = session.stopped()
+        session.close()
+        process.exit(0)
     }
 
     private suspend fun opened(process: FakeProcess): ClientSession {

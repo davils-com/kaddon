@@ -44,13 +44,16 @@ import com.davils.konnect.ipc.core.address.IpcName
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.x509.path.TrustAnchor
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.withContext
 import kotlinx.io.bytestring.ByteString
 
 internal const val ECHO_ID: String = "com.acme.echo"
@@ -122,12 +125,28 @@ internal class ProcessBench(
 }
 
 internal suspend fun processBench(scheduler: TestCoroutineScheduler, block: suspend ProcessBench.() -> Unit) {
+    benchOn(scheduler = scheduler, dispatcher = StandardTestDispatcher(scheduler), block = block)
+}
+
+internal suspend fun threadedBench(
+    scheduler: TestCoroutineScheduler,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    block: suspend ProcessBench.() -> Unit,
+) {
+    withContext(dispatcher) { benchOn(scheduler = scheduler, dispatcher = dispatcher, block = block) }
+}
+
+private suspend fun benchOn(
+    scheduler: TestCoroutineScheduler,
+    dispatcher: CoroutineDispatcher,
+    block: suspend ProcessBench.() -> Unit,
+) {
     val context = currentCoroutineContext()
     val scope = CoroutineScope(context.minusKey(Job) + SupervisorJob())
     try {
         val bus = testEventBus(scope)
         val addonEvents = recorderOf(scope, bus, AddonEvent.TOPIC)
-        val host = testHost(scope = scope, dispatcher = StandardTestDispatcher(scheduler)) {
+        val host = testHost(scope = scope, dispatcher = dispatcher) {
             telemetry {
                 events = bus
                 timeSource = scheduler.timeSource

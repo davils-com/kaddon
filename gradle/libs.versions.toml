@@ -9,6 +9,8 @@ konfetti = "2.1.1"
 kollect = "3.0.0"
 knot = "4.0.0"
 krypt = "2.0.0"
+konnect = "2.0.0"
+kontinuity = "3.0.0"
 
 # kotlinx
 coroutines = "1.11.0"
@@ -44,6 +46,16 @@ kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 # knot: the coordinated shutdown and the failure handler of a host
 knot-shutdown = { module = "com.davils:knot-shutdown", version.ref = "knot" }
 knot-failure = { module = "com.davils:knot-failure", version.ref = "knot" }
+# knot: the process of an addon of kaddon-process, started with its environment and ended with its descendants
+knot-process = { module = "com.davils:knot-process", version.ref = "knot" }
+
+# konnect: the local connection between a host and the agent of an addon process, over a Unix domain socket or a
+# named pipe that only the current user may reach
+konnect-ipc-server = { module = "com.davils:konnect-ipc-server", version.ref = "konnect" }
+konnect-ipc-client = { module = "com.davils:konnect-ipc-client", version.ref = "konnect" }
+
+# kontinuity: the exponential backoff between the restarts of an addon process
+kontinuity-retry = { module = "com.davils:kontinuity-retry", version.ref = "kontinuity" }
 
 # krypt: the strict and bounded JSON parser of the manifest of an addon
 krypt-jose = { module = "com.davils:krypt-jose", version.ref = "krypt" }

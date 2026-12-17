@@ -47,6 +47,8 @@ internal class Launching(
     private val archive: ByteString,
     private val settings: Map<String, String>,
 ) {
+    val relay: Relay = Relay()
+
     suspend fun launch(): Outcome<Life, ProcessFailure> {
         val token = ByteString(SecureEntropy.nextBytes(Limits.TOKEN_BYTES))
         val address = options.addresses.addressFor(id)
@@ -87,6 +89,7 @@ internal class Launching(
     ): Outcome<Life, ProcessFailure> {
         val session = sessionOf(connection)
         attempt.session = session
+        relay.opened(session)
         options.host.scope.launch(start = CoroutineStart.UNDISPATCHED) {
             session.logs.collect { record -> options.log.forwarded(id, record) }
         }

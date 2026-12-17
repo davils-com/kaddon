@@ -64,9 +64,27 @@ public interface RemoteAddon {
     public suspend fun <Req, Res> call(channel: RemoteChannel<Req, Res>, request: Req): Outcome<Res, CallFailure>
 
     /**
-     * Returns the notifications of the addon on [channel]: the values of every process that runs while the flow is
-     * collected, restarts included, decoded with the codec of the channel. A value that does not decode is dropped.
-     * The flow ends once the addon is [RemoteState.Stopped] or [RemoteState.Failed].
+     * Returns the notifications of the addon on [channel], decoded with the codec of the channel; a value that does
+     * not decode is dropped and counted.
+     *
+     * A collection takes part from the moment it starts to collect, before its first suspension, and receives every
+     * notification of [channel] that the session of the current process takes from then on. It takes part in the
+     * session of every process that starts while it collects, restarts included, as soon as the server accepts the
+     * connection of that process and before the process can send anything, so it misses none of its notifications.
+     * It receives the notifications of each process in the order that process sent them, and every notification of a
+     * process before any of the next one. While the addon is [RemoteState.Restarting] the collection stays open and
+     * waits for the next process; no process runs then, so nothing is sent, and a notification that a lost process
+     * sent after its session closed is lost with it.
+     *
+     * For each process, a collection buffers at most `SessionOptionsBuilder.DEFAULT_NOTIFICATION_BUFFER`
+     * notifications that it has not yet received, besides the one it is handed. When one more arrives for a collection
+     * whose buffer is full, that collection loses this newest notification, which is counted, and the session stays
+     * open, as `ViolationPolicy.Drop` of `kaddon-remote` says; other collections still receive it. A collection that
+     * falls behind across restarts holds such a buffer for every process it has not yet drained.
+     *
+     * Once the addon is [RemoteState.Stopped] or [RemoteState.Failed], which is final, or the scope of its host ends,
+     * no process follows: a collection first receives every notification that the last process sent before its
+     * session closed and that it still buffers, then ends. A collection that starts after that ends at once.
      *
      * @param T the values.
      * @param channel the channel.

@@ -23,12 +23,11 @@ import com.davils.kaddon.remote.channel.NotificationChannel
 import com.davils.kaddon.remote.channel.RemoteChannel
 import com.davils.kaddon.remote.session.CallFailure
 import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.flow
 
 internal class Proxy(private val supervisor: Supervisor) : RemoteAddon {
     override val id: AddonId get() = supervisor.id
@@ -41,14 +40,21 @@ internal class Proxy(private val supervisor: Supervisor) : RemoteAddon {
         return life.session.call(channel = channel, request = request)
     }
 
-    override fun <T> notifications(channel: NotificationChannel<T>): Flow<T> = channelFlow {
-        val lives = supervisor.current
-        val forwarding = launch {
-            lives.collectLatest { life -> life.session.notifications(channel).collect { value -> send(value) } }
-        }
-        supervisor.state.first { state -> state == RemoteState.Stopped || state == RemoteState.Failed }
-        forwarding.cancel()
-    }
+    override fun <T> notifications(channel: NotificationChannel<T>): Flow<T> =
+        flow { followed(channel = channel, collector = this) }
 
     override fun toString(): String = "RemoteAddon($id, ${state.value})"
+
+    private suspend fun <T> followed(channel: NotificationChannel<T>, collector: FlowCollector<T>) {
+        val relay = supervisor.relay
+        coroutineScope {
+            val follower = Follower(scope = this, channel = channel)
+            relay.join(follower)
+            try {
+                follower.drain(collector)
+            } finally {
+                relay.leave(follower)
+            }
+        }
+    }
 }

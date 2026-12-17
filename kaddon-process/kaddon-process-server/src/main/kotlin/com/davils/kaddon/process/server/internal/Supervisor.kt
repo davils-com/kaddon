@@ -54,6 +54,8 @@ internal class Supervisor(private val options: Options, private val launching: L
 
     val current: StateFlow<Life> = lives.asStateFlow()
 
+    val relay: Relay = launching.relay
+
     val state: StateFlow<RemoteState> = states.asStateFlow()
 
     val remote: RemoteAddon = Proxy(this)
@@ -73,6 +75,7 @@ internal class Supervisor(private val options: Options, private val launching: L
         stopping.value = true
         supervision.value.cancelAndJoin()
         lives.value.end()
+        relay.end()
         states.value = RemoteState.Stopped
     }
 
@@ -98,6 +101,7 @@ internal class Supervisor(private val options: Options, private val launching: L
     }
 
     private suspend fun ended() {
+        relay.end()
         if (!stopping.value) terminate()
     }
 
@@ -134,6 +138,7 @@ internal class Supervisor(private val options: Options, private val launching: L
     }
 
     private fun gaveUp(failure: ProcessFailure) {
+        relay.end()
         states.value = RemoteState.Failed
         options.emit(ProcessEvent.GaveUp(addon = id, failure = failure))
         options.log.gaveUp(addon = id, failure = failure)

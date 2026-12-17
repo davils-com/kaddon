@@ -186,6 +186,8 @@ style:
       - '**/resolution/InstalledAddon.kt'
       - '**/testing/LifecycleStep.kt'
       - '**/loader/visibility/Route.kt'
+      - '**/remote/channel/RemoteChannel.kt'
+      - '**/remote/channel/NotificationChannel.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false

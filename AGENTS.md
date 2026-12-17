@@ -14,26 +14,37 @@ with security first. It is used in critical infrastructure.
 
 | Module | Artifact | Purpose |
 |---|---|---|
-| `kaddon-core` | `com.davils:kaddon-core` | `kaddon { }` and the `Host`, addons and their setup, the `AddonContext` and the `AddonLookup`, interceptor pipelines with phases, extension points, host services behind grants, health, the dynamic load, unload and reload of addons, events, meters, spans and logging |
+| `kaddon-core` | `com.davils:kaddon-core` | `kaddon { }` and the `Host`, addons and their setup, the `AddonContext` and the `AddonLookup`, interceptor pipelines with phases, extension points, host services behind grants, health, the dynamic load, unload and reload of addons, the recovery of an addon after a failure, events, meters, spans and logging |
 | `kaddon-manifest` | `com.davils:kaddon-manifest` | The manifest of a packaged addon, its strict JSON codec and the resolver of a consistent set of addons |
 | `kaddon-archive` | `com.davils:kaddon-archive` | Reading an addon archive in memory within its limits, its digest and the verification of its signers against the trust anchors of the application, for the JVM |
 | `kaddon-loader` | `com.davils:kaddon-loader` | Class spaces defined from memory, their visibility rules, the entry point of an archive, unloading and the detection of retained loaders, for the JVM |
-| `kaddon-remote` | `com.davils:kaddon-remote` | The protocol between a host and an addon in another process: frames, messages, versions, limits and channels |
-| `kaddon-process` | `com.davils:kaddon-process` | Addons in a process of their own: the agent started through Knot, the connection over Konnect, supervision and restarts, for the JVM |
-| `kaddon-process-agent` | `com.davils:kaddon-process-agent` | The program of the agent process that loads one archive and serves its channels, for the JVM |
+| `kaddon-remote` | `com.davils:kaddon-remote` | The protocol between a host and an addon in another process: length-prefixed frames of canonical CBOR, messages, versions, limits, the sessions of a host and an agent over any `Connection`, and channels |
+| `kaddon-process` | `com.davils:kaddon-process` | Addons in a process of their own: the agent started through knot-process, the connection over the IPC of Konnect, the proxy addon, heartbeats, restarts through kontinuity-retry and the end of the process tree, for the JVM |
+| `kaddon-process-agent` | `com.davils:kaddon-process-agent` | The program of the agent process that loads one archive into a host of its own and serves its channels, and its `AgentConfiguration`, for the JVM |
 | `kaddon-testing` | `com.davils:kaddon-testing` | Test hosts, recorders and fake addons, and on the JVM archives built and signed in memory |
-| `kaddon-bom` | `com.davils:kaddon-bom` | The bill of materials of every module |
+| `kaddon-bom` | `com.davils:kaddon-bom` | The bill of materials of every published module, a Java platform built with `kaddon.bom` |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kaddon.kotlin-library` and `kaddon.jvm-library` for the modules and `kaddon.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 The root package of a module is `com.davils.kaddon.<module without kaddon- and with dots>`, such as
 `com.davils.kaddon.core` or `com.davils.kaddon.process.agent`, and its Java module has the same name. A module with
 public API declares it in `module-info.java` and exports only packages with public API; the runtime lives in an
-`internal` package, which is never exported.
+`internal` package, which is never exported. The public packages are:
+
+- `kaddon-core`: `com.davils.kaddon.core` with `.addon`, `.extension`, `.health`, `.pipeline` and `.service`
+- `kaddon-manifest`: `com.davils.kaddon.manifest` with `.codec` and `.resolution`
+- `kaddon-archive`: `com.davils.kaddon.archive` with `.verification`
+- `kaddon-loader`: `com.davils.kaddon.loader` with `.space` and `.visibility`
+- `kaddon-remote`: `com.davils.kaddon.remote` with `.channel`, `.message` and `.session`
+- `kaddon-process`: `com.davils.kaddon.process`
+- `kaddon-process-agent`: `com.davils.kaddon.process.agent` with `.channel`
+- `kaddon-testing`: `com.davils.kaddon.testing`
 
 Kaddon uses Kore wherever Kore has the building block: `ValidatingBuilder` and `@DavilsDsl`, validation and violation
 codes, versions and their ranges, `SafeText`, `Outcome`, `immutableList()`, `isolated { }`, `attempted { }` and the
-`Davils*` annotations; it parses JSON with the strict parser of krypt-jose and CBOR with the codec of krypt-cose.
-Never write a second version of something Kore or another library of Davils has.
+`Davils*` annotations; it parses JSON with the strict parser of krypt-jose and CBOR with the codec of krypt-cose,
+verifies signatures and certificate paths with krypt-cms and krypt-x509, starts processes with knot-process, connects
+host and agent over the IPC of Konnect and backs off restarts with kontinuity-retry. Never write a second version of
+something Kore or another library of Davils has.
 
 **Kaddon never touches the filesystem.** It reads no file, lists no directory, stages nothing and writes no file or
 standard stream. Every archive comes from an `ArchiveSource`, every setting from the application, every trust anchor,
@@ -50,6 +61,8 @@ only on a host of its operating system.
 `kaddon-archive`, `kaddon-loader`, `kaddon-process` and `kaddon-process-agent` load JVM bytecode and exist only on the
 JVM. They are plain JVM libraries built with `kaddon.jvm-library`, with their code in `src/main/kotlin` and their tests
 in `src/unitTest/kotlin` and `src/integrationTest/kotlin`.
+
+`kaddon-bom` is a Java platform built with `kaddon.bom`. It constrains every published module and holds no code.
 
 ## Verify
 
@@ -85,7 +98,8 @@ These rules keep the addon system fit for critical infrastructure. A change that
 - **Foreign code is contained.** Setups run in `isolated { }`, starts, stops, interceptors, health checks and
   listeners in `attempted { }` under the timeouts of the host, and the logger behind an `isolated` check of its level.
   A failure in the scope of a running addon reaches the failure handler and `AddonEvent.Failed`, never the scope of
-  the host.
+  the host. Only the addon itself leaves `AddonState.Failed` again, through `AddonContext.recovered()` of its current
+  run, which publishes `AddonEvent.Recovered`; a failed start is final.
 - **What an addon brings leaves with it.** Unloading drains the pipelines it takes part in, stops it, withdraws its
   interceptors, extensions, subscriptions, services and shutdown tasks, cancels its scope and only then releases its
   origin, such as its class space. Nothing of an unloaded addon stays reachable from the host.
@@ -105,7 +119,15 @@ These rules keep the addon system fit for critical infrastructure. A change that
 - **Visibility is declared.** A class space sees the JDK, the shared packages of the host, the exports of the addons it
   requires and its own classes, nothing else. It never defines a class of `java.*`, `kotlin.*` or a shared package and
   never loads a native library.
-- **Never Java serialization.** Nothing crosses a process boundary but the messages of `kaddon-remote`.
+- **Never Java serialization.** Nothing crosses a process boundary but the messages of `kaddon-remote`: frames with a
+  four-byte big-endian length that is checked against `Limits.MAX_FRAME_BYTES` before a byte is allocated, holding
+  canonical CBOR that the strict decoder of `kaddon-remote` reads without throwing. A breach of the protocol closes
+  the session or is dropped and counted as the `ViolationPolicy` says, never ignored.
+- **The token and the address go only into the environment** of an agent, never onto its command line; the token is
+  fresh for every start, comes from `SecureEntropy` and is compared in constant time. The host listens for the current
+  user only and accepts exactly one connection per start.
+- **An agent ends by returning from `main`**, never through `System.exit`, and the host ends the whole process tree of
+  an agent on unload, on a give-up and when the host is cancelled.
 
 ## Code rules
 
@@ -172,14 +194,20 @@ built so that a mistake fails closed.
 - Tests of a multiplatform module live in `src/commonUnitTest/kotlin` and run on the JVM, on Wasm and on the native
   target of the host. A test that needs the JVM lives in `src/jvmUnitTest/kotlin`. Tests that start a process live
   in `src/integrationTest/kotlin`. `src/test` is rejected by the build.
+- The unit tests of `kaddon-process` run the agent as a script on a fake `ProcessLauncher` and an in-memory
+  `Connection`, in the virtual time of Kotest. Its integration tests are the only tests that start processes: they
+  start real agent JVMs from the test class path through knot-process, at a fresh address of Konnect and with an
+  archive that `TestArchives` signed in memory, and check calls, notifications, restarts, wrong tokens and digests,
+  oversize frames and the end of the process tree.
 - Property tests with adversarial generators for every parser, every codec and every security invariant.
 - Every change ships with its tests; a fixed weakness ships with a test that would have caught it.
 
 ## Build
 
-- Every module applies exactly one plugin, `kaddon.kotlin-library` or `kaddon.jvm-library`, and declares nothing but
-  its description and its dependencies. Detekt, Kover, Kotest, Trivy, the compiler and publishing are configured only
-  in `build-logic`, through Kreate.
+- Every module applies exactly one plugin, `kaddon.kotlin-library`, `kaddon.jvm-library` or, for `kaddon-bom`,
+  `kaddon.bom`, and declares nothing but its description and its dependencies. `kaddon-testing` is added to the test
+  suites through the configurations that Kreate creates late. Detekt, Kover, Kotest, Trivy, the compiler and
+  publishing are configured only in `build-logic`, through Kreate.
 - `build-logic` holds no Kotlin classes, no tasks of its own and no Gradle API calls beyond reading the version
   catalog, the substitution of `org.lz4:lz4-java` by `at.yawk.lz4:lz4-java` on the classpaths of Detekt and the
   8 MiB of stack the test binary of `mingwX64` reserves. Anything else Kreate cannot express yet is added to Kreate,

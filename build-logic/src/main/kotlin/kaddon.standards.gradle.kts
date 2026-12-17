@@ -27,7 +27,7 @@ kreate {
             reviewEvery = Duration.ofDays(365)
 
             inventory {
-                includes.set(setOf("*.md", "kaddon-*/src/**"))
+                includes.set(setOf("*.md", "kaddon-*/src/**", "kaddon-*/kaddon-*/src/**"))
             }
 
             unicode {

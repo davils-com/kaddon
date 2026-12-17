@@ -77,8 +77,16 @@ What it guarantees:
   the module `jdk.unsupported`), the shared packages of the host, the packages that the running addons it requires
   export, and its own classes. Every other class is a `ClassNotFoundException`, published as a denial (at most 16
   events per space), counted and logged by name only.
-- It never defines a class of `java`, `javax`, `kotlin`, a shared package or a package a dependency exports, so an
-  archive cannot replace a class of the host.
+- A shared package is shared with its subpackages, but never with a package that has a segment named `internal`
+  below it: the default share `com.davils.kaddon.core` does not open `com.davils.kaddon.core.internal`, and the same
+  holds for Kore, konfetti, kollect and Knot and for every package the application shares. Such a package is denied
+  like every other class outside the routes. An `internal` package is shared only when the application names it in
+  full. The defaults name only the `internal` packages that compiled Kotlin code links against: `kotlin.internal`,
+  `kotlin.jvm.internal` and `kotlin.coroutines.jvm.internal`, which the Kotlin compiler and the inline functions of
+  the standard library call, and `kotlinx.coroutines.internal` and `kotlinx.coroutines.flow.internal`, which inline
+  functions of the coroutines call.
+- It never defines a class of `java`, `javax`, `kotlin`, a package under a shared package, its `internal` packages
+  included, or a package a dependency exports, so an archive cannot replace a class of the host.
 - It loads no native library through its own path, reads no file and serves its resources from memory under opaque
   `kaddon:` URLs.
 - Once its addon is unloaded and its origin released, it refuses every further load, and it is watched until it
@@ -89,9 +97,12 @@ What it does not guarantee:
 - **A class space is not a sandbox.** Code in it runs in the JVM of the host with the full rights of that JVM. It can
   use reflection, start threads, allocate memory, call `System.load` and reach every class and every static state
   of the host that a shared package exposes.
-- Shared packages are shared with their subpackages. The defaults share the Kotlin standard library, the coroutines,
-  `com.davils.kaddon.core`, Kore and the parts of konfetti, kollect and Knot the API of kaddon-core names; the
-  `internal` packages of these libraries are among them, and Kotlin's `internal` is not enforced by the JVM.
+- Closing the `internal` packages only keeps an addon from naming and linking against their classes. The JVM does not
+  enforce Kotlin's `internal`, so every member that is `internal` in Kotlin but public to the JVM stays callable on a
+  shared class. Reflection on an object of a shared public class still reaches its private state, the objects it
+  holds and the classes of those objects, `internal` ones included, and their class loader. The defaults share the
+  Kotlin standard library, the coroutines, `com.davils.kaddon.core`, Kore and the parts of konfetti, kollect and Knot
+  the API of kaddon-core names, each with whatever such reflection reaches from it.
 - There is no bound on CPU, memory or time. The constructor of the entry point is not timed, and an addon can block
   the threads it is called on.
 - The detection of retained class spaces reports a leak; it cannot force a space to be unloaded.

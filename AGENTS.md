@@ -117,8 +117,9 @@ These rules keep the addon system fit for critical infrastructure. A change that
   every archive. `ArchiveVerifiers.unverified(reason)` is the only way around it, and every load through it emits
   `ArchiveEvent.VerificationDisabled` and a warning.
 - **Visibility is declared.** A class space sees the JDK, the shared packages of the host, the exports of the addons it
-  requires and its own classes, nothing else. It never defines a class of `java.*`, `kotlin.*` or a shared package and
-  never loads a native library.
+  requires and its own classes, nothing else. A shared package never opens a package with a segment named `internal`
+  below it; such a package is shared only by its full name. It never defines a class of `java.*`, `kotlin.*` or a
+  package under a shared package and never loads a native library.
 - **Never Java serialization.** Nothing crosses a process boundary but the messages of `kaddon-remote`: frames with a
   four-byte big-endian length that is checked against `Limits.MAX_FRAME_BYTES` before a byte is allocated, holding
   canonical CBOR that the strict decoder of `kaddon-remote` reads without throwing. A breach of the protocol closes

@@ -206,8 +206,11 @@ its `AddonEntry` returns. Every refusal is a typed `ArchiveLoadFailure`. There i
 `ArchiveVerifiers.unverified(reason)` is the only way around verification, and every use is published and logged as a
 warning.
 
-A class space separates what an addon can see and link against. It is not a sandbox: code in the same JVM can still
-use reflection, threads, memory and native access. Code that cannot be trusted runs in a process of its own.
+A class space sees the packages the application shares with their subpackages, but never one that has a segment
+named `internal` below a shared package, such as `com.davils.kaddon.core.internal`; an `internal` package is shared
+only by its full name. A class space separates what an addon can see and link against. It is not a sandbox: code in
+the same JVM can still use reflection, threads, memory and native access. Code that cannot be trusted runs in a
+process of its own.
 
 ## Archives in a process of their own
 

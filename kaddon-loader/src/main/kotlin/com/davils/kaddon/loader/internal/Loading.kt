@@ -64,6 +64,7 @@ internal class Loading(
     private val verifier: ArchiveVerifier,
     private val visibility: Visibility,
     timeouts: Timeouts,
+    private val isolation: Isolation,
     logger: Logger,
 ) {
     private val emitter: Emitter<LoaderEvent> = Emitter(host.events, LoaderEvent.TOPIC)
@@ -110,7 +111,7 @@ internal class Loading(
     }
 
     private fun problemOf(manifest: AddonManifest): ArchiveLoadFailure? {
-        val isProcess = manifest.isolation == Isolation.Process
+        val isProcess = manifest.isolation == Isolation.Process && isolation != Isolation.Process
         if (isProcess) return ArchiveLoadFailure.RequiresProcess
         val isCompatible = manifest.api.contains(ApiVersion.CURRENT)
         val api = ArchiveLoadFailure.IncompatibleApi(manifest.api).takeUnless { isCompatible }

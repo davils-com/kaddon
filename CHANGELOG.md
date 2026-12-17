@@ -52,7 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a dependency, never loads a native library and serves its resources from memory under `kaddon:` URLs. Denied
   classes are published, counted and logged by name only. `SpaceOrigin` sets the context class loader around the
   code of the addon and, once released, closes the space and watches it until it becomes unreachable, reporting a
-  space that is retained after the release timeout. Every refusal is a typed `ArchiveLoadFailure`. A class space
+  space that is retained after the release timeout. Every refusal is a typed `ArchiveLoadFailure`. A loader refuses
+  an archive that asks for a process of its own unless its `isolation` says it runs inside one, as the agent does. A class space
   separates what an addon can see and link against; it is not a sandbox. `Host.scope` and `Host.timeSource` hand
   out the scope and the time source of a host for such tools.
 - **The wire between a host and an addon process in `kaddon-remote`.** Messages travel as frames with a four-byte

@@ -101,8 +101,8 @@ public sealed interface ArchiveLoadFailure {
     }
 
     /**
-     * The manifest asks for [Isolation.Process]; such an addon runs in a process of its own, never in a class
-     * space of the host.
+     * The manifest asks for [Isolation.Process] and the loader gives [Isolation.InProcess]; such an addon runs in a
+     * process of its own, never in a class space of the host.
      *
      * @since 1.0.0
      */

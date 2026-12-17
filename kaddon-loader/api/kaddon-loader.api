@@ -114,6 +114,7 @@ public final class com/davils/kaddon/loader/ArchiveLoadFailure$WrongAddon : com/
 public final class com/davils/kaddon/loader/ArchiveLoader : com/davils/kore/core/validation/Validatable {
 	public final fun getAddons ()Ljava/util/Set;
 	public final fun getHost ()Lcom/davils/kaddon/core/Host;
+	public final fun getIsolation ()Lcom/davils/kaddon/manifest/Isolation;
 	public final fun getReader ()Lcom/davils/kaddon/archive/ArchiveReader;
 	public final fun getTimeouts ()Lcom/davils/kaddon/loader/Timeouts;
 	public final fun getVerifier ()Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
@@ -128,10 +129,12 @@ public final class com/davils/kaddon/loader/ArchiveLoader : com/davils/kore/core
 public final class com/davils/kaddon/loader/ArchiveLoaderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	protected fun assemble ()Lcom/davils/kaddon/loader/ArchiveLoader;
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getIsolation ()Lcom/davils/kaddon/manifest/Isolation;
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getReader ()Lcom/davils/kaddon/archive/ArchiveReader;
 	protected fun getSubject ()Ljava/lang/String;
 	public final fun getVerifier ()Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public final fun setIsolation (Lcom/davils/kaddon/manifest/Isolation;)V
 	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setReader (Lcom/davils/kaddon/archive/ArchiveReader;)V
 	public final fun setVerifier (Lcom/davils/kaddon/archive/verification/ArchiveVerifier;)V

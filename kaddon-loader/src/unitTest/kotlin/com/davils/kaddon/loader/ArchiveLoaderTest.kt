@@ -141,6 +141,24 @@ class ArchiveLoaderTest : FunSpec({
             }
         }
 
+        test("that asks for a process of its own is loaded by a loader inside such a process") {
+            withLoader(configure = { _ -> isolation = Isolation.Process }) { bench ->
+                registered(BILLING) { plainAddon(BILLING) }
+                val manifest = manifestOf(BILLING) { isolation = Isolation.Process }
+                val handle = bench.loaded(bench.archiveOf(manifest))
+                handle.id.value shouldBe BILLING
+                bench.loader.isolation shouldBe Isolation.Process
+            }
+        }
+
+        test("that runs in the process of the application is loaded by a loader inside an addon process too") {
+            withLoader(configure = { _ -> isolation = Isolation.Process }) { bench ->
+                registered(BILLING) { plainAddon(BILLING) }
+                val handle = bench.loaded(bench.archiveOf(manifestOf(BILLING)))
+                handle.id.value shouldBe BILLING
+            }
+        }
+
         test("that needs another api is refused") {
             withLoader { bench ->
                 val range = SemanticVersionRange.caret(SECOND)
@@ -420,6 +438,7 @@ class ArchiveLoaderTest : FunSpec({
                 loader.host shouldBeSameInstanceAs bench.host
                 loader.verifier shouldBeSameInstanceAs bench.loader.verifier
                 loader.timeouts shouldBe Timeouts.DEFAULT
+                loader.isolation shouldBe Isolation.InProcess
                 loader.visibility.shared shouldBe SharedPackages.DEFAULT
             }
         }

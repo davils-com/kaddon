@@ -28,6 +28,7 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.loader.internal.Loading
 import com.davils.kaddon.loader.internal.MissingVerifier
 import com.davils.kaddon.loader.visibility.Visibility
+import com.davils.kaddon.manifest.Isolation
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -58,6 +59,10 @@ import com.davils.kore.kheck.Logger
  * @property reader the reader of every archive.
  * @property visibility what the class spaces see besides their own classes and the exports of their dependencies.
  * @property timeouts how long a released class space is watched.
+ * @property isolation the isolation this loader gives: [Isolation.InProcess] in the process of the application,
+ *   which refuses an archive that asks for [Isolation.Process] with [ArchiveLoadFailure.RequiresProcess], or
+ *   [Isolation.Process] in an addon process of its own, such as the agent of `kaddon-process-agent`, which loads
+ *   archives of either isolation.
  * @since 1.0.0
  */
 public class ArchiveLoader internal constructor(
@@ -66,6 +71,7 @@ public class ArchiveLoader internal constructor(
     public val reader: ArchiveReader,
     public val visibility: Visibility,
     public val timeouts: Timeouts,
+    public val isolation: Isolation,
     private val logger: Logger,
 ) : Validatable {
     private val loading: Loading by lazy {
@@ -75,6 +81,7 @@ public class ArchiveLoader internal constructor(
             verifier = verifier,
             visibility = visibility,
             timeouts = timeouts,
+            isolation = isolation,
             logger = logger,
         )
     }
@@ -124,5 +131,6 @@ public class ArchiveLoader internal constructor(
      * @return the loader as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "ArchiveLoader(host=${host.identity.name}, verifier=$verifier, addons=$addons)"
+    override fun toString(): String = "ArchiveLoader(host=${host.identity.name}, verifier=$verifier, " +
+        "isolation=$isolation, addons=$addons)"
 }

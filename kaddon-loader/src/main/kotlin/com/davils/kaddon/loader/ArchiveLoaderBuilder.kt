@@ -23,6 +23,7 @@ import com.davils.kaddon.core.Host
 import com.davils.kaddon.loader.internal.MissingVerifier
 import com.davils.kaddon.loader.visibility.Visibility
 import com.davils.kaddon.loader.visibility.VisibilityBuilder
+import com.davils.kaddon.manifest.Isolation
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import com.davils.kore.kheck.Logger
@@ -77,6 +78,20 @@ public class ArchiveLoaderBuilder internal constructor(private val host: Host) :
         }
 
     /**
+     * The isolation the loader gives; [Isolation.InProcess] by default, which refuses an archive that asks for a
+     * process of its own. Set [Isolation.Process] only in a loader that runs inside an addon process of its own, such
+     * as the agent of `kaddon-process-agent`; in the process of the application it would run code the archive meant
+     * to keep out of it.
+     *
+     * @since 1.0.0
+     */
+    public var isolation: Isolation = Isolation.InProcess
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * Declares what the class spaces see; the defaults of [VisibilityBuilder] apply without this block.
      *
      * @param block the visibility.
@@ -102,6 +117,7 @@ public class ArchiveLoaderBuilder internal constructor(private val host: Host) :
         reader = reader ?: defaultReader(),
         visibility = visibility ?: VisibilityBuilder().build(),
         timeouts = timeouts ?: Timeouts.DEFAULT,
+        isolation = isolation,
         logger = logger,
     )
 

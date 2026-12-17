@@ -1,15 +1,297 @@
 # Kaddon
 
-The addon system of Davils for Kotlin Multiplatform: addons in the manner of Ktor with configurations, dependencies,
-interceptor pipelines, extension points, events and health, installed when a host starts or loaded and unloaded while
-it runs; and on the JVM, addon archives loaded at runtime, verified against a trust store, each in its own class space
-or in a process of its own.
+Kaddon is the addon system of Davils for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native. A host
+runs addons in the manner of Ktor: each addon has a strict id, a validated configuration, dependencies, interceptor
+pipelines with phases, extension points, host services behind grants, events and health. Addons are installed when a
+host starts or loaded, unloaded and reloaded while it runs. On the JVM, Kaddon also loads addon archives at runtime
+from bytes the application supplies, verifies them against the trust anchors of the application and runs each in a
+class space of its own or in a process of its own.
 
 Kaddon is built for hosts in critical infrastructure. It reads nothing from the filesystem and writes nothing to it:
-every source of an archive, every trust anchor, every setting and every transport is an interface the application
-provides.
+every archive, trust anchor, setting, command and address comes from an interface the application implements. It logs
+only to the logger of the logging API of [Kore](https://github.com/davils-com/kore) that the application sets,
+reports through [kollect](https://github.com/davils-com/kollect) and [konfetti](https://github.com/davils-com/konfetti),
+binds hosts to the shutdown and the failure handler of [Knot](https://github.com/davils-com/knot), is built on Kore and
+is published under the [Apache License 2.0](LICENSE).
 
-Kaddon is in development. The modules, examples and the threat model follow with the first version.
+| Module | Artifact | Targets | What it holds |
+|---|---|---|---|
+| `kaddon-core` | `com.davils:kaddon-core` | all | `kaddon { }` and the `Host`, `createAddon`, the `AddonContext` and the `AddonLookup`, interceptor pipelines with phases, extension points, host services behind grants, health, the load, unload and reload of addons, recovery after a failure, events, meters, spans and logging |
+| `kaddon-manifest` | `com.davils:kaddon-manifest` | all | `addonManifest { }`, the strict JSON codec of the manifest of an archive and the resolver of a consistent set of addons |
+| `kaddon-archive` | `com.davils:kaddon-archive` | JVM | `archiveReader { }`, which reads an archive in memory within its limits, its digest and the verifiers: `SignedArchiveVerifier`, `DigestPinning`, `ArchiveVerifiers` |
+| `kaddon-loader` | `com.davils:kaddon-loader` | JVM | `archiveLoader(host) { }`: class spaces defined from memory, their visibility rules, the entry point of an archive, unloading and the detection of retained class spaces |
+| `kaddon-remote` | `com.davils:kaddon-remote` | all | The protocol between a host and an addon in another process: length-prefixed frames of canonical CBOR, messages, versions, limits, `hostSession` and `agentSession`, `RemoteChannel` and `NotificationChannel` |
+| `kaddon-process` | `com.davils:kaddon-process` | JVM | `processIsolation(host) { }`: the agent started through Knot, the connection over the IPC of [Konnect](https://github.com/davils-com/konnect), the proxy addon, heartbeats, restarts and the end of the process tree |
+| `kaddon-process-agent` | `com.davils:kaddon-process-agent` | JVM | The program of the agent process that loads one archive and serves its channels, and `AgentConfiguration` |
+| `kaddon-testing` | `com.davils:kaddon-testing` | all | `testHost`, recording loggers, tracers and event recorders, recording addons, test manifests and, on the JVM, `TestArchives`, which builds and signs archives in memory |
+| `kaddon-bom` | `com.davils:kaddon-bom` | - | The bill of materials of every module |
+
+"All" targets are `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`. The JVM modules exist only on the JVM,
+because they load JVM bytecode. Kaddon is written for Kotlin 2.5 or newer. On the JVM it requires JDK 25, and every
+module is a named Java module named after its root package, such as `com.davils.kaddon.core` or
+`com.davils.kaddon.process.agent`.
+
+## Installation
+
+Kaddon is published to the Davils repository, not to Maven Central. Declare it for the `com.davils` group only:
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        exclusiveContent {
+            forRepository { maven("https://repo.davils.com/releases") }
+            filter { includeGroupAndSubgroups("com.davils") }
+        }
+        mavenCentral()
+    }
+}
+```
+
+```kotlin
+// build.gradle.kts
+dependencies {
+    implementation(platform("com.davils:kaddon-bom:1.0.0"))
+    implementation("com.davils:kaddon-core")
+    implementation("com.davils:kaddon-loader")
+    implementation("com.davils:kaddon-process")
+    testImplementation("com.davils:kaddon-testing")
+}
+```
+
+The BOM pins every module to one version, so the modules are declared without one.
+
+## Hosts and addons
+
+```kotlin
+class Request(val path: String)
+class Exchange(val trail: MutableList<String> = mutableListOf())
+class Server(val routes: Extensions<String>, val calls: Pipeline<Request, Exchange>)
+class Audit(val server: Server)
+
+val Routes = extensionPoint<String>(name = "server.routes")
+val Handle = PipelinePhase("handle")
+val Calls = pipelineDefinition<Request, Exchange>(name = "server.calls") {
+    phase(Handle)
+    failurePolicy = FailurePolicy.Isolate
+}
+
+val ServerAddon = createAddon<Server>(id = "com.acme.server") {
+    val routes = declare(Routes)
+    val calls = declare(Calls)
+    start { Server(routes = routes, calls = calls) }
+}
+
+val AuditAddon = createAddon<Audit>(id = "com.acme.audit") {
+    val server = requires(ServerAddon)
+    extend(Routes, "/audit")
+    intercept(Calls, Handle) { request ->
+        context.trail += request.path
+        proceed()
+    }
+    health { _ -> HealthStatus.Up }
+    start { Audit(server.get()) }
+}
+
+val host = kaddon(scope) {
+    identity {
+        name = "gateway"
+        version = SemanticVersion.parse("1.0.0")
+    }
+    install(ServerAddon)
+    install(AuditAddon)
+}
+host.start()
+
+val server = checkNotNull(host.addons.find(ServerAddon))
+val result = server.calls.execute(Request("/audit"), Exchange())
+val routes = server.routes.values.value.map { extension -> extension.value }
+host.health().status
+host.stop()
+```
+
+- **Addons** are top-level values made with `createAddon`. An addon with a configuration names its builder:
+  `createAddon<BillingBuilder, BillingConfiguration, Billing>(id, ::BillingBuilder) { }`, installed with
+  `install(Billing) { currency = "EUR" }`. Every configuration is validated before anything starts.
+- **The setup only declares**: `requires` and `optional` dependencies, `declare` of points and pipelines, `extend`,
+  `intercept`, `subscribe`, `uses`, `health`, `shutdown`, `start`, `started` and `stop`. Addons start in the order of
+  their `requires`; work that needs every addon goes into `started { }`.
+- **Pipelines** run their interceptors phase by phase. An interceptor calls `proceed`, `proceedWith` or `finish`.
+  `execute` returns a `PipelineResult`: `Completed`, `Finished`, `Failed`, `TooDeep` or `Unavailable`; with
+  `FailurePolicy.Isolate` a failing interceptor is skipped and reported, with `Propagate` it ends the execution.
+- **Extension points** hold the extensions of every addon as a live `StateFlow`, with a `Cardinality` and optional
+  keys that must be unique.
+- **Containment:** setups, starts, stops, interceptors, health checks and listeners run contained and under the
+  timeouts of the host. A coroutine that fails in the scope of an addon reaches the failure handler of the host and
+  marks the addon `Failed`; the host keeps running. Once the addon repaired what failed, `AddonContext.recovered()`
+  makes it `Running` again and publishes `AddonEvent.Recovered`. A failed start is final.
+- **Telemetry:** events on the topics `kaddon.host`, `kaddon.addon`, `kaddon.extension`, `kaddon.pipeline` and
+  `kaddon.service`, meters such as `kaddon.host.addons` and `kaddon.pipeline.execution.duration`, the spans
+  `kaddon.addon.start` and `kaddon.pipeline.execute`, and logs below `kaddon`. They name ids, names, counts, states
+  and the class of a cause, never a configuration, a setting or the message of an exception.
+
+## Host services and grants
+
+```kotlin
+val Read = Capability("storage.read")
+val StorageService = hostService<Storage>(name = "storage", capability = Read)
+
+val Reports = createAddon<Reports>(id = "com.acme.reports") {
+    uses(Read)
+    start { Reports(checkNotNull(services.find(StorageService))) }
+}
+
+val host = kaddon(scope) {
+    identity {
+        name = "reporting"
+        version = SemanticVersion.parse("1.0.0")
+    }
+    service(StorageService, storage)
+    grants(GrantPolicy.of { allow(AddonId("com.acme.reports"), Read) })
+    install(Reports)
+}
+```
+
+An addon is handed a service only if it declared the capability with `uses` and the `GrantPolicy` of the host grants
+it; the default policy, `GrantPolicy.DenyAll`, grants nothing. A denial returns `null`, publishes
+`ServiceEvent.Denied` and is counted. Grants limit which API an addon is handed; they are not a sandbox.
+
+## Load, unload and reload while the host runs
+
+```kotlin
+val loaded = host.load(Billing) { currency = "EUR" }
+val handle = loaded.getOrNull()
+val refused = loaded.failureOrNull()
+
+val reloaded = host.reload(Billing) { currency = "CHF" }
+
+val unloaded = host.unload(AddonId("com.acme.billing"), UnloadPolicy.Cascade)
+unloaded.getOrNull()?.isClean
+```
+
+`load` checks the new addon as `kaddon { }` checks an installed one and starts it, or returns a typed `LoadFailure`.
+`unload` waits for the pipeline executions that run its interceptors, stops it, withdraws everything it brought and
+then releases its origin, such as its class space; `UnloadPolicy.Refuse` refuses while other addons require it,
+`Cascade` unloads them first. `reload` replaces an addon in one change and rolls back to the old one when the new one
+fails. Every `AddonHandle` in `Host.handles` carries the `StateFlow` of its `AddonState`.
+
+## Signed archives in a class space
+
+```kotlin
+val anchors = TrustAnchors.of(listOf(TrustAnchor.of(releaseCertificate)))
+
+val loader = archiveLoader(host) {
+    reader = archiveReader {
+        events = host.events
+        limits { archiveBytes = 16 * 1_024 * 1_024 }
+    }
+    verifier = SignedArchiveVerifier(anchors = anchors, revocation = revocationChecker)
+    visibility {
+        shared { share("com.acme.api") }
+    }
+    timeouts { release = 2.minutes }
+}
+
+val loaded = loader.load(ArchiveSource.of(archiveBytes))
+val handle = loaded.getOrNull()
+val refused = loaded.failureOrNull()
+```
+
+An archive is a JAR with its manifest at `META-INF/kaddon/addon.json`, signed in the signed JAR format. The
+`ArchiveReader` reads it in memory within its limits and refuses unsafe names, collisions, nested archives and
+encrypted entries. `SignedArchiveVerifier` accepts it only if every entry is signed by the same signers and every
+signer leads to an anchor of the application at the time of the clock. The loader checks the ranges of host and API in
+the manifest, finds the addons it requires, defines its classes in a `ClassSpace` of their own and starts the addon
+its `AddonEntry` returns. Every refusal is a typed `ArchiveLoadFailure`. There is no default verifier:
+`ArchiveVerifiers.unverified(reason)` is the only way around verification, and every use is published and logged as a
+warning.
+
+A class space separates what an addon can see and link against. It is not a sandbox: code in the same JVM can still
+use reflection, threads, memory and native access. Code that cannot be trusted runs in a process of its own.
+
+## Archives in a process of their own
+
+```kotlin
+val Invoices = RemoteChannel(ChannelName("billing.invoices"), RemoteCodecs.text(), RemoteCodecs.text())
+val address = IpcAddress.Named(checkNotNull(IpcName.parseOrNull("kaddon-billing")))
+
+val isolation = processIsolation(host) {
+    launcher = processLauncher(host.scope, Dispatchers.IO)
+    command = AgentCommand { _ ->
+        command(javaExecutable) {
+            arguments("-Xmx256m", "-cp", agentClassPath, "com.davils.kaddon.process.agent.Agent")
+            timeout = 24.hours
+        }
+    }
+    addresses = AgentAddresses { _ -> address }
+    verifier = SignedArchiveVerifier(anchors = anchors, revocation = revocationChecker)
+    restart = RestartPolicy.backoff(host = host, maxRestarts = 5, initial = 1.seconds)
+}
+
+val billing = isolation.load(ArchiveSource.of(archiveBytes)).getOrNull()
+val invoice = billing?.call(Invoices, "order-42")
+```
+
+The host verifies the archive before a process starts, launches the agent with the `Command` the application returns
+and hands it a fresh token and the address only in its environment. The agent connects, proves the token, receives
+the archive, checks its digest, verifies it again with the verifier of its `AgentConfiguration` and loads it into a
+host of its own. The addon joins the host as a proxy whose instance is a `RemoteAddon`: `call` reaches the channels
+the addon extends on `AgentChannels.SERVED`, `notifications` the ones on `AgentChannels.PUBLISHED`. Heartbeats, the
+session and the process are watched; a lost process fails the proxy addon, the `RestartPolicy` starts a new one with a
+new token, and the proxy addon recovers once it runs again. The timeout of the `Command` of Knot, one minute by
+default, ends the agent and counts as a lost process, so an application sets a long one, at most the 24 hours of
+`ProcessLimits.MAX_TIMEOUT` of Knot. Every such end uses one restart of the `RestartPolicy`, and
+`RestartPolicy.backoff` counts restarts over the life of the addon, so an application that runs an agent for longer
+allows enough restarts or reloads the addon in time.
+
+## Manifests
+
+```kotlin
+val manifest = addonManifest(AddonId("com.acme.billing"), SemanticVersion.parse("1.2.0")) {
+    name = "Billing"
+    description = "Invoices and payments."
+    license = "Apache-2.0"
+    vendor(name = "ACME", url = "https://acme.example")
+    entry = "com.acme.billing.BillingEntry"
+    host = SemanticVersionRange.parse("^1.0")
+    api = SemanticVersionRange.parse("^1.0")
+    requires(AddonId("com.acme.ledger"), SemanticVersionRange.parse("^1.0"))
+    export("com.acme.billing.api")
+    uses(Capability("storage.read"))
+    isolation = Isolation.Process
+}
+
+val json = JsonManifestCodec().encode(manifest)
+```
+
+`addonManifest` reports every problem at once with a code of `ViolationCodes`. `JsonManifestCodec` writes canonical
+JSON and reads it with the strict and bounded parser of krypt-jose. `DefaultResolver` selects the highest version of
+every addon that fits the host, the API and every other addon and orders the selection by `requires`.
+
+## Testing
+
+```kotlin
+val logger = RecordingLogger()
+val host = testHost(scope) {
+    this.logger = logger
+    install(ServerAddon)
+}
+```
+
+`kaddon-testing` holds `testHost`, `RecordingLogger`, `RecordingTracer`, `recorderOf`, `MapSettings`,
+`recordingAddon` with a `LifecycleRecorder`, `TestManifests` and, on the JVM, `TestArchives`, which builds archives
+in memory and signs them with a trusted, an expired or an untrusted test signer.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the threat model: what each module guarantees, what it does not and what the
+application adds.
+
+## Building
+
+```bash
+./gradlew check
+```
 
 ## License
 

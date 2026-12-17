@@ -42,6 +42,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotBeEmpty
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -74,7 +75,7 @@ class ClientRunTest : FunSpec({
         test("serves its channels, publishes its notifications, answers health checks and stops when asked") {
             withClient {
                 coroutineScope {
-                    val logger = async { firstLogger() }
+                    val logger = async(start = CoroutineStart.UNDISPATCHED) { firstLogger() }
                     configured(mapOf(SETTING to "hello"))
                     session.start() shouldBe Outcome.Success(Unit)
                     session.call(ECHO, "world") shouldBe Outcome.Success("hello world")
@@ -103,7 +104,7 @@ class ClientRunTest : FunSpec({
         test("closes the session as failed when its verifier refuses the archive and says why") {
             withClient(RefusingConfiguration()) {
                 coroutineScope {
-                    val messages = async { messages() }
+                    val messages = async(start = CoroutineStart.UNDISPATCHED) { messages() }
                     configured()
                     session.start().shouldBeInstanceOf<Outcome.Failure<CallFailure>>()
                     messages.await() shouldContain "The client did not start its addon"

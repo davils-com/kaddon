@@ -174,3 +174,110 @@ public final class com/davils/kaddon/manifest/codec/ManifestFailure$UnsupportedS
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kaddon/manifest/resolution/DefaultResolver : com/davils/kaddon/manifest/resolution/Resolver {
+	public fun <init> ()V
+	public fun resolve (Ljava/util/List;Ljava/util/List;Lcom/davils/kore/core/version/SemanticVersion;Lcom/davils/kore/core/version/SemanticVersion;)Lcom/davils/kaddon/manifest/resolution/Resolution;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/InstalledAddon {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kore/core/version/SemanticVersion;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/Resolution {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilities ()Ljava/util/Map;
+	public final fun getProblems ()Ljava/util/List;
+	public final fun getSelected ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isComplete ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/manifest/resolution/ResolutionProblem {
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$ApiIncompatible : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApi ()Lcom/davils/kore/core/version/SemanticVersion;
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getRange ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$Cycle : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCycle ()Ljava/util/List;
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$DependencyFailed : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDependency-nnLEHfM ()Ljava/lang/String;
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$Duplicate : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$HostIncompatible : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHost ()Lcom/davils/kore/core/version/SemanticVersion;
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getRange ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$Incompatible : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDependency-nnLEHfM ()Ljava/lang/String;
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getRange ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$Missing : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDependency-nnLEHfM ()Ljava/lang/String;
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getRange ()Lcom/davils/kore/core/version/SemanticVersionRange;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/resolution/ResolutionProblem$TooMany : com/davils/kaddon/manifest/resolution/ResolutionProblem {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getLimit ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/manifest/resolution/Resolver {
+	public abstract fun resolve (Ljava/util/List;Ljava/util/List;Lcom/davils/kore/core/version/SemanticVersion;Lcom/davils/kore/core/version/SemanticVersion;)Lcom/davils/kaddon/manifest/resolution/Resolution;
+	public static synthetic fun resolve$default (Lcom/davils/kaddon/manifest/resolution/Resolver;Ljava/util/List;Ljava/util/List;Lcom/davils/kore/core/version/SemanticVersion;Lcom/davils/kore/core/version/SemanticVersion;ILjava/lang/Object;)Lcom/davils/kaddon/manifest/resolution/Resolution;
+}
+

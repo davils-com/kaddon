@@ -24,4 +24,5 @@ module com.davils.kaddon.manifest {
 
     exports com.davils.kaddon.manifest;
     exports com.davils.kaddon.manifest.codec;
+    exports com.davils.kaddon.manifest.resolution;
 }

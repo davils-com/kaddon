@@ -36,6 +36,10 @@ abstract interface com.davils.kaddon.manifest.codec/ManifestCodec { // com.davil
     abstract fun encode(com.davils.kaddon.manifest/AddonManifest): kotlinx.io.bytestring/ByteString // com.davils.kaddon.manifest.codec/ManifestCodec.encode|encode(com.davils.kaddon.manifest.AddonManifest){}[0]
 }
 
+abstract interface com.davils.kaddon.manifest.resolution/Resolver { // com.davils.kaddon.manifest.resolution/Resolver|null[0]
+    abstract fun resolve(kotlin.collections/List<com.davils.kaddon.manifest/AddonManifest>, kotlin.collections/List<com.davils.kaddon.manifest.resolution/InstalledAddon>, com.davils.kore.core.version/SemanticVersion?, com.davils.kore.core.version/SemanticVersion = ...): com.davils.kaddon.manifest.resolution/Resolution // com.davils.kaddon.manifest.resolution/Resolver.resolve|resolve(kotlin.collections.List<com.davils.kaddon.manifest.AddonManifest>;kotlin.collections.List<com.davils.kaddon.manifest.resolution.InstalledAddon>;com.davils.kore.core.version.SemanticVersion?;com.davils.kore.core.version.SemanticVersion){}[0]
+}
+
 sealed interface com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure|null[0]
     final class Invalid : com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid|null[0]
         final val report // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid.report|{}report[0]
@@ -76,12 +80,157 @@ sealed interface com.davils.kaddon.manifest.codec/ManifestFailure { // com.davil
     }
 }
 
+sealed interface com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem|null[0]
+    final class ApiIncompatible : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible|null[0]
+        final val api // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.api|{}api[0]
+            final fun <get-api>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.api.<get-api>|<get-api>(){}[0]
+        final val id // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.id|{}id[0]
+            final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.id.<get-id>|<get-id>(){}[0]
+        final val range // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.range|{}range[0]
+            final fun <get-range>(): com.davils.kore.core.version/SemanticVersionRange // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.range.<get-range>|<get-range>(){}[0]
+        final val version // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.version|{}version[0]
+            final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.version.<get-version>|<get-version>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.ApiIncompatible.toString|toString(){}[0]
+    }
+
+    final class Cycle : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle|null[0]
+        final val cycle // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.cycle|{}cycle[0]
+            final fun <get-cycle>(): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.cycle.<get-cycle>|<get-cycle>(){}[0]
+        final val id // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.id|{}id[0]
+            final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.id.<get-id>|<get-id>(){}[0]
+        final val version // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.version|{}version[0]
+            final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.version.<get-version>|<get-version>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.Cycle.toString|toString(){}[0]
+    }
+
+    final class DependencyFailed : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed|null[0]
+        final val dependency // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.dependency|{}dependency[0]
+            final fun <get-dependency>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.dependency.<get-dependency>|<get-dependency>(){}[0]
+        final val id // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.id|{}id[0]
+            final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.id.<get-id>|<get-id>(){}[0]
+        final val version // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.version|{}version[0]
+            final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.version.<get-version>|<get-version>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.DependencyFailed.toString|toString(){}[0]
+    }
+
+    final class Duplicate : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate|null[0]
+        final val id // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate.id|{}id[0]
+            final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate.id.<get-id>|<get-id>(){}[0]
+        final val version // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate.version|{}version[0]
+            final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate.version.<get-version>|<get-version>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.Duplicate.toString|toString(){}[0]
+    }
+
+    final class HostIncompatible : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible|null[0]
+        final val host // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.host|{}host[0]
+            final fun <get-host>(): com.davils.kore.core.version/SemanticVersion? // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.host.<get-host>|<get-host>(){}[0]
+        final val id // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.id|{}id[0]
+            final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.id.<get-id>|<get-id>(){}[0]
+        final val range // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.range|{}range[0]
+            final fun <get-range>(): com.davils.kore.core.version/SemanticVersionRange // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.range.<get-range>|<get-range>(){}[0]
+        final val version // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.version|{}version[0]
+            final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.version.<get-version>|<get-version>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.HostIncompatible.toString|toString(){}[0]
+    }
+
+    final class Incompatible : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible|null[0]
+        final val dependency // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.dependency|{}dependency[0]
+            final fun <get-dependency>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.dependency.<get-dependency>|<get-dependency>(){}[0]
+        final val id // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.id|{}id[0]
+            final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.id.<get-id>|<get-id>(){}[0]
+        final val range // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.range|{}range[0]
+            final fun <get-range>(): com.davils.kore.core.version/SemanticVersionRange // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.range.<get-range>|<get-range>(){}[0]
+        final val version // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.version|{}version[0]
+            final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.version.<get-version>|<get-version>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.Incompatible.toString|toString(){}[0]
+    }
+
+    final class Missing : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing|null[0]
+        final val dependency // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.dependency|{}dependency[0]
+            final fun <get-dependency>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.dependency.<get-dependency>|<get-dependency>(){}[0]
+        final val id // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.id|{}id[0]
+            final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.id.<get-id>|<get-id>(){}[0]
+        final val range // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.range|{}range[0]
+            final fun <get-range>(): com.davils.kore.core.version/SemanticVersionRange // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.range.<get-range>|<get-range>(){}[0]
+        final val version // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.version|{}version[0]
+            final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.version.<get-version>|<get-version>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.Missing.toString|toString(){}[0]
+    }
+
+    final class TooMany : com.davils.kaddon.manifest.resolution/ResolutionProblem { // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany|null[0]
+        final val count // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany.count|{}count[0]
+            final fun <get-count>(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany.count.<get-count>|<get-count>(){}[0]
+        final val limit // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany.limit|{}limit[0]
+            final fun <get-limit>(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany.limit.<get-limit>|<get-limit>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/ResolutionProblem.TooMany.toString|toString(){}[0]
+    }
+}
+
 final class com.davils.kaddon.manifest.codec/JsonManifestCodec : com.davils.kaddon.manifest.codec/ManifestCodec { // com.davils.kaddon.manifest.codec/JsonManifestCodec|null[0]
     constructor <init>() // com.davils.kaddon.manifest.codec/JsonManifestCodec.<init>|<init>(){}[0]
 
     final fun decode(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.manifest/AddonManifest, com.davils.kaddon.manifest.codec/ManifestFailure> // com.davils.kaddon.manifest.codec/JsonManifestCodec.decode|decode(kotlinx.io.bytestring.ByteString){}[0]
     final fun encode(com.davils.kaddon.manifest/AddonManifest): kotlinx.io.bytestring/ByteString // com.davils.kaddon.manifest.codec/JsonManifestCodec.encode|encode(com.davils.kaddon.manifest.AddonManifest){}[0]
     final fun toString(): kotlin/String // com.davils.kaddon.manifest.codec/JsonManifestCodec.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.manifest.resolution/DefaultResolver : com.davils.kaddon.manifest.resolution/Resolver { // com.davils.kaddon.manifest.resolution/DefaultResolver|null[0]
+    constructor <init>() // com.davils.kaddon.manifest.resolution/DefaultResolver.<init>|<init>(){}[0]
+
+    final fun resolve(kotlin.collections/List<com.davils.kaddon.manifest/AddonManifest>, kotlin.collections/List<com.davils.kaddon.manifest.resolution/InstalledAddon>, com.davils.kore.core.version/SemanticVersion?, com.davils.kore.core.version/SemanticVersion): com.davils.kaddon.manifest.resolution/Resolution // com.davils.kaddon.manifest.resolution/DefaultResolver.resolve|resolve(kotlin.collections.List<com.davils.kaddon.manifest.AddonManifest>;kotlin.collections.List<com.davils.kaddon.manifest.resolution.InstalledAddon>;com.davils.kore.core.version.SemanticVersion?;com.davils.kore.core.version.SemanticVersion){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/DefaultResolver.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.manifest.resolution/InstalledAddon { // com.davils.kaddon.manifest.resolution/InstalledAddon|null[0]
+    constructor <init>(com.davils.kaddon.core.addon/AddonId, com.davils.kore.core.version/SemanticVersion) // com.davils.kaddon.manifest.resolution/InstalledAddon.<init>|<init>(com.davils.kaddon.core.addon.AddonId;com.davils.kore.core.version.SemanticVersion){}[0]
+
+    final val id // com.davils.kaddon.manifest.resolution/InstalledAddon.id|{}id[0]
+        final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.manifest.resolution/InstalledAddon.id.<get-id>|<get-id>(){}[0]
+    final val version // com.davils.kaddon.manifest.resolution/InstalledAddon.version|{}version[0]
+        final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.manifest.resolution/InstalledAddon.version.<get-version>|<get-version>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/InstalledAddon.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/InstalledAddon.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/InstalledAddon.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.manifest.resolution/Resolution { // com.davils.kaddon.manifest.resolution/Resolution|null[0]
+    final val capabilities // com.davils.kaddon.manifest.resolution/Resolution.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlin.collections/Map<com.davils.kaddon.core.addon/AddonId, kotlin.collections/Set<com.davils.kaddon.core.service/Capability>> // com.davils.kaddon.manifest.resolution/Resolution.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val isComplete // com.davils.kaddon.manifest.resolution/Resolution.isComplete|{}isComplete[0]
+        final fun <get-isComplete>(): kotlin/Boolean // com.davils.kaddon.manifest.resolution/Resolution.isComplete.<get-isComplete>|<get-isComplete>(){}[0]
+    final val problems // com.davils.kaddon.manifest.resolution/Resolution.problems|{}problems[0]
+        final fun <get-problems>(): kotlin.collections/List<com.davils.kaddon.manifest.resolution/ResolutionProblem> // com.davils.kaddon.manifest.resolution/Resolution.problems.<get-problems>|<get-problems>(){}[0]
+    final val selected // com.davils.kaddon.manifest.resolution/Resolution.selected|{}selected[0]
+        final fun <get-selected>(): kotlin.collections/List<com.davils.kaddon.manifest/AddonManifest> // com.davils.kaddon.manifest.resolution/Resolution.selected.<get-selected>|<get-selected>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.resolution/Resolution.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.resolution/Resolution.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.manifest.resolution/Resolution.toString|toString(){}[0]
 }
 
 final class com.davils.kaddon.manifest/AddonManifest : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.manifest/AddonManifest|null[0]

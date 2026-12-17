@@ -86,6 +86,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of an `AgentConfiguration` found through the `ServiceLoader` into a small host of its own, serves the channels the
   addon extends on `AgentChannels.SERVED` and `AgentChannels.PUBLISHED`, answers health checks, forwards its logs and
   ends by returning from `main`, never through `System.exit`. Without a configuration it pins the digest the host sent.
+- **The bill of materials in `kaddon-bom`.** `com.davils:kaddon-bom` constrains every module of Kaddon to one
+  version, so an application imports it once as a platform and declares the modules without versions.
 - **Test support in `kaddon-testing`.** `testHost` creates a host with a fixed identity; `RecordingLogger`,
   `RecordingTracer`, `recorderOf` and `MapSettings` record what a host logs, traces and publishes and hand it
   settings; `recordingAddon` records the setup, start and stop of addons in a `LifecycleRecorder`; `TestManifests`

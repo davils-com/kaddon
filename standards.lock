@@ -2,6 +2,37 @@
     "schemaVersion": 1,
     "standards": [
         {
+            "id": "rfc:8259",
+            "reviewedOn": "2026-12-17",
+            "note": "Reviewed with kaddon-manifest 1.0.0: the manifest of an addon is RFC 8259 JSON in UTF-8 without a byte order mark, read by the strict and bounded parser of krypt-jose, which refuses duplicate member names, and written as compact JSON with members sorted by name.",
+            "snapshot": {
+                "title": "The JavaScript Object Notation (JSON) Data Interchange Format",
+                "status": "INTERNET STANDARD",
+                "published": "December 2017",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "5210": "VERIFIED",
+                    "5218": "REJECTED",
+                    "5318": "VERIFIED",
+                    "5853": "REJECTED",
+                    "6208": "REJECTED",
+                    "7307": "REJECTED",
+                    "7383": "VERIFIED",
+                    "7600": "VERIFIED",
+                    "7603": "VERIFIED",
+                    "7617": "REJECTED",
+                    "7650": "HELD",
+                    "7673": "REJECTED",
+                    "8438": "HELD",
+                    "8622": "REJECTED",
+                    "8874": "REJECTED",
+                    "9095": "HELD"
+                }
+            }
+        },
+        {
             "id": "unicode:ucd",
             "reviewedOn": "2026-12-17",
             "note": "Reviewed with the build: addon ids, names of pipelines, phases and extension points and every refused text are shown through SafeText of Kore.",

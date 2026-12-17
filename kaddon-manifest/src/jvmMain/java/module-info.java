@@ -23,4 +23,5 @@ module com.davils.kaddon.manifest {
     requires transitive kotlinx.io.bytestring;
 
     exports com.davils.kaddon.manifest;
+    exports com.davils.kaddon.manifest.codec;
 }

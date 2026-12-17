@@ -6,6 +6,20 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kaddon-manifest>
+final enum class com.davils.kaddon.manifest.codec/MalformedReason : kotlin/Enum<com.davils.kaddon.manifest.codec/MalformedReason> { // com.davils.kaddon.manifest.codec/MalformedReason|null[0]
+    enum entry MissingMember // com.davils.kaddon.manifest.codec/MalformedReason.MissingMember|null[0]
+    enum entry OverLimit // com.davils.kaddon.manifest.codec/MalformedReason.OverLimit|null[0]
+    enum entry Syntax // com.davils.kaddon.manifest.codec/MalformedReason.Syntax|null[0]
+    enum entry UnknownMember // com.davils.kaddon.manifest.codec/MalformedReason.UnknownMember|null[0]
+    enum entry WrongType // com.davils.kaddon.manifest.codec/MalformedReason.WrongType|null[0]
+
+    final val entries // com.davils.kaddon.manifest.codec/MalformedReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.manifest.codec/MalformedReason> // com.davils.kaddon.manifest.codec/MalformedReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.manifest.codec/MalformedReason // com.davils.kaddon.manifest.codec/MalformedReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.manifest.codec/MalformedReason> // com.davils.kaddon.manifest.codec/MalformedReason.values|values#static(){}[0]
+}
+
 final enum class com.davils.kaddon.manifest/Isolation : kotlin/Enum<com.davils.kaddon.manifest/Isolation> { // com.davils.kaddon.manifest/Isolation|null[0]
     enum entry InProcess // com.davils.kaddon.manifest/Isolation.InProcess|null[0]
     enum entry Process // com.davils.kaddon.manifest/Isolation.Process|null[0]
@@ -15,6 +29,59 @@ final enum class com.davils.kaddon.manifest/Isolation : kotlin/Enum<com.davils.k
 
     final fun valueOf(kotlin/String): com.davils.kaddon.manifest/Isolation // com.davils.kaddon.manifest/Isolation.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.davils.kaddon.manifest/Isolation> // com.davils.kaddon.manifest/Isolation.values|values#static(){}[0]
+}
+
+abstract interface com.davils.kaddon.manifest.codec/ManifestCodec { // com.davils.kaddon.manifest.codec/ManifestCodec|null[0]
+    abstract fun decode(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.manifest/AddonManifest, com.davils.kaddon.manifest.codec/ManifestFailure> // com.davils.kaddon.manifest.codec/ManifestCodec.decode|decode(kotlinx.io.bytestring.ByteString){}[0]
+    abstract fun encode(com.davils.kaddon.manifest/AddonManifest): kotlinx.io.bytestring/ByteString // com.davils.kaddon.manifest.codec/ManifestCodec.encode|encode(com.davils.kaddon.manifest.AddonManifest){}[0]
+}
+
+sealed interface com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure|null[0]
+    final class Invalid : com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid|null[0]
+        final val report // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid.report|{}report[0]
+            final fun <get-report>(): com.davils.kore.core.validation.report/ValidationReport // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid.report.<get-report>|<get-report>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.codec/ManifestFailure.Invalid.toString|toString(){}[0]
+    }
+
+    final class Malformed : com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed|null[0]
+        final val at // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.at|{}at[0]
+            final fun <get-at>(): kotlin/String // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.at.<get-at>|<get-at>(){}[0]
+        final val reason // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.reason|{}reason[0]
+            final fun <get-reason>(): com.davils.kaddon.manifest.codec/MalformedReason // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.toString|toString(){}[0]
+    }
+
+    final class TooLarge : com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure.TooLarge|null[0]
+        final val size // com.davils.kaddon.manifest.codec/ManifestFailure.TooLarge.size|{}size[0]
+            final fun <get-size>(): kotlin/Int // com.davils.kaddon.manifest.codec/ManifestFailure.TooLarge.size.<get-size>|<get-size>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.codec/ManifestFailure.TooLarge.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.codec/ManifestFailure.TooLarge.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.codec/ManifestFailure.TooLarge.toString|toString(){}[0]
+    }
+
+    final class UnsupportedSchema : com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure.UnsupportedSchema|null[0]
+        final val schema // com.davils.kaddon.manifest.codec/ManifestFailure.UnsupportedSchema.schema|{}schema[0]
+            final fun <get-schema>(): kotlin/Long // com.davils.kaddon.manifest.codec/ManifestFailure.UnsupportedSchema.schema.<get-schema>|<get-schema>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.manifest.codec/ManifestFailure.UnsupportedSchema.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.manifest.codec/ManifestFailure.UnsupportedSchema.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.manifest.codec/ManifestFailure.UnsupportedSchema.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kaddon.manifest.codec/JsonManifestCodec : com.davils.kaddon.manifest.codec/ManifestCodec { // com.davils.kaddon.manifest.codec/JsonManifestCodec|null[0]
+    constructor <init>() // com.davils.kaddon.manifest.codec/JsonManifestCodec.<init>|<init>(){}[0]
+
+    final fun decode(kotlinx.io.bytestring/ByteString): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.manifest/AddonManifest, com.davils.kaddon.manifest.codec/ManifestFailure> // com.davils.kaddon.manifest.codec/JsonManifestCodec.decode|decode(kotlinx.io.bytestring.ByteString){}[0]
+    final fun encode(com.davils.kaddon.manifest/AddonManifest): kotlinx.io.bytestring/ByteString // com.davils.kaddon.manifest.codec/JsonManifestCodec.encode|encode(com.davils.kaddon.manifest.AddonManifest){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.manifest.codec/JsonManifestCodec.toString|toString(){}[0]
 }
 
 final class com.davils.kaddon.manifest/AddonManifest : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.manifest/AddonManifest|null[0]

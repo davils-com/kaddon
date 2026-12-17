@@ -34,6 +34,11 @@ kreate {
                 note = "Addon ids, names of pipelines, phases and extension points and every failure text are shown " +
                     "through SafeText."
             }
+
+            rfc(8259) {
+                note = "JSON: the manifest of an addon, read with the strict parser of krypt-jose and written as " +
+                    "canonical JSON by kaddon-manifest."
+            }
         }
     }
 }

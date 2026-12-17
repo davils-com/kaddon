@@ -119,3 +119,58 @@ public final class com/davils/kaddon/manifest/ViolationCodes {
 	public final fun getTOO_MANY_ENTRIES-J_S2PC0 ()Ljava/lang/String;
 }
 
+public final class com/davils/kaddon/manifest/codec/JsonManifestCodec : com/davils/kaddon/manifest/codec/ManifestCodec {
+	public fun <init> ()V
+	public fun decode (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kore/core/outcome/Outcome;
+	public fun encode (Lcom/davils/kaddon/manifest/AddonManifest;)Lkotlinx/io/bytestring/ByteString;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/codec/MalformedReason : java/lang/Enum {
+	public static final field MissingMember Lcom/davils/kaddon/manifest/codec/MalformedReason;
+	public static final field OverLimit Lcom/davils/kaddon/manifest/codec/MalformedReason;
+	public static final field Syntax Lcom/davils/kaddon/manifest/codec/MalformedReason;
+	public static final field UnknownMember Lcom/davils/kaddon/manifest/codec/MalformedReason;
+	public static final field WrongType Lcom/davils/kaddon/manifest/codec/MalformedReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/manifest/codec/MalformedReason;
+	public static fun values ()[Lcom/davils/kaddon/manifest/codec/MalformedReason;
+}
+
+public abstract interface class com/davils/kaddon/manifest/codec/ManifestCodec {
+	public abstract fun decode (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kore/core/outcome/Outcome;
+	public abstract fun encode (Lcom/davils/kaddon/manifest/AddonManifest;)Lkotlinx/io/bytestring/ByteString;
+}
+
+public abstract interface class com/davils/kaddon/manifest/codec/ManifestFailure {
+}
+
+public final class com/davils/kaddon/manifest/codec/ManifestFailure$Invalid : com/davils/kaddon/manifest/codec/ManifestFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReport ()Lcom/davils/kore/core/validation/report/ValidationReport;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/codec/ManifestFailure$Malformed : com/davils/kaddon/manifest/codec/ManifestFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAt ()Ljava/lang/String;
+	public final fun getReason ()Lcom/davils/kaddon/manifest/codec/MalformedReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/codec/ManifestFailure$TooLarge : com/davils/kaddon/manifest/codec/ManifestFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSize ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/manifest/codec/ManifestFailure$UnsupportedSchema : com/davils/kaddon/manifest/codec/ManifestFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSchema ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

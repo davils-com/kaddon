@@ -30,8 +30,8 @@ check:
       - ":kaddon-loader:clean"
       - ":kaddon-remote:clean"
       - ":kaddon-testing:clean"
-      - ":kaddon-process-agent:clean"
-      - ":kaddon-process:clean"
+      - ":kaddon-process:kaddon-process-client:clean"
+      - ":kaddon-process:kaddon-process-server:clean"
     tasks:
       - ":kaddon-core:jvmJar"
       - ":kaddon-manifest:jvmJar"
@@ -39,8 +39,8 @@ check:
       - ":kaddon-loader:jar"
       - ":kaddon-remote:jvmJar"
       - ":kaddon-testing:jvmJar"
-      - ":kaddon-process-agent:jar"
-      - ":kaddon-process:jar"
+      - ":kaddon-process:kaddon-process-client:jar"
+      - ":kaddon-process:kaddon-process-server:jar"
     artifacts:
       - "kaddon-core/build/libs/*.jar"
       - "kaddon-manifest/build/libs/*.jar"
@@ -48,8 +48,8 @@ check:
       - "kaddon-loader/build/libs/*.jar"
       - "kaddon-remote/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.jar"
-      - "kaddon-process-agent/build/libs/*.jar"
-      - "kaddon-process/build/libs/*.jar"
+      - "kaddon-process/kaddon-process-client/build/libs/*.jar"
+      - "kaddon-process/kaddon-process-server/build/libs/*.jar"
 
 policy:
   # Kaddon builds for the native targets of every operating system, so develop, main and a tag run on Windows and on
@@ -86,8 +86,8 @@ publish:
     - ":kaddon-loader:publishAllPublicationsToDavilsRepository"
     - ":kaddon-remote:publishAllPublicationsToDavilsRepository"
     - ":kaddon-testing:publishAllPublicationsToDavilsRepository"
-    - ":kaddon-process-agent:publishAllPublicationsToDavilsRepository"
-    - ":kaddon-process:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-process:kaddon-process-client:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-process:kaddon-process-server:publishAllPublicationsToDavilsRepository"
     - ":kaddon-bom:publishAllPublicationsToDavilsRepository"
 
 snapshot:
@@ -177,12 +177,12 @@ release:
       - path: com/davils/kaddon-testing
         artifact: kaddon-testing
         task: ":kaddon-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
-      - path: com/davils/kaddon-process-agent
-        artifact: kaddon-process-agent
-        task: ":kaddon-process-agent:publishMavenPublicationToDavilsRepository"
-      - path: com/davils/kaddon-process
-        artifact: kaddon-process
-        task: ":kaddon-process:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kaddon-process-client
+        artifact: kaddon-process-client
+        task: ":kaddon-process:kaddon-process-client:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kaddon-process-server
+        artifact: kaddon-process-server
+        task: ":kaddon-process:kaddon-process-server:publishMavenPublicationToDavilsRepository"
       - path: com/davils/kaddon-bom
         artifact: kaddon-bom
         task: ":kaddon-bom:publishMavenPublicationToDavilsRepository"
@@ -198,8 +198,8 @@ release:
       - "kaddon-remote/build/libs/*.klib"
       - "kaddon-testing/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.klib"
-      - "kaddon-process-agent/build/libs/*.jar"
-      - "kaddon-process/build/libs/*.jar"
+      - "kaddon-process/kaddon-process-client/build/libs/*.jar"
+      - "kaddon-process/kaddon-process-server/build/libs/*.jar"
   github-release:
     enabled: false
 

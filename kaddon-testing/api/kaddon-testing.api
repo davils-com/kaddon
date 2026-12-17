@@ -1,0 +1,101 @@
+public final class com/davils/kaddon/testing/HostsKt {
+	public static final fun testHost (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/core/Host;
+	public static synthetic fun testHost$default (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/core/Host;
+}
+
+public final class com/davils/kaddon/testing/LifecyclePhase : java/lang/Enum {
+	public static final field Setup Lcom/davils/kaddon/testing/LifecyclePhase;
+	public static final field Start Lcom/davils/kaddon/testing/LifecyclePhase;
+	public static final field Started Lcom/davils/kaddon/testing/LifecyclePhase;
+	public static final field Stop Lcom/davils/kaddon/testing/LifecyclePhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/testing/LifecyclePhase;
+	public static fun values ()[Lcom/davils/kaddon/testing/LifecyclePhase;
+}
+
+public final class com/davils/kaddon/testing/LifecycleRecorder {
+	public fun <init> ()V
+	public final fun getSteps ()Ljava/util/List;
+	public final fun idsIn (Lcom/davils/kaddon/testing/LifecyclePhase;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/testing/LifecycleStep {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kaddon/testing/LifecyclePhase;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getPhase ()Lcom/davils/kaddon/testing/LifecyclePhase;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/testing/LoggedRecord {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kore/kheck/LogLevel;Lcom/davils/kore/kheck/record/LogEvent;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEvent ()Lcom/davils/kore/kheck/record/LogEvent;
+	public final fun getFields ()Ljava/util/Map;
+	public final fun getLevel ()Lcom/davils/kore/kheck/LogLevel;
+	public final fun getLogger-zmca118 ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/testing/MapSettings : com/davils/kaddon/core/addon/Settings {
+	public fun <init> (Ljava/util/Map;)V
+	public fun getKeys ()Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+	public fun value (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/testing/RecordedSpan : com/davils/kollect/core/trace/Span {
+	public fun attribute (Ljava/lang/String;Ljava/lang/String;)V
+	public fun end (Lcom/davils/kollect/core/trace/SpanOutcome;)V
+	public final fun getAttributes ()Ljava/util/Map;
+	public final fun getKind ()Lcom/davils/kollect/core/trace/SpanKind;
+	public final fun getOperation ()Ljava/lang/String;
+	public final fun getOutcome ()Lcom/davils/kollect/core/trace/SpanOutcome;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/testing/RecordersKt {
+	public static final fun recorderOf (Lkotlinx/coroutines/CoroutineScope;Lcom/davils/konfetti/core/EventBus;Lcom/davils/konfetti/core/TopicKey;)Lcom/davils/konfetti/testing/EventRecorder;
+}
+
+public final class com/davils/kaddon/testing/RecordingAddonsKt {
+	public static final fun recordingAddon (Ljava/lang/String;Lcom/davils/kaddon/testing/LifecycleRecorder;[Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public final class com/davils/kaddon/testing/RecordingLogger : com/davils/kore/kheck/Logger {
+	public fun <init> ()V
+	public fun child (Ljava/lang/String;)Lcom/davils/kore/kheck/Logger;
+	public fun emit (Lcom/davils/kore/kheck/LogLevel;Lcom/davils/kore/kheck/record/LogEvent;)V
+	public fun getName-zmca118 ()Ljava/lang/String;
+	public final fun getRecords ()Ljava/util/List;
+	public fun isEnabled (Lcom/davils/kore/kheck/LogLevel;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/testing/RecordingTracer : com/davils/kollect/core/trace/Tracer {
+	public fun <init> ()V
+	public final fun getSpans ()Ljava/util/List;
+	public fun start (Ljava/lang/String;Lcom/davils/kollect/core/trace/SpanKind;)Lcom/davils/kollect/core/trace/Span;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/testing/TestHosts {
+	public static final field INSTANCE Lcom/davils/kaddon/testing/TestHosts;
+	public static final field NAME Ljava/lang/String;
+	public final fun getINSTANCE ()Lcom/davils/kore/core/identity/UuidV7;
+	public final fun getVERSION ()Lcom/davils/kore/core/version/SemanticVersion;
+}
+
+public final class com/davils/kaddon/testing/TestManifests {
+	public static final field ENTRY Ljava/lang/String;
+	public static final field INSTANCE Lcom/davils/kaddon/testing/TestManifests;
+	public static final field VERSION Ljava/lang/String;
+	public final fun encoded (Lcom/davils/kaddon/manifest/AddonManifest;)Lkotlinx/io/bytestring/ByteString;
+	public final fun manifest (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/manifest/AddonManifest;
+	public static synthetic fun manifest$default (Lcom/davils/kaddon/testing/TestManifests;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/manifest/AddonManifest;
+}
+

@@ -1,0 +1,135 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kaddon-testing>
+final enum class com.davils.kaddon.testing/LifecyclePhase : kotlin/Enum<com.davils.kaddon.testing/LifecyclePhase> { // com.davils.kaddon.testing/LifecyclePhase|null[0]
+    enum entry Setup // com.davils.kaddon.testing/LifecyclePhase.Setup|null[0]
+    enum entry Start // com.davils.kaddon.testing/LifecyclePhase.Start|null[0]
+    enum entry Started // com.davils.kaddon.testing/LifecyclePhase.Started|null[0]
+    enum entry Stop // com.davils.kaddon.testing/LifecyclePhase.Stop|null[0]
+
+    final val entries // com.davils.kaddon.testing/LifecyclePhase.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.testing/LifecyclePhase> // com.davils.kaddon.testing/LifecyclePhase.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.testing/LifecyclePhase // com.davils.kaddon.testing/LifecyclePhase.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.testing/LifecyclePhase> // com.davils.kaddon.testing/LifecyclePhase.values|values#static(){}[0]
+}
+
+final class com.davils.kaddon.testing/LifecycleRecorder { // com.davils.kaddon.testing/LifecycleRecorder|null[0]
+    constructor <init>() // com.davils.kaddon.testing/LifecycleRecorder.<init>|<init>(){}[0]
+
+    final val steps // com.davils.kaddon.testing/LifecycleRecorder.steps|{}steps[0]
+        final fun <get-steps>(): kotlin.collections/List<com.davils.kaddon.testing/LifecycleStep> // com.davils.kaddon.testing/LifecycleRecorder.steps.<get-steps>|<get-steps>(){}[0]
+
+    final fun idsIn(com.davils.kaddon.testing/LifecyclePhase): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.testing/LifecycleRecorder.idsIn|idsIn(com.davils.kaddon.testing.LifecyclePhase){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.testing/LifecycleRecorder.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.testing/LifecycleStep { // com.davils.kaddon.testing/LifecycleStep|null[0]
+    constructor <init>(com.davils.kaddon.core.addon/AddonId, com.davils.kaddon.testing/LifecyclePhase) // com.davils.kaddon.testing/LifecycleStep.<init>|<init>(com.davils.kaddon.core.addon.AddonId;com.davils.kaddon.testing.LifecyclePhase){}[0]
+
+    final val id // com.davils.kaddon.testing/LifecycleStep.id|{}id[0]
+        final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.testing/LifecycleStep.id.<get-id>|<get-id>(){}[0]
+    final val phase // com.davils.kaddon.testing/LifecycleStep.phase|{}phase[0]
+        final fun <get-phase>(): com.davils.kaddon.testing/LifecyclePhase // com.davils.kaddon.testing/LifecycleStep.phase.<get-phase>|<get-phase>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.testing/LifecycleStep.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.testing/LifecycleStep.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.testing/LifecycleStep.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.testing/LoggedRecord { // com.davils.kaddon.testing/LoggedRecord|null[0]
+    constructor <init>(com.davils.kore.kheck/LoggerName, com.davils.kore.kheck/LogLevel, com.davils.kore.kheck.record/LogEvent) // com.davils.kaddon.testing/LoggedRecord.<init>|<init>(com.davils.kore.kheck.LoggerName;com.davils.kore.kheck.LogLevel;com.davils.kore.kheck.record.LogEvent){}[0]
+
+    final val event // com.davils.kaddon.testing/LoggedRecord.event|{}event[0]
+        final fun <get-event>(): com.davils.kore.kheck.record/LogEvent // com.davils.kaddon.testing/LoggedRecord.event.<get-event>|<get-event>(){}[0]
+    final val fields // com.davils.kaddon.testing/LoggedRecord.fields|{}fields[0]
+        final fun <get-fields>(): kotlin.collections/Map<kotlin/String, com.davils.kore.kheck.record/LogValue> // com.davils.kaddon.testing/LoggedRecord.fields.<get-fields>|<get-fields>(){}[0]
+    final val level // com.davils.kaddon.testing/LoggedRecord.level|{}level[0]
+        final fun <get-level>(): com.davils.kore.kheck/LogLevel // com.davils.kaddon.testing/LoggedRecord.level.<get-level>|<get-level>(){}[0]
+    final val logger // com.davils.kaddon.testing/LoggedRecord.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/LoggerName // com.davils.kaddon.testing/LoggedRecord.logger.<get-logger>|<get-logger>(){}[0]
+    final val message // com.davils.kaddon.testing/LoggedRecord.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.davils.kaddon.testing/LoggedRecord.message.<get-message>|<get-message>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.testing/LoggedRecord.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.testing/LoggedRecord.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.testing/LoggedRecord.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.testing/MapSettings : com.davils.kaddon.core.addon/Settings { // com.davils.kaddon.testing/MapSettings|null[0]
+    constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/String>) // com.davils.kaddon.testing/MapSettings.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final val keys // com.davils.kaddon.testing/MapSettings.keys|{}keys[0]
+        final fun <get-keys>(): kotlin.collections/Set<kotlin/String> // com.davils.kaddon.testing/MapSettings.keys.<get-keys>|<get-keys>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.testing/MapSettings.toString|toString(){}[0]
+    final fun value(kotlin/String): kotlin/String? // com.davils.kaddon.testing/MapSettings.value|value(kotlin.String){}[0]
+}
+
+final class com.davils.kaddon.testing/RecordedSpan : com.davils.kollect.core.trace/Span { // com.davils.kaddon.testing/RecordedSpan|null[0]
+    final val attributes // com.davils.kaddon.testing/RecordedSpan.attributes|{}attributes[0]
+        final fun <get-attributes>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kaddon.testing/RecordedSpan.attributes.<get-attributes>|<get-attributes>(){}[0]
+    final val kind // com.davils.kaddon.testing/RecordedSpan.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kollect.core.trace/SpanKind // com.davils.kaddon.testing/RecordedSpan.kind.<get-kind>|<get-kind>(){}[0]
+    final val operation // com.davils.kaddon.testing/RecordedSpan.operation|{}operation[0]
+        final fun <get-operation>(): kotlin/String // com.davils.kaddon.testing/RecordedSpan.operation.<get-operation>|<get-operation>(){}[0]
+    final val outcome // com.davils.kaddon.testing/RecordedSpan.outcome|{}outcome[0]
+        final fun <get-outcome>(): com.davils.kollect.core.trace/SpanOutcome? // com.davils.kaddon.testing/RecordedSpan.outcome.<get-outcome>|<get-outcome>(){}[0]
+
+    final fun attribute(kotlin/String, kotlin/String) // com.davils.kaddon.testing/RecordedSpan.attribute|attribute(kotlin.String;kotlin.String){}[0]
+    final fun end(com.davils.kollect.core.trace/SpanOutcome) // com.davils.kaddon.testing/RecordedSpan.end|end(com.davils.kollect.core.trace.SpanOutcome){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.testing/RecordedSpan.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.testing/RecordingLogger : com.davils.kore.kheck/Logger { // com.davils.kaddon.testing/RecordingLogger|null[0]
+    constructor <init>() // com.davils.kaddon.testing/RecordingLogger.<init>|<init>(){}[0]
+
+    final val name // com.davils.kaddon.testing/RecordingLogger.name|{}name[0]
+        final fun <get-name>(): com.davils.kore.kheck/LoggerName // com.davils.kaddon.testing/RecordingLogger.name.<get-name>|<get-name>(){}[0]
+    final val records // com.davils.kaddon.testing/RecordingLogger.records|{}records[0]
+        final fun <get-records>(): kotlin.collections/List<com.davils.kaddon.testing/LoggedRecord> // com.davils.kaddon.testing/RecordingLogger.records.<get-records>|<get-records>(){}[0]
+
+    final fun child(kotlin/String): com.davils.kore.kheck/Logger // com.davils.kaddon.testing/RecordingLogger.child|child(kotlin.String){}[0]
+    final fun emit(com.davils.kore.kheck/LogLevel, com.davils.kore.kheck.record/LogEvent) // com.davils.kaddon.testing/RecordingLogger.emit|emit(com.davils.kore.kheck.LogLevel;com.davils.kore.kheck.record.LogEvent){}[0]
+    final fun isEnabled(com.davils.kore.kheck/LogLevel): kotlin/Boolean // com.davils.kaddon.testing/RecordingLogger.isEnabled|isEnabled(com.davils.kore.kheck.LogLevel){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.testing/RecordingLogger.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.testing/RecordingTracer : com.davils.kollect.core.trace/Tracer { // com.davils.kaddon.testing/RecordingTracer|null[0]
+    constructor <init>() // com.davils.kaddon.testing/RecordingTracer.<init>|<init>(){}[0]
+
+    final val spans // com.davils.kaddon.testing/RecordingTracer.spans|{}spans[0]
+        final fun <get-spans>(): kotlin.collections/List<com.davils.kaddon.testing/RecordedSpan> // com.davils.kaddon.testing/RecordingTracer.spans.<get-spans>|<get-spans>(){}[0]
+
+    final fun start(kotlin/String, com.davils.kollect.core.trace/SpanKind): com.davils.kollect.core.trace/Span // com.davils.kaddon.testing/RecordingTracer.start|start(kotlin.String;com.davils.kollect.core.trace.SpanKind){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.testing/RecordingTracer.toString|toString(){}[0]
+}
+
+final object com.davils.kaddon.testing/TestHosts { // com.davils.kaddon.testing/TestHosts|null[0]
+    final const val NAME // com.davils.kaddon.testing/TestHosts.NAME|{}NAME[0]
+        final fun <get-NAME>(): kotlin/String // com.davils.kaddon.testing/TestHosts.NAME.<get-NAME>|<get-NAME>(){}[0]
+
+    final val INSTANCE // com.davils.kaddon.testing/TestHosts.INSTANCE|{}INSTANCE[0]
+        final fun <get-INSTANCE>(): com.davils.kore.core.identity/UuidV7 // com.davils.kaddon.testing/TestHosts.INSTANCE.<get-INSTANCE>|<get-INSTANCE>(){}[0]
+    final val VERSION // com.davils.kaddon.testing/TestHosts.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.testing/TestHosts.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+}
+
+final object com.davils.kaddon.testing/TestManifests { // com.davils.kaddon.testing/TestManifests|null[0]
+    final const val ENTRY // com.davils.kaddon.testing/TestManifests.ENTRY|{}ENTRY[0]
+        final fun <get-ENTRY>(): kotlin/String // com.davils.kaddon.testing/TestManifests.ENTRY.<get-ENTRY>|<get-ENTRY>(){}[0]
+    final const val VERSION // com.davils.kaddon.testing/TestManifests.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/String // com.davils.kaddon.testing/TestManifests.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+
+    final fun encoded(com.davils.kaddon.manifest/AddonManifest): kotlinx.io.bytestring/ByteString // com.davils.kaddon.testing/TestManifests.encoded|encoded(com.davils.kaddon.manifest.AddonManifest){}[0]
+    final fun manifest(kotlin/String, kotlin/String = ..., kotlin/Function1<com.davils.kaddon.manifest/ManifestBuilder, kotlin/Unit> = ...): com.davils.kaddon.manifest/AddonManifest // com.davils.kaddon.testing/TestManifests.manifest|manifest(kotlin.String;kotlin.String;kotlin.Function1<com.davils.kaddon.manifest.ManifestBuilder,kotlin.Unit>){}[0]
+}
+
+final fun <#A: com.davils.konfetti.core/Event> com.davils.kaddon.testing/recorderOf(kotlinx.coroutines/CoroutineScope, com.davils.konfetti.core/EventBus, com.davils.konfetti.core/TopicKey<#A>): com.davils.konfetti.testing/EventRecorder<#A> // com.davils.kaddon.testing/recorderOf|recorderOf(kotlinx.coroutines.CoroutineScope;com.davils.konfetti.core.EventBus;com.davils.konfetti.core.TopicKey<0:0>){0§<com.davils.konfetti.core.Event>}[0]
+final fun com.davils.kaddon.testing/recordingAddon(kotlin/String, com.davils.kaddon.testing/LifecycleRecorder, kotlin/Array<out com.davils.kaddon.core.addon/Addon<*, *, *>>...): com.davils.kaddon.core.addon/Addon<com.davils.kaddon.core.addon/UnconfiguredBuilder, com.davils.kaddon.core.addon/Unconfigured, com.davils.kaddon.testing/LifecycleRecorder> // com.davils.kaddon.testing/recordingAddon|recordingAddon(kotlin.String;com.davils.kaddon.testing.LifecycleRecorder;kotlin.Array<out|com.davils.kaddon.core.addon.Addon<*,*,*>>...){}[0]
+final fun com.davils.kaddon.testing/testHost(kotlinx.coroutines/CoroutineScope, kotlinx.coroutines/CoroutineDispatcher = ..., kotlin/Function1<com.davils.kaddon.core/HostBuilder, kotlin/Unit>): com.davils.kaddon.core/Host // com.davils.kaddon.testing/testHost|testHost(kotlinx.coroutines.CoroutineScope;kotlinx.coroutines.CoroutineDispatcher;kotlin.Function1<com.davils.kaddon.core.HostBuilder,kotlin.Unit>){}[0]

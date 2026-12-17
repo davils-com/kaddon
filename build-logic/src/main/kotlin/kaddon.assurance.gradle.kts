@@ -90,6 +90,7 @@ kreate {
                 ":",
                 ":kaddon-core",
                 ":kaddon-manifest",
+                ":kaddon-testing",
             )
         }
 

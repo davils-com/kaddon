@@ -33,3 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   missing and mistyped members, and writes canonical JSON. `DefaultResolver` selects the highest version of every addon
   that fits the host, the API and every other addon, refuses duplicates, missing and incompatible dependencies and
   cycles, cascades every refusal to the dependents and orders the selection by `requires`.
+- **Test support in `kaddon-testing`.** `testHost` creates a host with a fixed identity; `RecordingLogger`,
+  `RecordingTracer`, `recorderOf` and `MapSettings` record what a host logs, traces and publishes and hand it
+  settings; `recordingAddon` records the setup, start and stop of addons in a `LifecycleRecorder`; `TestManifests`
+  describes manifests with defaults. On the JVM, `TestArchives` builds addon archives in memory and signs them in the
+  signed JAR format with a trusted, an expired or an untrusted test signer, also partly or with a tampered entry.

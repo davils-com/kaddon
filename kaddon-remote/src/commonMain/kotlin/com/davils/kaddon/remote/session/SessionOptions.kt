@@ -32,12 +32,12 @@ import kotlin.reflect.KProperty0
  * @property timeouts how long the session waits for the other side.
  * @property maxInFlight the most calls and health checks a server waits for at once, and the most calls and health
  *   checks an addon process serves at once.
- * @property notificationBuffer the most notifications one channel buffers for its collectors, and the most log records
- *   a server buffers for their collectors.
+ * @property notificationBuffer the most notifications each collector of a channel buffers, and the most log records
+ *   each collector of the logs of a server buffers.
  * @property logRate the most log records a server takes from its addon process per second.
  * @property archiveBytes the most bytes of an archive.
  * @property replies what happens to a reply that answers no call or health check that waits.
- * @property overflow what happens to a notification whose channel buffers as many as it may.
+ * @property overflow what happens to a notification that arrives for a collector whose buffer holds as many as it may.
  * @property logger the logger of the session.
  * @property crypto the cryptography that computes the digest of an archive.
  * @since 1.0.0

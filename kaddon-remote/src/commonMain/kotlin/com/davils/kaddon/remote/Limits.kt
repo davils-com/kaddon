@@ -169,7 +169,8 @@ public object Limits {
     public const val MAX_IN_FLIGHT: Int = 1_024
 
     /**
-     * The most notifications one channel buffers for its collectors.
+     * The most notifications each collector of a channel buffers, and the most log records each collector of the logs
+     * of a server buffers.
      *
      * @since 1.0.0
      */

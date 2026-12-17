@@ -49,8 +49,8 @@ public class SessionOptionsBuilder internal constructor() : ValidatingBuilder<Se
         }
 
     /**
-     * The most notifications one channel buffers for its collectors, and the most log records a server buffers;
-     * [DEFAULT_NOTIFICATION_BUFFER] by default.
+     * The most notifications each collector of a channel buffers, and the most log records each collector of the logs
+     * of a server buffers; [DEFAULT_NOTIFICATION_BUFFER] by default.
      *
      * @since 1.0.0
      */
@@ -94,8 +94,8 @@ public class SessionOptionsBuilder internal constructor() : ValidatingBuilder<Se
         }
 
     /**
-     * What happens to a notification whose channel buffers as many as it may; [ViolationPolicy.Drop] by default,
-     * which drops the newest notification.
+     * What happens to a notification that arrives for a collector whose buffer holds as many as it may;
+     * [ViolationPolicy.Drop] by default, which drops the newest notification for that collector.
      *
      * @since 1.0.0
      */

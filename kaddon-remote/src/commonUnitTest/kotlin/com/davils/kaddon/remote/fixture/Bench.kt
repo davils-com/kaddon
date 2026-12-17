@@ -29,12 +29,15 @@ import com.davils.kaddon.testing.testHost
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.meterRegistry
 import com.davils.konfetti.testing.EventRecorder
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.withContext
 
 internal class Bench(
     val host: Host,
@@ -100,4 +103,11 @@ internal suspend fun bench(scheduler: TestCoroutineScheduler, block: suspend Ben
     } finally {
         scope.cancel()
     }
+}
+
+internal suspend fun onThreads(
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    block: suspend CoroutineScope.() -> Unit,
+) {
+    withContext(dispatcher, block)
 }

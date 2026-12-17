@@ -18,7 +18,7 @@ package com.davils.kaddon.remote.session
 
 /**
  * What a session does when the other side sends what it may send but should not: a stray reply or more notifications
- * than the buffer of a channel holds. Every other breach of the protocol always closes the session.
+ * than the buffer of a collector of a channel holds. Every other breach of the protocol always closes the session.
  *
  * @since 1.0.0
  */

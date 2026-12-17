@@ -27,6 +27,7 @@ import com.davils.kaddon.remote.fixture.TICKS
 import com.davils.kaddon.remote.fixture.bench
 import com.davils.kaddon.remote.fixture.filled
 import com.davils.kaddon.remote.fixture.hex
+import com.davils.kaddon.remote.fixture.onThreads
 import com.davils.kaddon.remote.fixture.open
 import com.davils.kaddon.remote.fixture.openServer
 import com.davils.kaddon.remote.fixture.valuesOf
@@ -41,15 +42,21 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
 
 private const val LETTERS: Int = 4
+private const val OVERFLOWING: Int = 3
+private const val ROUNDS: Int = 200
+private const val RECORDS: Int = 6
 private const val DROPPED: String = "kaddon.remote.dropped"
 private const val SERVER: String = "server"
 
@@ -79,6 +86,7 @@ class NotificationsTest : FunSpec({
             bench(testCoroutineScheduler) {
                 val (server, peer) = openServer()
                 peer.send(Notify(channel = TICKS.name, payload = filled(size = 1, value = 0x61)))
+                settle()
                 val ticks = server.notifications(TICKS)
                 val received = async(start = CoroutineStart.UNDISPATCHED) { ticks.take(1).toList() }
                 settle()
@@ -120,11 +128,17 @@ class NotificationsTest : FunSpec({
     }
 
     context("a collector that falls behind") {
-        test("loses the newest notification and keeps the session open by default") {
+        test("loses the newest notifications, keeps the session open by default and still ends") {
             bench(testCoroutineScheduler) {
                 val (server, peer) = openServer { notificationBuffer = 1 }
-                val stuck = async(start = CoroutineStart.UNDISPATCHED) {
-                    server.notifications(TICKS).collect { _ -> awaitCancellation() }
+                val gate = CompletableDeferred<Unit>()
+                val slow = async(start = CoroutineStart.UNDISPATCHED) {
+                    val ticks = server.notifications(TICKS)
+                    val gated = ticks.map { tick ->
+                        gate.await()
+                        tick
+                    }
+                    gated.toList()
                 }
                 settle()
                 repeat(LETTERS) { index ->
@@ -132,8 +146,11 @@ class NotificationsTest : FunSpec({
                     settle()
                 }
                 server.state.value shouldBe SessionState.Open
-                registry.valuesOf(DROPPED) shouldBe mapOf(listOf(TestHosts.NAME, SERVER, "overflow") to 1.0)
-                stuck.cancel()
+                registry.valuesOf(DROPPED) shouldBe mapOf(listOf(TestHosts.NAME, SERVER, "overflow") to 2.0)
+                peer.send(Bye(ByeReason.Requested))
+                settle()
+                gate.complete(Unit) shouldBe true
+                slow.await() shouldBe listOf("a", "b")
             }
         }
 
@@ -147,7 +164,7 @@ class NotificationsTest : FunSpec({
                     server.notifications(TICKS).collect { _ -> awaitCancellation() }
                 }
                 settle()
-                repeat(LETTERS) { index ->
+                repeat(OVERFLOWING) { index ->
                     peer.send(Notify(channel = TICKS.name, payload = filled(size = 1, value = 0x61 + index)))
                     settle()
                 }
@@ -176,6 +193,57 @@ class NotificationsTest : FunSpec({
                 sessions.client.log(record(index = 3))
                 logs.await() shouldBe listOf(record(index = 0), record(index = 1), record(index = 3))
                 registry.valuesOf(DROPPED) shouldBe mapOf(listOf(TestHosts.NAME, SERVER, "log") to 1.0)
+            }
+        }
+
+        test("lose the oldest records of a collector that falls behind but never the end") {
+            bench(testCoroutineScheduler) {
+                val (server, peer) = openServer { notificationBuffer = 2 }
+                val gate = CompletableDeferred<Unit>()
+                val slow = async(start = CoroutineStart.UNDISPATCHED) {
+                    val gated = server.logs.map { log ->
+                        gate.await()
+                        log
+                    }
+                    gated.toList()
+                }
+                repeat(RECORDS) { index -> peer.send(record(index)) }
+                peer.send(Bye(ByeReason.Requested))
+                settle()
+                gate.complete(Unit) shouldBe true
+                slow.await() shouldBe listOf(record(index = 0), record(index = 4), record(index = 5))
+            }
+        }
+    }
+
+    context("the close of a session") {
+        test("comes after every record and notification the session took before, every time") {
+            onThreads {
+                repeat(ROUNDS) { round ->
+                    bench(testCoroutineScheduler) {
+                        val (server, peer) = openServer()
+                        val logs = async(start = CoroutineStart.UNDISPATCHED) { server.logs.toList() }
+                        val ticks = async(start = CoroutineStart.UNDISPATCHED) {
+                            server.notifications(TICKS).toList()
+                        }
+                        peer.send(record(round))
+                        peer.send(Notify(channel = TICKS.name, payload = filled(size = 1, value = 0x61)))
+                        peer.send(Bye(ByeReason.Failed))
+                        logs.await() shouldBe listOf(record(round))
+                        ticks.await() shouldBe listOf("a")
+                    }
+                }
+            }
+        }
+
+        test("ends a collection that starts after it at once") {
+            bench(testCoroutineScheduler) {
+                val (server, peer) = openServer()
+                peer.send(Bye(ByeReason.Requested))
+                settle()
+                server.state.value shouldBe SessionState.Closed(ByeReason.Requested, isRemote = true)
+                withTimeout(1.seconds) { server.logs.toList() } shouldBe emptyList()
+                withTimeout(1.seconds) { server.notifications(TICKS).toList() } shouldBe emptyList()
             }
         }
     }

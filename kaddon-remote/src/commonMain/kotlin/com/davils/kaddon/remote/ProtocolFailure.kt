@@ -247,7 +247,7 @@ public sealed interface ProtocolFailure {
     }
 
     /**
-     * The buffer of the notifications of a channel was full while the session closes on an overflow.
+     * The buffer of a collector of the notifications of a channel was full while the session closes on an overflow.
      *
      * @property channel the channel.
      * @since 1.0.0

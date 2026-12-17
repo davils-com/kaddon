@@ -25,6 +25,7 @@ import com.davils.kaddon.remote.Role
 import com.davils.kaddon.remote.channel.NotificationChannel
 import com.davils.kaddon.remote.channel.RemoteChannel
 import com.davils.kaddon.remote.internal.Answer
+import com.davils.kaddon.remote.internal.Broadcast
 import com.davils.kaddon.remote.internal.Engine
 import com.davils.kaddon.remote.internal.Exchange
 import com.davils.kaddon.remote.internal.LogGate
@@ -33,7 +34,6 @@ import com.davils.kaddon.remote.internal.Offer
 import com.davils.kaddon.remote.internal.Pending
 import com.davils.kaddon.remote.internal.Signal
 import com.davils.kaddon.remote.internal.completed
-import com.davils.kaddon.remote.internal.until
 import com.davils.kaddon.remote.message.Bye
 import com.davils.kaddon.remote.message.ByeReason
 import com.davils.kaddon.remote.message.Call
@@ -60,9 +60,7 @@ import com.davils.krypt.core.algorithm.DigestAlgorithm
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.bytestring.ByteString
@@ -106,9 +104,9 @@ public class ServerSession internal constructor(
     private val stopped: Signal = Signal()
     private val channels: Notifications = Notifications(options.notificationBuffer)
     private val gate: LogGate = LogGate(rate = options.logRate, timeSource = host.timeSource)
-    private val records: MutableSharedFlow<Log> = MutableSharedFlow(
-        extraBufferCapacity = options.notificationBuffer,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    private val records: Broadcast<Log> = Broadcast(
+        capacity = options.notificationBuffer,
+        overflow = BufferOverflow.DROP_OLDEST,
     )
     private val engine: Engine = Engine(
         host = host,
@@ -129,14 +127,20 @@ public class ServerSession internal constructor(
 
     /**
      * The log records of the addon process, at most [SessionOptions.logRate] per second; every further record of the
-     * same second is dropped and counted. A collector that falls behind loses the oldest records beyond
-     * [SessionOptions.notificationBuffer]. Records reach only the collectors that collect when they arrive, and every
-     * collection ends when the session closes. Every text of a record comes from the addon process: show it only
-     * through `SafeText` of Kore.
+     * same second is dropped and counted.
+     *
+     * A collector takes part from the moment it starts to collect, before its first suspension, and receives every
+     * record the session takes from then on, in the order the addon process sent them. Each collector buffers at most
+     * [SessionOptions.notificationBuffer] records; when one more arrives for a collector that fell behind, its oldest
+     * buffered record is dropped, and only then. When the session closes, a collection first receives every record
+     * the session took before the close and still buffers for it, then ends; the end itself is never dropped. A
+     * collection that starts after the close ends at once.
+     *
+     * Every text of a record comes from the addon process: show it only through `SafeText` of Kore.
      *
      * @since 1.0.0
      */
-    public val logs: Flow<Log> = records.until(engine.closed)
+    public val logs: Flow<Log> = records.flow
 
     init {
         engine.start()
@@ -251,20 +255,25 @@ public class ServerSession internal constructor(
     }
 
     /**
-     * Returns the notifications of [channel]. A notification reaches only the collectors that collect when it arrives;
-     * one the codec of the channel refuses is dropped and counted. When a collector falls behind by more than
-     * [SessionOptions.notificationBuffer] notifications, [SessionOptions.overflow] decides whether the newest
-     * notification is dropped or the session closes. Every collection ends when the session closes.
+     * Returns the notifications of [channel]; one the codec of the channel refuses is dropped and counted.
+     *
+     * A collector takes part from the moment it starts to collect, before its first suspension, and receives every
+     * notification of [channel] the session takes from then on, in the order the addon process sent them. Each
+     * collector buffers at most [SessionOptions.notificationBuffer] notifications; when one more arrives for a
+     * collector whose buffer is full, that collector loses this newest notification, which is counted, and
+     * [SessionOptions.overflow] decides whether the session stays open or closes. Other collectors still receive it.
+     * When the session closes, a collection first receives every notification the session took before the close and
+     * still buffers for it, then ends; the end itself is never dropped. A collection that starts after the close ends
+     * at once.
      *
      * @param T the type of the notifications of the channel.
      * @param channel the channel.
      * @return the notifications.
      * @since 1.0.0
      */
-    public fun <T> notifications(channel: NotificationChannel<T>): Flow<T> = flow {
+    public fun <T> notifications(channel: NotificationChannel<T>): Flow<T> {
         val payloads = channels.flowOf(channel.name)
-        val values = payloads.mapNotNull { payload -> decoded(channel, payload) }
-        values.until(engine.closed).collect { value -> emit(value) }
+        return payloads.mapNotNull { payload -> decoded(channel, payload) }
     }
 
     /**
@@ -341,7 +350,7 @@ public class ServerSession internal constructor(
 
     private fun logged(log: Log) {
         if (!gate.admit()) return engine.meters.dropped(LOG)
-        val _ = records.tryEmit(log)
+        val _ = records.offer(log)
     }
 
     private fun <T> decoded(channel: NotificationChannel<T>, payload: ByteString): T? {
@@ -368,6 +377,8 @@ public class ServerSession internal constructor(
         pending.end(reason)
         val _ = started.answer.complete(Answer.Ended(reason))
         val _ = stopped.answer.complete(Answer.Ended(reason))
+        records.end()
+        channels.end()
     }
 
     private suspend fun refused(failure: ProtocolFailure, reason: ByeReason): Outcome<Nothing, ProtocolFailure> {

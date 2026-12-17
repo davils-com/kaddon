@@ -17,24 +17,28 @@
 package com.davils.kaddon.remote.internal
 
 import com.davils.kaddon.remote.channel.ChannelName
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.io.bytestring.ByteString
 
 internal class Notifications(private val buffer: Int) {
-    private val flows: MutableStateFlow<Map<ChannelName, MutableSharedFlow<ByteString>>> = MutableStateFlow(emptyMap())
+    private val broadcasts: MutableStateFlow<Map<ChannelName, Broadcast<ByteString>>> = MutableStateFlow(emptyMap())
+    private val ended: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    fun flowOf(name: ChannelName): SharedFlow<ByteString> {
-        val created = MutableSharedFlow<ByteString>(extraBufferCapacity = buffer)
-        val all = flows.updateAndGet { current -> current + (name to (current[name] ?: created)) }
-        return all.getValue(name)
+    fun flowOf(name: ChannelName): Flow<ByteString> {
+        val created = Broadcast<ByteString>(capacity = buffer, overflow = BufferOverflow.SUSPEND)
+        val all = broadcasts.updateAndGet { current -> current + (name to (current[name] ?: created)) }
+        val broadcast = all.getValue(name)
+        if (ended.value) broadcast.end()
+        return broadcast.flow
     }
 
-    fun offer(name: ChannelName, payload: ByteString): Offer {
-        val flow = flows.value[name]?.takeIf { candidate -> candidate.subscriptionCount.value > 0 }
-            ?: return Offer.Unrouted
-        return Offer.Delivered.takeIf { flow.tryEmit(payload) } ?: Offer.Full
+    fun offer(name: ChannelName, payload: ByteString): Offer = broadcasts.value[name]?.offer(payload) ?: Offer.Unrouted
+
+    fun end() {
+        ended.value = true
+        broadcasts.value.values.forEach { broadcast -> broadcast.end() }
     }
 }

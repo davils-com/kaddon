@@ -18,6 +18,7 @@ package com.davils.kaddon.core.internal
 
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.StartPhase
+import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonOrigin
@@ -114,6 +115,13 @@ internal class Lifecycle(private val environment: Environment) {
         return AddonHealth(addon = member.id, status = status ?: HealthStatus.Down, state = state)
     }
 
+    fun recover(member: Member<*, *>, context: AddonContext): Boolean {
+        if (!member.recover(context)) return false
+        val _ = environment.addonEvents.emit { AddonEvent.Recovered(environment.identity, member.id) }
+        environment.log.addonRecovered(member.id)
+        return true
+    }
+
     fun withdraw(member: Member<*, *>) {
         val withdrawn = member.withdraw() ?: return
         unregister(withdrawn.registration)
@@ -130,6 +138,7 @@ internal class Lifecycle(private val environment: Environment) {
             logger = logger,
             settings = settings,
             services = ServiceAccess(environment = environment, id = member.id, uses = member.recording.capabilities),
+            recovery = { asking -> recover(member, asking) },
         )
         val failure = timed(member, StartPhase.Start, environment.timeouts.start) {
             member.bind(environment.lookup)

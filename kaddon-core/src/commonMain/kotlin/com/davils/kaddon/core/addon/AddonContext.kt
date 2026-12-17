@@ -58,8 +58,8 @@ public interface AddonContext {
     /**
      * The scope of the addon, with a supervisor of its own below the scope of the host: every coroutine the addon
      * keeps running belongs here. A failure in it is reported to [failures], published as
-     * [AddonEvent.Failed] and marks the addon [AddonState.Failed]; it never reaches the scope of the host. The scope
-     * is cancelled once the addon stopped.
+     * [AddonEvent.Failed] and marks the addon [AddonState.Failed] until it [recovered]; it never reaches the scope of
+     * the host. The scope is cancelled once the addon stopped.
      *
      * @since 1.0.0
      */
@@ -156,4 +156,23 @@ public interface AddonContext {
      * @since 1.0.0
      */
     public val services: Services
+
+    /**
+     * Moves this addon from [AddonState.Failed] back to [AddonState.Running] once it repaired what failed in its
+     * [scope], such as a connection it lost and established again.
+     *
+     * Nothing changes and the result is `false` unless this addon is [AddonState.Failed] because a coroutine in its
+     * [scope] failed while it ran, and this context belongs to its current run. A failed start is final, and a
+     * running, stopping, stopped or unloaded addon stays as it is; no other addon is ever touched. On success the
+     * host publishes [AddonEvent.Recovered], counts the addon as running in its meters, hands its instance out
+     * through [AddonLookup.running] and [AddonLookup.isRunning] again and runs its health checks in
+     * [com.davils.kaddon.core.Host.health] instead of reporting it as degraded.
+     *
+     * The host cannot tell whether the cause of the failure is gone; an addon calls this only once it can serve
+     * again. Thread-safe: of concurrent calls for one failure, exactly one returns `true`.
+     *
+     * @return whether the addon moved from [AddonState.Failed] to [AddonState.Running].
+     * @since 1.0.0
+     */
+    public fun recovered(): Boolean
 }

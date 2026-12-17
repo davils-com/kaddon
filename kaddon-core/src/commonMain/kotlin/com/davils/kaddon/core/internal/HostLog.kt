@@ -87,6 +87,13 @@ internal class HostLog(private val root: Logger, private val identity: HostIdent
         }
     }
 
+    fun addonRecovered(id: AddonId) {
+        write(LogLevel.Info) {
+            addon(id)
+            "An addon recovered"
+        }
+    }
+
     fun interceptorFailed(pipeline: String, id: AddonId, cause: KClass<out Throwable>) {
         write(LogLevel.Warn) {
             addon(id)

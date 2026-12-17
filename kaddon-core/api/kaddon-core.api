@@ -466,6 +466,7 @@ public abstract interface class com/davils/kaddon/core/addon/AddonContext {
 	public abstract fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
 	public abstract fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public abstract fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public abstract fun recovered ()Z
 }
 
 public abstract interface class com/davils/kaddon/core/addon/AddonEntry {
@@ -493,6 +494,15 @@ public final class com/davils/kaddon/core/addon/AddonEvent$Failed : com/davils/k
 }
 
 public final class com/davils/kaddon/core/addon/AddonEvent$Loaded : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Recovered : com/davils/kaddon/core/addon/AddonEvent {
 	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getAddon-nnLEHfM ()Ljava/lang/String;

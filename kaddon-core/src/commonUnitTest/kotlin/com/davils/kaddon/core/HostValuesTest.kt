@@ -131,6 +131,7 @@ class HostValuesTest : FunSpec({
                 { host: HostIdentity, addon: AddonId -> AddonEvent.Loaded(host, addon) },
                 { host: HostIdentity, addon: AddonId -> AddonEvent.Started(host, addon) },
                 { host: HostIdentity, addon: AddonId -> AddonEvent.StartFailed(host, addon) },
+                { host: HostIdentity, addon: AddonId -> AddonEvent.Recovered(host, addon) },
                 { host: HostIdentity, addon: AddonId -> AddonEvent.Stopping(host, addon) },
                 { host: HostIdentity, addon: AddonId -> AddonEvent.Unloaded(host, addon) },
             )

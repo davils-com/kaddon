@@ -146,8 +146,8 @@ public sealed interface AddonEvent : Event {
     }
 
     /**
-     * A coroutine in the scope of the addon failed while it ran; the addon is [AddonState.Failed], and the host and
-     * the other addons keep running.
+     * A coroutine in the scope of the addon failed while it ran; the addon is [AddonState.Failed] until it
+     * [recovers][AddonContext.recovered], and the host and the other addons keep running.
      *
      * @property host the host.
      * @property addon the addon.
@@ -184,6 +184,41 @@ public sealed interface AddonEvent : Event {
          * @since 1.0.0
          */
         override fun toString(): String = "Failed(host=$host, addon=$addon, cause=${nameOf(cause)})"
+    }
+
+    /**
+     * The addon recovered from a failure while it ran through [AddonContext.recovered]; it is [AddonState.Running]
+     * again.
+     *
+     * @property host the host.
+     * @property addon the addon.
+     * @since 1.0.0
+     */
+    public class Recovered(override val host: HostIdentity, override val addon: AddonId) : AddonEvent {
+        /**
+         * Compares the host and the addon.
+         *
+         * @param other the object to compare with.
+         * @return whether [other] is the same event.
+         * @since 1.0.0
+         */
+        override fun equals(other: Any?): Boolean = other is Recovered && other.host == host && other.addon == addon
+
+        /**
+         * Hashes the host and the addon.
+         *
+         * @return the hash code.
+         * @since 1.0.0
+         */
+        override fun hashCode(): Int = listOf(host, addon).hashCode()
+
+        /**
+         * Shows the host and the addon.
+         *
+         * @return the event as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Recovered(host=$host, addon=$addon)"
     }
 
     /**

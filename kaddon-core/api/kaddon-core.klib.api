@@ -193,6 +193,8 @@ abstract interface com.davils.kaddon.core.addon/AddonContext { // com.davils.kad
         abstract fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kaddon.core.addon/AddonContext.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
     abstract val tracer // com.davils.kaddon.core.addon/AddonContext.tracer|{}tracer[0]
         abstract fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kaddon.core.addon/AddonContext.tracer.<get-tracer>|<get-tracer>(){}[0]
+
+    abstract fun recovered(): kotlin/Boolean // com.davils.kaddon.core.addon/AddonContext.recovered|recovered(){}[0]
 }
 
 abstract interface com.davils.kaddon.core.addon/AddonLookup { // com.davils.kaddon.core.addon/AddonLookup|null[0]
@@ -322,6 +324,19 @@ sealed interface com.davils.kaddon.core.addon/AddonEvent : com.davils.konfetti.c
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Loaded.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Loaded.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Loaded.toString|toString(){}[0]
+    }
+
+    final class Recovered : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.Recovered|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId) // com.davils.kaddon.core.addon/AddonEvent.Recovered.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.Recovered.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.Recovered.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.Recovered.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.Recovered.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Recovered.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Recovered.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Recovered.toString|toString(){}[0]
     }
 
     final class StartFailed : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.StartFailed|null[0]

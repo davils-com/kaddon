@@ -79,6 +79,14 @@ internal class Member<C : Validatable, I : Any>(
         return isFailed
     }
 
+    fun recover(context: AddonContext): Boolean {
+        val current = activity.load()?.context
+        if (current !== context) return false
+        val isRecovered = stateFlow.compareAndSet(expect = AddonState.Failed, update = AddonState.Running)
+        if (isRecovered) observer.load().invoke()
+        return isRecovered
+    }
+
     fun <T : Any> instanceAs(type: KClass<T>): T? = type.safeCast(instance.load())
 
     fun <D : Any> instanceOf(other: Addon<*, *, D>): D? = other.instanceOf(instance.load())

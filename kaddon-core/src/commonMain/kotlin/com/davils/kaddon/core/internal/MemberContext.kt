@@ -41,6 +41,7 @@ internal class MemberContext(
     override val logger: Logger,
     override val settings: Settings,
     override val services: Services,
+    private val recovery: (AddonContext) -> Boolean,
 ) : AddonContext {
     override val host: HostIdentity get() = environment.identity
     override val dispatcher: CoroutineDispatcher get() = environment.dispatcher
@@ -53,6 +54,8 @@ internal class MemberContext(
     override val shutdown: Shutdown get() = environment.shutdown
     override val failures: FailureHandler get() = environment.failures
     override val addons: AddonLookup get() = environment.lookup
+
+    override fun recovered(): Boolean = recovery(this)
 
     override fun toString(): String = "AddonContext($id)"
 }

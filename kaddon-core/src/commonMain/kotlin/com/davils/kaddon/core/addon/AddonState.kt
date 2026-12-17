@@ -58,7 +58,8 @@ public enum class AddonState {
     Stopped,
 
     /**
-     * Its start failed, or a coroutine in its scope failed while it ran.
+     * Its start failed, or a coroutine in its scope failed while it ran. A failed start is final; an addon that
+     * failed while it ran returns to [Running] when it calls [AddonContext.recovered].
      *
      * @since 1.0.0
      */

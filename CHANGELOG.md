@@ -15,7 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `createAddon`, with strict ids, configurations, `requires` and `optional` dependencies, settings, services behind
   capabilities and a grant policy that denies by default, timeouts and limits. A host starts its addons in the order
   of their dependencies, contains their setups, starts, stops, interceptors, health checks and listeners, gives each
-  a scope of its own whose failures reach the failure handler, and stops them through the shutdown of Knot.
+  a scope of its own whose failures reach the failure handler, and stops them through the shutdown of Knot. An addon
+  that failed while it ran and repaired what failed returns to running through `AddonContext.recovered()`, which
+  publishes `AddonEvent.Recovered` and lets the health of the host recover with it; a failed start stays final.
 - **Extension points and interceptor pipelines.** Addons declare points with a cardinality and keys and extend them,
   with a live view of the extensions, and declare pipelines in the manner of Ktor, with phases, `proceed`,
   `proceedWith` and `finish`, a failure policy, a bounded depth and leases that let an unload wait for running

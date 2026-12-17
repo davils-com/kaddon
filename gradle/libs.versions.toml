@@ -1,0 +1,56 @@
+[versions]
+# build
+kotlin = "2.5.0"
+kreate = "5.12.0"
+
+# davils
+kore = "3.4.1"
+konfetti = "2.1.1"
+kollect = "3.0.0"
+knot = "4.0.0"
+
+# kotlinx
+coroutines = "1.11.0"
+
+# classpath patches to fix vulnerabilities, read by kaddon.tool-classpaths through findVersion
+#noinspection UnusedVersionCatalogEntry
+tooling-jackson = "2.23.1"
+#noinspection UnusedVersionCatalogEntry
+tooling-bouncycastle = "1.87"
+#noinspection UnusedVersionCatalogEntry
+tooling-opentelemetry = "1.69.0"
+#noinspection UnusedVersionCatalogEntry
+tooling-guava = "33.8.0-jre"
+#noinspection UnusedVersionCatalogEntry
+tooling-lz4 = "1.16.0"
+
+[libraries]
+# kore: the foundation; kore-testing is also added to every test suite by kaddon.testing through findLibrary
+kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
+kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
+# kore-kheck: the logging API through which a host and its addons log
+kore-kheck = { module = "com.davils:kore-kheck", version.ref = "kore" }
+
+# konfetti: the event bus of a host and of its addons
+konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
+konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konfetti" }
+
+# kollect: the meters, spans and health of a host
+kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
+
+# knot: the coordinated shutdown and the failure handler of a host
+knot-shutdown = { module = "com.davils:knot-shutdown", version.ref = "knot" }
+knot-failure = { module = "com.davils:knot-failure", version.ref = "knot" }
+
+# coroutines: the scopes, jobs and flows of a host and of its addons
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+
+# actual plugins, but needed as dependencies in build-logic
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
+
+[bundles]
+build-logic = [
+    "kotlin-gradle-plugin",
+    "kreate-gradle-plugin"
+]

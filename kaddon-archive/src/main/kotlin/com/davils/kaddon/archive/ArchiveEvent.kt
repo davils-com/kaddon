@@ -1,0 +1,116 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kaddon.archive
+
+import com.davils.konfetti.core.Event
+import com.davils.konfetti.core.TopicKey
+
+private const val UNREAD: String = "none"
+
+/**
+ * What an [ArchiveReader] publishes on the event bus of the application, under [TOPIC]. An event names digests,
+ * counts and the kind of a failure, never the content of an entry.
+ *
+ * @since 1.0.0
+ */
+public sealed interface ArchiveEvent : Event {
+    /**
+     * An archive was read within the limits and its manifest decoded.
+     *
+     * @property digest the digest of the archive.
+     * @property entries the number of its entries, directories left out.
+     * @since 1.0.0
+     */
+    public class Read internal constructor(public val digest: ArchiveDigest, public val entries: Int) : ArchiveEvent {
+        /**
+         * Compares the digest and the entries.
+         *
+         * @param other the object to compare with.
+         * @return whether [other] is the same event.
+         * @since 1.0.0
+         */
+        override fun equals(other: Any?): Boolean = other is Read && other.digest == digest && other.entries == entries
+
+        /**
+         * Hashes the digest and the entries.
+         *
+         * @return the hash code.
+         * @since 1.0.0
+         */
+        override fun hashCode(): Int = listOf(digest, entries).hashCode()
+
+        /**
+         * Shows the digest and the entries.
+         *
+         * @return the event as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Read(digest=$digest, entries=$entries)"
+    }
+
+    /**
+     * An archive was refused while it was read.
+     *
+     * @property digest the digest of the archive, or `null` if its bytes were never read or too many.
+     * @property failure why.
+     * @since 1.0.0
+     */
+    public class Refused internal constructor(
+        public val digest: ArchiveDigest?,
+        public val failure: ArchiveFailure,
+    ) : ArchiveEvent {
+        /**
+         * Compares the digest and the failure.
+         *
+         * @param other the object to compare with.
+         * @return whether [other] is the same event.
+         * @since 1.0.0
+         */
+        override fun equals(other: Any?): Boolean =
+            other is Refused && other.digest == digest && other.failure == failure
+
+        /**
+         * Hashes the digest and the failure.
+         *
+         * @return the hash code.
+         * @since 1.0.0
+         */
+        override fun hashCode(): Int = listOf(digest, failure).hashCode()
+
+        /**
+         * Shows the digest and the failure.
+         *
+         * @return the event as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Refused(digest=${digest ?: UNREAD}, failure=$failure)"
+    }
+
+    /**
+     * The topic of the events of archives.
+     *
+     * @since 1.0.0
+     */
+    public companion object {
+        /**
+         * The key of the topic, `kaddon.archive`.
+         *
+         * @since 1.0.0
+         */
+        public val TOPIC: TopicKey<ArchiveEvent> = TopicKey("kaddon.archive")
+    }
+}

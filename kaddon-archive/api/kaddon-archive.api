@@ -1,0 +1,265 @@
+public final class com/davils/kaddon/archive/Archive {
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getEntries ()Ljava/util/Map;
+	public final fun getManifest ()Lcom/davils/kaddon/manifest/AddonManifest;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveDigest {
+	public static final field Companion Lcom/davils/kaddon/archive/ArchiveDigest$Companion;
+	public static final field SIZE I
+	public synthetic fun <init> (Lkotlinx/io/bytestring/ByteString;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getHex ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveDigest$Companion {
+	public final fun of (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/kaddon/archive/ArchiveDigest;
+}
+
+public abstract interface class com/davils/kaddon/archive/ArchiveEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/archive/ArchiveEvent$Companion;
+}
+
+public final class com/davils/kaddon/archive/ArchiveEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/archive/ArchiveEvent$Read : com/davils/kaddon/archive/ArchiveEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getEntries ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveEvent$Refused : com/davils/kaddon/archive/ArchiveEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getFailure ()Lcom/davils/kaddon/archive/ArchiveFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/archive/ArchiveFailure {
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$Collision : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$Duplicate : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$Encrypted : com/davils/kaddon/archive/ArchiveFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/ArchiveFailure$Encrypted;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$Faulted : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lkotlin/reflect/KClass;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$InvalidManifest : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/manifest/codec/ManifestFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$InvalidName : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public final fun getProblem ()Lcom/davils/kaddon/archive/NameProblem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$Malformed : com/davils/kaddon/archive/ArchiveFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/ArchiveFailure$Malformed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$MissingManifest : com/davils/kaddon/archive/ArchiveFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/ArchiveFailure$MissingManifest;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$Nested : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$OverLimit : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public final fun getLimit ()Lcom/davils/kaddon/archive/LimitKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveFailure$Unreadable : com/davils/kaddon/archive/ArchiveFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/archive/SourceFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveLimits : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kaddon/archive/ArchiveLimits$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArchiveBytes ()I
+	public final fun getDepth ()I
+	public final fun getEntries ()I
+	public final fun getEntryBytes ()I
+	public final fun getNameLength ()I
+	public final fun getRatio ()I
+	public final fun getTotalBytes ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/archive/ArchiveLimits$Companion {
+	public final fun getDEFAULT ()Lcom/davils/kaddon/archive/ArchiveLimits;
+}
+
+public final class com/davils/kaddon/archive/ArchiveReader : com/davils/kore/core/validation/Validatable {
+	public final fun getCodec ()Lcom/davils/kaddon/manifest/codec/ManifestCodec;
+	public final fun getLimits ()Lcom/davils/kaddon/archive/ArchiveLimits;
+	public final fun read (Lcom/davils/kaddon/archive/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/archive/ArchiveReaderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/kaddon/archive/ArchiveReader;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getCodec ()Lcom/davils/kaddon/manifest/codec/ManifestCodec;
+	public final fun getCrypto ()Lcom/davils/krypt/primitive/Crypto;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun setCodec (Lcom/davils/kaddon/manifest/codec/ManifestCodec;)V
+	public final fun setCrypto (Lcom/davils/krypt/primitive/Crypto;)V
+	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+}
+
+public abstract interface class com/davils/kaddon/archive/ArchiveSource {
+	public static final field Companion Lcom/davils/kaddon/archive/ArchiveSource$Companion;
+	public abstract fun read (ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/archive/ArchiveSource$Companion {
+	public final fun of (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kaddon/archive/ArchiveSource;
+}
+
+public final class com/davils/kaddon/archive/ArchivesKt {
+	public static final fun archiveReader (Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/archive/ArchiveReader;
+	public static synthetic fun archiveReader$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/archive/ArchiveReader;
+}
+
+public final class com/davils/kaddon/archive/LimitKind : java/lang/Enum {
+	public static final field ArchiveBytes Lcom/davils/kaddon/archive/LimitKind;
+	public static final field Depth Lcom/davils/kaddon/archive/LimitKind;
+	public static final field Entries Lcom/davils/kaddon/archive/LimitKind;
+	public static final field EntryBytes Lcom/davils/kaddon/archive/LimitKind;
+	public static final field NameLength Lcom/davils/kaddon/archive/LimitKind;
+	public static final field Ratio Lcom/davils/kaddon/archive/LimitKind;
+	public static final field TotalBytes Lcom/davils/kaddon/archive/LimitKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/archive/LimitKind;
+	public static fun values ()[Lcom/davils/kaddon/archive/LimitKind;
+}
+
+public final class com/davils/kaddon/archive/Limits {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/Limits;
+	public static final field MAX_ARCHIVE_BYTES I
+	public static final field MAX_DEPTH I
+	public static final field MAX_ENTRIES I
+	public static final field MAX_ENTRY_BYTES I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_RATIO I
+	public static final field MAX_REASON_LENGTH I
+	public static final field MAX_SHOWN_NAME_LENGTH I
+	public static final field MAX_SIGNERS I
+	public static final field MAX_TOTAL_BYTES I
+}
+
+public final class com/davils/kaddon/archive/LimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kaddon/archive/LimitsBuilder$Companion;
+	public static final field DEFAULT_ARCHIVE_BYTES I
+	public static final field DEFAULT_DEPTH I
+	public static final field DEFAULT_ENTRIES I
+	public static final field DEFAULT_ENTRY_BYTES I
+	public static final field DEFAULT_NAME_LENGTH I
+	public static final field DEFAULT_RATIO I
+	public static final field DEFAULT_TOTAL_BYTES I
+	public fun <init> ()V
+	protected fun assemble ()Lcom/davils/kaddon/archive/ArchiveLimits;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getArchiveBytes ()I
+	public final fun getDepth ()I
+	public final fun getEntries ()I
+	public final fun getEntryBytes ()I
+	public final fun getNameLength ()I
+	public final fun getRatio ()I
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getTotalBytes ()I
+	public final fun setArchiveBytes (I)V
+	public final fun setDepth (I)V
+	public final fun setEntries (I)V
+	public final fun setEntryBytes (I)V
+	public final fun setNameLength (I)V
+	public final fun setRatio (I)V
+	public final fun setTotalBytes (I)V
+}
+
+public final class com/davils/kaddon/archive/LimitsBuilder$Companion {
+}
+
+public final class com/davils/kaddon/archive/NameProblem : java/lang/Enum {
+	public static final field Absolute Lcom/davils/kaddon/archive/NameProblem;
+	public static final field Backslash Lcom/davils/kaddon/archive/NameProblem;
+	public static final field DotSegment Lcom/davils/kaddon/archive/NameProblem;
+	public static final field Empty Lcom/davils/kaddon/archive/NameProblem;
+	public static final field EmptySegment Lcom/davils/kaddon/archive/NameProblem;
+	public static final field UnsafeCharacter Lcom/davils/kaddon/archive/NameProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/archive/NameProblem;
+	public static fun values ()[Lcom/davils/kaddon/archive/NameProblem;
+}
+
+public final class com/davils/kaddon/archive/SourceFailure : java/lang/Enum {
+	public static final field Missing Lcom/davils/kaddon/archive/SourceFailure;
+	public static final field TooLarge Lcom/davils/kaddon/archive/SourceFailure;
+	public static final field Unavailable Lcom/davils/kaddon/archive/SourceFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/archive/SourceFailure;
+	public static fun values ()[Lcom/davils/kaddon/archive/SourceFailure;
+}
+
+public final class com/davils/kaddon/archive/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/ViolationCodes;
+	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
+}
+

@@ -124,10 +124,21 @@ coroutines:
     active: false
 
 standard-library:
-  # Tests keep handlers and installations open on purpose, to inspect them after the act.
+  # Tests keep handlers and installations open on purpose, to inspect them after the act. The failure handler a host
+  # creates lives as long as the host; its shutdown drains and closes it.
   MissingUseCall:
     active: true
-    excludes: *testSources
+    excludes:
+      - '**/test/**'
+      - '**/unitTest/**'
+      - '**/integrationTest/**'
+      - '**/commonUnitTest/**'
+      - '**/jvmUnitTest/**'
+      - '**/wasmJsTest/**'
+      - '**/nativeTest/**'
+      - '**/commonIntegrationTest/**'
+      - '**/jvmIntegrationTest/**'
+      - '**/core/internal/Environment.kt'
   # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
   DontDowncastCollectionTypes:
     active: true
@@ -160,6 +171,7 @@ style:
       - '**/*Failure.kt'
       - '**/*Problem.kt'
       - '**/*Verification.kt'
+      - '**/*Handle.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false
@@ -246,6 +258,10 @@ style:
 naming:
   FunctionNameMinLength:
     minimumFunctionNameLength: 2
+  # `val _ =` discards a result on purpose, such as whether an event reached a consumer; it names no property.
+  BooleanPropertyNaming:
+    active: true
+    allowedPattern: '^(is|has|are|_$)'
 
 complexity:
   MethodOverloading:
@@ -257,6 +273,13 @@ complexity:
     allowedFunctionsPerInterface: 25
     allowedFunctionsPerObject: 25
     allowedFunctionsPerEnum: 25
+  # The context of an addon is the one view an addon has of its host: identity, scope, telemetry, shutdown, lookup,
+  # settings and services; its setup is the one place it declares everything it needs and offers.
+  ComplexInterface:
+    active: true
+    excludes:
+      - '**/addon/AddonContext.kt'
+      - '**/addon/AddonSetup.kt'
   # Value types such as a parameter violation or a snippet carry many properties, each a named constructor parameter.
   LongParameterList:
     allowedFunctionParameters: 8

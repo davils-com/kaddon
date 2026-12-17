@@ -1,0 +1,151 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kaddon.core.addon
+
+import com.davils.kaddon.core.HostIdentity
+import com.davils.knot.failure.FailureHandler
+import com.davils.knot.shutdown.Shutdown
+import com.davils.kollect.core.MeterRegistry
+import com.davils.kollect.core.trace.Tracer
+import com.davils.konfetti.core.EventBus
+import com.davils.kore.core.random.Entropy
+import com.davils.kore.kheck.Logger
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlin.time.Clock
+import kotlin.time.TimeSource
+
+/**
+ * The context of a running addon: everything it may use while it starts and runs. An addon takes all it needs from
+ * here and from its dependencies, and from nowhere else; no addon reaches another one by a global, a static or a side
+ * channel.
+ *
+ * Thread-safe. Every value is shared by all addons of the host, except [id], [scope], [logger] and [settings], which
+ * belong to the addon.
+ *
+ * @since 1.0.0
+ */
+public interface AddonContext {
+    /**
+     * The identity of the host.
+     *
+     * @since 1.0.0
+     */
+    public val host: HostIdentity
+
+    /**
+     * The id of the addon.
+     *
+     * @since 1.0.0
+     */
+    public val id: AddonId
+
+    /**
+     * The scope of the addon, with a supervisor of its own below the scope of the host: every coroutine the addon
+     * keeps running belongs here. A failure in it is reported to [failures], published as
+     * [AddonEvent.Failed] and marks the addon [AddonState.Failed]; it never reaches the scope of the host. The scope
+     * is cancelled once the addon stopped.
+     *
+     * @since 1.0.0
+     */
+    public val scope: CoroutineScope
+
+    /**
+     * The dispatcher the host was given, for the work of the addon.
+     *
+     * @since 1.0.0
+     */
+    public val dispatcher: CoroutineDispatcher
+
+    /**
+     * The event bus of the host.
+     *
+     * @since 1.0.0
+     */
+    public val events: EventBus
+
+    /**
+     * The meters of the host.
+     *
+     * @since 1.0.0
+     */
+    public val meters: MeterRegistry
+
+    /**
+     * The tracer of the host.
+     *
+     * @since 1.0.0
+     */
+    public val tracer: Tracer
+
+    /**
+     * The clock of the host, for every wall-clock time.
+     *
+     * @since 1.0.0
+     */
+    public val clock: Clock
+
+    /**
+     * The time source of the host, for every duration and deadline.
+     *
+     * @since 1.0.0
+     */
+    public val timeSource: TimeSource.WithComparableMarks
+
+    /**
+     * The secure randomness of the host.
+     *
+     * @since 1.0.0
+     */
+    public val entropy: Entropy
+
+    /**
+     * The coordinated shutdown of the host. An addon declares its tasks with [AddonSetup.shutdown] instead of
+     * registering them here, so that they leave with it.
+     *
+     * @since 1.0.0
+     */
+    public val shutdown: Shutdown
+
+    /**
+     * The failure handler of the host, for failures the addon catches and wants reported.
+     *
+     * @since 1.0.0
+     */
+    public val failures: FailureHandler
+
+    /**
+     * The logger of the addon, named `kaddon.addon.<id>` below the logger of the host.
+     *
+     * @since 1.0.0
+     */
+    public val logger: Logger
+
+    /**
+     * Every addon of the host: which are there and the instance of every one that started.
+     *
+     * @since 1.0.0
+     */
+    public val addons: AddonLookup
+
+    /**
+     * The settings the application hands this addon.
+     *
+     * @since 1.0.0
+     */
+    public val settings: Settings
+}

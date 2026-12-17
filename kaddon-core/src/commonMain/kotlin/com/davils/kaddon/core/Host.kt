@@ -1,0 +1,268 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kaddon.core
+
+import com.davils.kaddon.core.addon.AddonHandle
+import com.davils.kaddon.core.addon.AddonLookup
+import com.davils.kaddon.core.internal.Environment
+import com.davils.kaddon.core.internal.Lifecycle
+import com.davils.kaddon.core.internal.Member
+import com.davils.knot.failure.FailureHandler
+import com.davils.knot.failure.failures
+import com.davils.knot.shutdown.Shutdown
+import com.davils.knot.shutdown.ShutdownReason
+import com.davils.knot.shutdown.eventBus
+import com.davils.knot.shutdown.report.ShutdownReport
+import com.davils.kollect.core.MeterRegistry
+import com.davils.konfetti.core.EventBus
+import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * A host of addons, as [kaddon] describes it.
+ *
+ * The installed addons start one after another in the order of their dependencies, each on the dispatcher of the
+ * host, within [Timeouts.start], contained and with a scope of its own whose failures stay with the addon: a coroutine
+ * of an addon that fails is reported to [failures], published as [com.davils.kaddon.core.addon.AddonEvent.Failed],
+ * logged and marks the addon failed, and the host keeps running. Once every addon started, the work every addon
+ * declared with [com.davils.kaddon.core.addon.AddonSetup.started] runs within [Timeouts.started], and the host is
+ * [HostState.Running]. When a start fails or runs out of time, every addon that already started is stopped again in
+ * the reverse order, and the host is [HostState.Failed].
+ *
+ * The coordinated [shutdown] stops the host in the phases of Knot: it announces the stop, stops every addon in the
+ * reverse order of their start, each within [Timeouts.stop], cancels their scopes, drains and closes the event bus
+ * and the failure handler the host created and finally releases the origin of every addon.
+ *
+ * Thread-safe. Every change of the addons, a start, a load, an unload, a reload and the stop of the addons, runs one
+ * after another; reading the addons never waits for a change. A callback of an addon never changes the addons of its
+ * own host directly: it launches the change in its scope instead.
+ *
+ * @since 1.0.0
+ */
+public class Host internal constructor(
+    configuration: HostConfiguration,
+    scope: CoroutineScope,
+    dispatcher: CoroutineDispatcher,
+) {
+    private val environment: Environment = Environment(configuration, scope, dispatcher)
+    private val lifecycle: Lifecycle = Lifecycle(environment)
+    private val lock: Mutex = Mutex()
+    private val stateFlow: MutableStateFlow<HostState> = MutableStateFlow(HostState.Created)
+
+    /**
+     * The identity of the host.
+     *
+     * @since 1.0.0
+     */
+    public val identity: HostIdentity = environment.identity
+
+    /**
+     * The state of the host.
+     *
+     * @since 1.0.0
+     */
+    public val state: StateFlow<HostState> = stateFlow.asStateFlow()
+
+    /**
+     * The event bus of the host: the one [TelemetryBuilder.events] names, or one the host created and closes in its
+     * shutdown.
+     *
+     * @since 1.0.0
+     */
+    public val events: EventBus = environment.events
+
+    /**
+     * The meters of the host: the registry [TelemetryBuilder.meters] names, or one of its own.
+     *
+     * @since 1.0.0
+     */
+    public val meters: MeterRegistry = environment.meters
+
+    /**
+     * The coordinated shutdown of the host: the one [HostBuilder.shutdown] names, or one of its own. The host never
+     * installs it in the process; that is left to the caller.
+     *
+     * @since 1.0.0
+     */
+    public val shutdown: Shutdown = environment.shutdown
+
+    /**
+     * The failure handler of the host, to which every failure of a coroutine of an addon is reported: the one
+     * [TelemetryBuilder.failures] names, or one the host created, which shuts the host down on a fatal failure and is
+     * drained and closed in its shutdown.
+     *
+     * @since 1.0.0
+     */
+    public val failures: FailureHandler = environment.failures
+
+    /**
+     * The addons of the host, as the addons see each other.
+     *
+     * @since 1.0.0
+     */
+    public val addons: AddonLookup = environment.lookup
+
+    /**
+     * The handles of the addons of the host, in the order they start; it changes with every load and unload.
+     *
+     * @since 1.0.0
+     */
+    public val handles: StateFlow<List<AddonHandle>> = environment.topology.handles
+
+    init {
+        val name = "kaddon.${identity.name}"
+        val registration = shutdown.register {
+            announce { task("$name.announce") { action { announce() } } }
+            stop {
+                task("$name.stop") {
+                    timeout = shutdown.configuration.gracePeriod
+                    action { retireAll() }
+                }
+            }
+            flush {
+                task("$name.finish") {
+                    timeout = shutdown.configuration.gracePeriod
+                    action { finish() }
+                }
+            }
+            if (environment.isOwningEvents) eventBus(bus = environment.events, name = "$name.events")
+            if (environment.isOwningFailures) failures(handler = environment.failures, name = "$name.failures")
+        }
+        val _ = registration.getOrThrow()
+    }
+
+    /**
+     * Starts every installed addon, as the description of this class explains.
+     *
+     * When the caller is cancelled during the start, every addon that already started is stopped again, the host is
+     * [HostState.Failed] and the cancellation is rethrown.
+     *
+     * @return success once the host runs, or why it does not.
+     * @since 1.0.0
+     */
+    public suspend fun start(): Outcome<Unit, StartFailure> = lock.withLock {
+        val refusal = refusalOf()
+        if (refusal != null) return@withLock Outcome.Failure(refusal)
+        try {
+            launch()
+        } catch (cancelled: CancellationException) {
+            withdrawAll()
+            stateFlow.value = HostState.Failed
+            throw cancelled
+        }
+    }
+
+    /**
+     * Shuts the host down through its coordinated [shutdown] and waits until the shutdown ended. A second call waits
+     * for the same shutdown.
+     *
+     * @param reason why the host stops.
+     * @return the report of the shutdown.
+     * @since 1.0.0
+     */
+    public suspend fun stop(reason: ShutdownReason = ShutdownReason.Requested()): ShutdownReport =
+        shutdown.initiate(reason)
+
+    /**
+     * Shows the identity and the state of the host.
+     *
+     * @return the host as text.
+     * @since 1.0.0
+     */
+    override fun toString(): String = "Host($identity, ${stateFlow.value})"
+
+    private fun refusalOf(): StartFailure? {
+        if (shutdown.isStarted) return StartFailure.ShuttingDown
+        val isFirst = stateFlow.compareAndSet(expect = HostState.Created, update = HostState.Starting)
+        return StartFailure.AlreadyStarted.takeUnless { isFirst }
+    }
+
+    private suspend fun launch(): Outcome<Unit, StartFailure> {
+        val mark = environment.telemetry.timeSource.markNow()
+        val members = environment.topology.members
+        val failure = members.firstNotNullOfOrNull { member -> startOf(member) } ?: afterStart(members)
+        if (failure != null) {
+            retire(isUnload = true)
+            members.asReversed().forEach { member -> lifecycle.release(member) }
+            stateFlow.value = HostState.Failed
+            val _ = environment.hostEvents.emit { HostEvent.StartFailed(identity, failure) }
+            environment.log.startFailed(failure)
+            return Outcome.Failure(failure)
+        }
+        stateFlow.value = HostState.Running
+        val ids = members.map { member -> member.id }
+        val _ = environment.hostEvents.emit { HostEvent.Started(identity, ids) }
+        environment.log.started(addons = ids.size, elapsed = mark.elapsedNow())
+        return Outcome.Success(Unit)
+    }
+
+    private suspend fun startOf(member: Member<*, *>): StartFailure? {
+        if (shutdown.isStarted) return StartFailure.ShuttingDown
+        return lifecycle.start(member)
+    }
+
+    private suspend fun afterStart(members: List<Member<*, *>>): StartFailure? =
+        members.firstNotNullOfOrNull { member -> lifecycle.started(member) }
+
+    private suspend fun retire(isUnload: Boolean) {
+        val members = environment.topology.members
+        members.asReversed().forEach { member ->
+            val activity = member.active
+            if (activity != null) {
+                val _ = lifecycle.retire(member = member, activity = activity, isUnload = isUnload)
+            }
+        }
+    }
+
+    private fun withdrawAll() {
+        val members = environment.topology.members
+        members.asReversed().forEach(lifecycle::withdraw)
+    }
+
+    private fun announce() {
+        val isRunning = stateFlow.compareAndSet(expect = HostState.Running, update = HostState.Stopping)
+        if (!isRunning) return
+        val _ = environment.hostEvents.emit { HostEvent.Stopping(identity) }
+        environment.log.stopping()
+    }
+
+    private suspend fun retireAll() {
+        lock.withLock { retire(isUnload = false) }
+    }
+
+    private suspend fun finish() {
+        lock.withLock {
+            val members = environment.topology.members
+            members.asReversed().forEach { member -> lifecycle.release(member) }
+            stateFlow.update { current -> current.takeIf { found -> found == HostState.Failed } ?: STOPPED }
+            val _ = environment.hostEvents.emit { HostEvent.Stopped(identity) }
+            environment.log.stopped()
+        }
+    }
+
+    private companion object {
+        private val STOPPED: HostState = HostState.Stopped
+    }
+}

@@ -1,3 +1,135 @@
+public final class com/davils/kaddon/core/Host {
+	public final fun getAddons ()Lcom/davils/kaddon/core/addon/AddonLookup;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getHandles ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getIdentity ()Lcom/davils/kaddon/core/HostIdentity;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun stop (Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun stop$default (Lcom/davils/kaddon/core/Host;Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/HostBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun identity (Lkotlin/jvm/functions/Function1;)V
+	public final fun install (Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun install$default (Lcom/davils/kaddon/core/HostBuilder;Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+	public final fun setShutdown (Lcom/davils/knot/shutdown/Shutdown;)V
+	public final fun settings (Lcom/davils/kaddon/core/addon/SettingsProvider;)V
+	public final fun telemetry (Lkotlin/jvm/functions/Function1;)V
+	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kaddon/core/HostConfiguration : com/davils/kore/core/validation/Validatable {
+	public final fun getAddonIds ()Ljava/util/List;
+	public final fun getIdentity ()Lcom/davils/kaddon/core/HostIdentity;
+	public final fun getLimits ()Lcom/davils/kaddon/core/HostLimits;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getSettings ()Lcom/davils/kaddon/core/addon/SettingsProvider;
+	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public final fun getTelemetry ()Lcom/davils/kaddon/core/Telemetry;
+	public final fun getTimeouts ()Lcom/davils/kaddon/core/Timeouts;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kaddon/core/HostEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/core/HostEvent$Companion;
+	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+}
+
+public final class com/davils/kaddon/core/HostEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/core/HostEvent$StartFailed : com/davils/kaddon/core/HostEvent {
+	public fun <init> (Lcom/davils/kaddon/core/HostIdentity;Lcom/davils/kaddon/core/StartFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/core/StartFailure;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/HostEvent$Started : com/davils/kaddon/core/HostEvent {
+	public fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddons ()Ljava/util/List;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/HostEvent$Stopped : com/davils/kaddon/core/HostEvent {
+	public fun <init> (Lcom/davils/kaddon/core/HostIdentity;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/HostEvent$Stopping : com/davils/kaddon/core/HostEvent {
+	public fun <init> (Lcom/davils/kaddon/core/HostIdentity;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/HostIdentity : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstance ()Lcom/davils/kore/core/identity/UuidV7;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/core/HostIdentityBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getVersion ()Lcom/davils/kore/core/version/SemanticVersion;
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setVersion (Lcom/davils/kore/core/version/SemanticVersion;)V
+}
+
+public final class com/davils/kaddon/core/HostLimits : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddons ()I
+	public final fun getExtensions ()I
+	public final fun getInterceptors ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/core/HostState : java/lang/Enum {
+	public static final field Created Lcom/davils/kaddon/core/HostState;
+	public static final field Failed Lcom/davils/kaddon/core/HostState;
+	public static final field Running Lcom/davils/kaddon/core/HostState;
+	public static final field Starting Lcom/davils/kaddon/core/HostState;
+	public static final field Stopped Lcom/davils/kaddon/core/HostState;
+	public static final field Stopping Lcom/davils/kaddon/core/HostState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/core/HostState;
+	public static fun values ()[Lcom/davils/kaddon/core/HostState;
+}
+
+public final class com/davils/kaddon/core/HostsKt {
+	public static final fun kaddon (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/core/Host;
+	public static synthetic fun kaddon$default (Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;Lcom/davils/kore/core/identity/generator/UuidGenerator;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/core/Host;
+	public static final fun run (Lcom/davils/kaddon/core/Host;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/davils/kaddon/core/Limits {
 	public static final field INSTANCE Lcom/davils/kaddon/core/Limits;
 	public static final field MAX_ADDONS I
@@ -12,6 +144,136 @@ public final class com/davils/kaddon/core/Limits {
 	public static final field MAX_PIPELINE_DEPTH I
 	public static final field MAX_SERVICES I
 	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kaddon/core/LimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kaddon/core/LimitsBuilder$Companion;
+	public static final field DEFAULT_ADDONS I
+	public static final field DEFAULT_EXTENSIONS I
+	public static final field DEFAULT_INTERCEPTORS I
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAddons ()I
+	public final fun getExtensions ()I
+	public final fun getInterceptors ()I
+	public final fun setAddons (I)V
+	public final fun setExtensions (I)V
+	public final fun setInterceptors (I)V
+}
+
+public final class com/davils/kaddon/core/LimitsBuilder$Companion {
+}
+
+public abstract interface class com/davils/kaddon/core/StartFailure {
+}
+
+public final class com/davils/kaddon/core/StartFailure$AddonFailed : com/davils/kaddon/core/StartFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getCause ()Lkotlin/reflect/KClass;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/StartFailure$AlreadyStarted : com/davils/kaddon/core/StartFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/core/StartFailure$AlreadyStarted;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/StartFailure$ShutdownRefused : com/davils/kaddon/core/StartFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/StartFailure$ShuttingDown : com/davils/kaddon/core/StartFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/core/StartFailure$ShuttingDown;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/StartFailure$TimedOut : com/davils/kaddon/core/StartFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kaddon/core/StartPhase;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getPhase ()Lcom/davils/kaddon/core/StartPhase;
+	public final fun getTimeout-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/StartPhase : java/lang/Enum {
+	public static final field Start Lcom/davils/kaddon/core/StartPhase;
+	public static final field Started Lcom/davils/kaddon/core/StartPhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/core/StartPhase;
+	public static fun values ()[Lcom/davils/kaddon/core/StartPhase;
+}
+
+public final class com/davils/kaddon/core/Telemetry : com/davils/kore/core/validation/Validatable {
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/core/TelemetryBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun setClock (Lkotlin/time/Clock;)V
+	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
+	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
+	public final fun setFailures (Lcom/davils/knot/failure/FailureHandler;)V
+	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
+	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
+	public final fun setTracer (Lcom/davils/kollect/core/trace/Tracer;)V
+}
+
+public final class com/davils/kaddon/core/Timeouts : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDrain-UwyO8pc ()J
+	public final fun getHealth-UwyO8pc ()J
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStarted-UwyO8pc ()J
+	public final fun getStop-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/core/TimeoutsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kaddon/core/TimeoutsBuilder$Companion;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getDrain-UwyO8pc ()J
+	public final fun getHealth-UwyO8pc ()J
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStarted-UwyO8pc ()J
+	public final fun getStop-UwyO8pc ()J
+	public final fun setDrain-LRDsOJo (J)V
+	public final fun setHealth-LRDsOJo (J)V
+	public final fun setStart-LRDsOJo (J)V
+	public final fun setStarted-LRDsOJo (J)V
+	public final fun setStop-LRDsOJo (J)V
+}
+
+public final class com/davils/kaddon/core/TimeoutsBuilder$Companion {
+	public final fun getDEFAULT_DRAIN-UwyO8pc ()J
+	public final fun getDEFAULT_HEALTH-UwyO8pc ()J
+	public final fun getDEFAULT_START-UwyO8pc ()J
+	public final fun getDEFAULT_STARTED-UwyO8pc ()J
+	public final fun getDEFAULT_STOP-UwyO8pc ()J
 }
 
 public final class com/davils/kaddon/core/ViolationCodes {
@@ -41,6 +303,115 @@ public final class com/davils/kaddon/core/ViolationCodes {
 	public final fun getWRONG_PIPELINE_TYPE-J_S2PC0 ()Ljava/lang/String;
 }
 
+public final class com/davils/kaddon/core/addon/Addon {
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/AddonContext {
+	public abstract fun getAddons ()Lcom/davils/kaddon/core/addon/AddonLookup;
+	public abstract fun getClock ()Lkotlin/time/Clock;
+	public abstract fun getDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public abstract fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public abstract fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public abstract fun getFailures ()Lcom/davils/knot/failure/FailureHandler;
+	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public abstract fun getId-nnLEHfM ()Ljava/lang/String;
+	public abstract fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public abstract fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public abstract fun getScope ()Lkotlinx/coroutines/CoroutineScope;
+	public abstract fun getSettings ()Lcom/davils/kaddon/core/addon/Settings;
+	public abstract fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
+	public abstract fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public abstract fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/AddonEntry {
+	public abstract fun addon ()Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/AddonEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/core/addon/AddonEvent$Companion;
+	public abstract fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Failed : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getCause ()Lkotlin/reflect/KClass;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Loaded : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$StartFailed : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Started : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Stopped : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public final fun isClean ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Stopping : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonEvent$Unloaded : com/davils/kaddon/core/addon/AddonEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/AddonHandle {
+	public final fun getId-nnLEHfM ()Ljava/lang/String;
+	public final fun getOrigin ()Lcom/davils/kaddon/core/addon/AddonOrigin;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kaddon/core/addon/AddonId : java/lang/Comparable {
 	public static final field Companion Lcom/davils/kaddon/core/addon/AddonId$Companion;
 	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/kaddon/core/addon/AddonId;
@@ -62,5 +433,95 @@ public final class com/davils/kaddon/core/addon/AddonId : java/lang/Comparable {
 public final class com/davils/kaddon/core/addon/AddonId$Companion {
 	public final fun getRULE ()Lcom/davils/kore/core/naming/NameRule;
 	public final fun parseOrNull-cSm-xL4 (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/AddonLookup {
+	public abstract fun find (Lcom/davils/kaddon/core/addon/Addon;)Ljava/lang/Object;
+	public abstract fun find-t8TA5nE (Ljava/lang/String;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public abstract fun getInstalled ()Ljava/util/List;
+	public abstract fun getRunning ()Ljava/util/List;
+	public abstract fun isRunning (Lcom/davils/kaddon/core/addon/Addon;)Z
+}
+
+public abstract interface class com/davils/kaddon/core/addon/AddonOrigin {
+	public fun enter (Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public abstract fun getDescription ()Ljava/lang/String;
+	public abstract fun release (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/core/addon/AddonOrigin$Code : com/davils/kaddon/core/addon/AddonOrigin {
+	public static final field INSTANCE Lcom/davils/kaddon/core/addon/AddonOrigin$Code;
+	public fun getDescription ()Ljava/lang/String;
+	public fun release (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/AddonSetup {
+	public abstract fun getConfiguration ()Lcom/davils/kore/core/validation/Validatable;
+	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public abstract fun getId-nnLEHfM ()Ljava/lang/String;
+	public abstract fun optional (Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Dependency;
+	public abstract fun requires (Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Dependency;
+	public abstract fun requires-t8TA5nE (Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kaddon/core/addon/Dependency;
+	public abstract fun shutdown (Lkotlin/jvm/functions/Function2;)V
+	public abstract fun start (Lkotlin/jvm/functions/Function2;)V
+	public abstract fun started (Lkotlin/jvm/functions/Function2;)V
+	public abstract fun stop (Lkotlin/jvm/functions/Function3;)V
+	public abstract fun subscribe (Lcom/davils/konfetti/core/TopicKey;Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/davils/kaddon/core/addon/AddonState : java/lang/Enum {
+	public static final field Failed Lcom/davils/kaddon/core/addon/AddonState;
+	public static final field Installed Lcom/davils/kaddon/core/addon/AddonState;
+	public static final field Running Lcom/davils/kaddon/core/addon/AddonState;
+	public static final field Starting Lcom/davils/kaddon/core/addon/AddonState;
+	public static final field Stopped Lcom/davils/kaddon/core/addon/AddonState;
+	public static final field Stopping Lcom/davils/kaddon/core/addon/AddonState;
+	public static final field Unloaded Lcom/davils/kaddon/core/addon/AddonState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/core/addon/AddonState;
+	public static fun values ()[Lcom/davils/kaddon/core/addon/AddonState;
+}
+
+public final class com/davils/kaddon/core/addon/AddonsKt {
+	public static final fun addonOf (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/core/addon/Addon;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/Dependency {
+	public abstract fun get ()Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/Settings {
+	public abstract fun getKeys ()Ljava/util/Set;
+	public abstract fun value (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/Settings$Empty : com/davils/kaddon/core/addon/Settings {
+	public static final field INSTANCE Lcom/davils/kaddon/core/addon/Settings$Empty;
+	public fun getKeys ()Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+	public fun value (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/addon/SettingsProvider {
+	public abstract fun settingsOf-UBkxet4 (Ljava/lang/String;)Lcom/davils/kaddon/core/addon/Settings;
+}
+
+public final class com/davils/kaddon/core/addon/SettingsProvider$Empty : com/davils/kaddon/core/addon/SettingsProvider {
+	public static final field INSTANCE Lcom/davils/kaddon/core/addon/SettingsProvider$Empty;
+	public fun settingsOf-UBkxet4 (Ljava/lang/String;)Lcom/davils/kaddon/core/addon/Settings;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/addon/Unconfigured : com/davils/kore/core/validation/Validatable {
+	public static final field INSTANCE Lcom/davils/kaddon/core/addon/Unconfigured;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/core/addon/UnconfiguredBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public fun <init> ()V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 }
 

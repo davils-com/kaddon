@@ -6,6 +6,608 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kaddon-core>
+final enum class com.davils.kaddon.core.addon/AddonState : kotlin/Enum<com.davils.kaddon.core.addon/AddonState> { // com.davils.kaddon.core.addon/AddonState|null[0]
+    enum entry Failed // com.davils.kaddon.core.addon/AddonState.Failed|null[0]
+    enum entry Installed // com.davils.kaddon.core.addon/AddonState.Installed|null[0]
+    enum entry Running // com.davils.kaddon.core.addon/AddonState.Running|null[0]
+    enum entry Starting // com.davils.kaddon.core.addon/AddonState.Starting|null[0]
+    enum entry Stopped // com.davils.kaddon.core.addon/AddonState.Stopped|null[0]
+    enum entry Stopping // com.davils.kaddon.core.addon/AddonState.Stopping|null[0]
+    enum entry Unloaded // com.davils.kaddon.core.addon/AddonState.Unloaded|null[0]
+
+    final val entries // com.davils.kaddon.core.addon/AddonState.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.core.addon/AddonState> // com.davils.kaddon.core.addon/AddonState.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.core.addon/AddonState // com.davils.kaddon.core.addon/AddonState.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.core.addon/AddonState> // com.davils.kaddon.core.addon/AddonState.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.core/HostState : kotlin/Enum<com.davils.kaddon.core/HostState> { // com.davils.kaddon.core/HostState|null[0]
+    enum entry Created // com.davils.kaddon.core/HostState.Created|null[0]
+    enum entry Failed // com.davils.kaddon.core/HostState.Failed|null[0]
+    enum entry Running // com.davils.kaddon.core/HostState.Running|null[0]
+    enum entry Starting // com.davils.kaddon.core/HostState.Starting|null[0]
+    enum entry Stopped // com.davils.kaddon.core/HostState.Stopped|null[0]
+    enum entry Stopping // com.davils.kaddon.core/HostState.Stopping|null[0]
+
+    final val entries // com.davils.kaddon.core/HostState.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.core/HostState> // com.davils.kaddon.core/HostState.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.core/HostState // com.davils.kaddon.core/HostState.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.core/HostState> // com.davils.kaddon.core/HostState.values|values#static(){}[0]
+}
+
+final enum class com.davils.kaddon.core/StartPhase : kotlin/Enum<com.davils.kaddon.core/StartPhase> { // com.davils.kaddon.core/StartPhase|null[0]
+    enum entry Start // com.davils.kaddon.core/StartPhase.Start|null[0]
+    enum entry Started // com.davils.kaddon.core/StartPhase.Started|null[0]
+
+    final val entries // com.davils.kaddon.core/StartPhase.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kaddon.core/StartPhase> // com.davils.kaddon.core/StartPhase.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kaddon.core/StartPhase // com.davils.kaddon.core/StartPhase.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kaddon.core/StartPhase> // com.davils.kaddon.core/StartPhase.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kaddon.core.addon/AddonEntry { // com.davils.kaddon.core.addon/AddonEntry|null[0]
+    abstract fun addon(): com.davils.kaddon.core.addon/Addon<*, *, *> // com.davils.kaddon.core.addon/AddonEntry.addon|addon(){}[0]
+}
+
+abstract fun interface com.davils.kaddon.core.addon/SettingsProvider { // com.davils.kaddon.core.addon/SettingsProvider|null[0]
+    abstract fun settingsOf(com.davils.kaddon.core.addon/AddonId): com.davils.kaddon.core.addon/Settings // com.davils.kaddon.core.addon/SettingsProvider.settingsOf|settingsOf(com.davils.kaddon.core.addon.AddonId){}[0]
+
+    final object Empty : com.davils.kaddon.core.addon/SettingsProvider { // com.davils.kaddon.core.addon/SettingsProvider.Empty|null[0]
+        final fun settingsOf(com.davils.kaddon.core.addon/AddonId): com.davils.kaddon.core.addon/Settings // com.davils.kaddon.core.addon/SettingsProvider.Empty.settingsOf|settingsOf(com.davils.kaddon.core.addon.AddonId){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/SettingsProvider.Empty.toString|toString(){}[0]
+    }
+}
+
+abstract interface <#A: com.davils.kore.core.validation/Validatable, #B: kotlin/Any> com.davils.kaddon.core.addon/AddonSetup { // com.davils.kaddon.core.addon/AddonSetup|null[0]
+    abstract val configuration // com.davils.kaddon.core.addon/AddonSetup.configuration|{}configuration[0]
+        abstract fun <get-configuration>(): #A // com.davils.kaddon.core.addon/AddonSetup.configuration.<get-configuration>|<get-configuration>(){}[0]
+    abstract val host // com.davils.kaddon.core.addon/AddonSetup.host|{}host[0]
+        abstract fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonSetup.host.<get-host>|<get-host>(){}[0]
+    abstract val id // com.davils.kaddon.core.addon/AddonSetup.id|{}id[0]
+        abstract fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonSetup.id.<get-id>|<get-id>(){}[0]
+
+    abstract fun <#A1: com.davils.konfetti.core/Event> subscribe(com.davils.konfetti.core/TopicKey<#A1>, kotlin.coroutines/SuspendFunction1<com.davils.konfetti.core/Envelope<#A1>, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.subscribe|subscribe(com.davils.konfetti.core.TopicKey<0:0>;kotlin.coroutines.SuspendFunction1<com.davils.konfetti.core.Envelope<0:0>,kotlin.Unit>){0§<com.davils.konfetti.core.Event>}[0]
+    abstract fun <#A1: kotlin/Any> optional(com.davils.kaddon.core.addon/Addon<*, *, #A1>): com.davils.kaddon.core.addon/Dependency<#A1?> // com.davils.kaddon.core.addon/AddonSetup.optional|optional(com.davils.kaddon.core.addon.Addon<*,*,0:0>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> requires(com.davils.kaddon.core.addon/Addon<*, *, #A1>): com.davils.kaddon.core.addon/Dependency<#A1> // com.davils.kaddon.core.addon/AddonSetup.requires|requires(com.davils.kaddon.core.addon.Addon<*,*,0:0>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> requires(com.davils.kaddon.core.addon/AddonId, kotlin.reflect/KClass<#A1>): com.davils.kaddon.core.addon/Dependency<#A1> // com.davils.kaddon.core.addon/AddonSetup.requires|requires(com.davils.kaddon.core.addon.AddonId;kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+    abstract fun shutdown(kotlin/Function2<com.davils.knot.shutdown/ShutdownPlanBuilder<*>, #B, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.shutdown|shutdown(kotlin.Function2<com.davils.knot.shutdown.ShutdownPlanBuilder<*>,1:1,kotlin.Unit>){}[0]
+    abstract fun start(kotlin.coroutines/SuspendFunction1<com.davils.kaddon.core.addon/AddonContext, #B>) // com.davils.kaddon.core.addon/AddonSetup.start|start(kotlin.coroutines.SuspendFunction1<com.davils.kaddon.core.addon.AddonContext,1:1>){}[0]
+    abstract fun started(kotlin.coroutines/SuspendFunction1<com.davils.kaddon.core.addon/AddonContext, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.started|started(kotlin.coroutines.SuspendFunction1<com.davils.kaddon.core.addon.AddonContext,kotlin.Unit>){}[0]
+    abstract fun stop(kotlin.coroutines/SuspendFunction2<com.davils.kaddon.core.addon/AddonContext, #B, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.stop|stop(kotlin.coroutines.SuspendFunction2<com.davils.kaddon.core.addon.AddonContext,1:1,kotlin.Unit>){}[0]
+}
+
+abstract interface <#A: out kotlin/Any?> com.davils.kaddon.core.addon/Dependency { // com.davils.kaddon.core.addon/Dependency|null[0]
+    abstract fun get(): #A // com.davils.kaddon.core.addon/Dependency.get|get(){}[0]
+}
+
+abstract interface com.davils.kaddon.core.addon/AddonContext { // com.davils.kaddon.core.addon/AddonContext|null[0]
+    abstract val addons // com.davils.kaddon.core.addon/AddonContext.addons|{}addons[0]
+        abstract fun <get-addons>(): com.davils.kaddon.core.addon/AddonLookup // com.davils.kaddon.core.addon/AddonContext.addons.<get-addons>|<get-addons>(){}[0]
+    abstract val clock // com.davils.kaddon.core.addon/AddonContext.clock|{}clock[0]
+        abstract fun <get-clock>(): kotlin.time/Clock // com.davils.kaddon.core.addon/AddonContext.clock.<get-clock>|<get-clock>(){}[0]
+    abstract val dispatcher // com.davils.kaddon.core.addon/AddonContext.dispatcher|{}dispatcher[0]
+        abstract fun <get-dispatcher>(): kotlinx.coroutines/CoroutineDispatcher // com.davils.kaddon.core.addon/AddonContext.dispatcher.<get-dispatcher>|<get-dispatcher>(){}[0]
+    abstract val entropy // com.davils.kaddon.core.addon/AddonContext.entropy|{}entropy[0]
+        abstract fun <get-entropy>(): com.davils.kore.core.random/Entropy // com.davils.kaddon.core.addon/AddonContext.entropy.<get-entropy>|<get-entropy>(){}[0]
+    abstract val events // com.davils.kaddon.core.addon/AddonContext.events|{}events[0]
+        abstract fun <get-events>(): com.davils.konfetti.core/EventBus // com.davils.kaddon.core.addon/AddonContext.events.<get-events>|<get-events>(){}[0]
+    abstract val failures // com.davils.kaddon.core.addon/AddonContext.failures|{}failures[0]
+        abstract fun <get-failures>(): com.davils.knot.failure/FailureHandler // com.davils.kaddon.core.addon/AddonContext.failures.<get-failures>|<get-failures>(){}[0]
+    abstract val host // com.davils.kaddon.core.addon/AddonContext.host|{}host[0]
+        abstract fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonContext.host.<get-host>|<get-host>(){}[0]
+    abstract val id // com.davils.kaddon.core.addon/AddonContext.id|{}id[0]
+        abstract fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonContext.id.<get-id>|<get-id>(){}[0]
+    abstract val logger // com.davils.kaddon.core.addon/AddonContext.logger|{}logger[0]
+        abstract fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kaddon.core.addon/AddonContext.logger.<get-logger>|<get-logger>(){}[0]
+    abstract val meters // com.davils.kaddon.core.addon/AddonContext.meters|{}meters[0]
+        abstract fun <get-meters>(): com.davils.kollect.core/MeterRegistry // com.davils.kaddon.core.addon/AddonContext.meters.<get-meters>|<get-meters>(){}[0]
+    abstract val scope // com.davils.kaddon.core.addon/AddonContext.scope|{}scope[0]
+        abstract fun <get-scope>(): kotlinx.coroutines/CoroutineScope // com.davils.kaddon.core.addon/AddonContext.scope.<get-scope>|<get-scope>(){}[0]
+    abstract val settings // com.davils.kaddon.core.addon/AddonContext.settings|{}settings[0]
+        abstract fun <get-settings>(): com.davils.kaddon.core.addon/Settings // com.davils.kaddon.core.addon/AddonContext.settings.<get-settings>|<get-settings>(){}[0]
+    abstract val shutdown // com.davils.kaddon.core.addon/AddonContext.shutdown|{}shutdown[0]
+        abstract fun <get-shutdown>(): com.davils.knot.shutdown/Shutdown // com.davils.kaddon.core.addon/AddonContext.shutdown.<get-shutdown>|<get-shutdown>(){}[0]
+    abstract val timeSource // com.davils.kaddon.core.addon/AddonContext.timeSource|{}timeSource[0]
+        abstract fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kaddon.core.addon/AddonContext.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+    abstract val tracer // com.davils.kaddon.core.addon/AddonContext.tracer|{}tracer[0]
+        abstract fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kaddon.core.addon/AddonContext.tracer.<get-tracer>|<get-tracer>(){}[0]
+}
+
+abstract interface com.davils.kaddon.core.addon/AddonLookup { // com.davils.kaddon.core.addon/AddonLookup|null[0]
+    abstract val installed // com.davils.kaddon.core.addon/AddonLookup.installed|{}installed[0]
+        abstract fun <get-installed>(): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.core.addon/AddonLookup.installed.<get-installed>|<get-installed>(){}[0]
+    abstract val running // com.davils.kaddon.core.addon/AddonLookup.running|{}running[0]
+        abstract fun <get-running>(): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.core.addon/AddonLookup.running.<get-running>|<get-running>(){}[0]
+
+    abstract fun <#A1: kotlin/Any> find(com.davils.kaddon.core.addon/Addon<*, *, #A1>): #A1? // com.davils.kaddon.core.addon/AddonLookup.find|find(com.davils.kaddon.core.addon.Addon<*,*,0:0>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> find(com.davils.kaddon.core.addon/AddonId, kotlin.reflect/KClass<#A1>): #A1? // com.davils.kaddon.core.addon/AddonLookup.find|find(com.davils.kaddon.core.addon.AddonId;kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+    abstract fun isRunning(com.davils.kaddon.core.addon/Addon<*, *, *>): kotlin/Boolean // com.davils.kaddon.core.addon/AddonLookup.isRunning|isRunning(com.davils.kaddon.core.addon.Addon<*,*,*>){}[0]
+}
+
+abstract interface com.davils.kaddon.core.addon/AddonOrigin { // com.davils.kaddon.core.addon/AddonOrigin|null[0]
+    abstract val description // com.davils.kaddon.core.addon/AddonOrigin.description|{}description[0]
+        abstract fun <get-description>(): kotlin/String // com.davils.kaddon.core.addon/AddonOrigin.description.<get-description>|<get-description>(){}[0]
+    open val context // com.davils.kaddon.core.addon/AddonOrigin.context|{}context[0]
+        open fun <get-context>(): kotlin.coroutines/CoroutineContext // com.davils.kaddon.core.addon/AddonOrigin.context.<get-context>|<get-context>(){}[0]
+
+    abstract suspend fun release() // com.davils.kaddon.core.addon/AddonOrigin.release|release(){}[0]
+    open fun <#A1: kotlin/Any?> enter(kotlin/Function0<#A1>): #A1 // com.davils.kaddon.core.addon/AddonOrigin.enter|enter(kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
+
+    final object Code : com.davils.kaddon.core.addon/AddonOrigin { // com.davils.kaddon.core.addon/AddonOrigin.Code|null[0]
+        final val description // com.davils.kaddon.core.addon/AddonOrigin.Code.description|{}description[0]
+            final fun <get-description>(): kotlin/String // com.davils.kaddon.core.addon/AddonOrigin.Code.description.<get-description>|<get-description>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonOrigin.Code.toString|toString(){}[0]
+        final suspend fun release() // com.davils.kaddon.core.addon/AddonOrigin.Code.release|release(){}[0]
+    }
+}
+
+abstract interface com.davils.kaddon.core.addon/Settings { // com.davils.kaddon.core.addon/Settings|null[0]
+    abstract val keys // com.davils.kaddon.core.addon/Settings.keys|{}keys[0]
+        abstract fun <get-keys>(): kotlin.collections/Set<kotlin/String> // com.davils.kaddon.core.addon/Settings.keys.<get-keys>|<get-keys>(){}[0]
+
+    abstract fun value(kotlin/String): kotlin/String? // com.davils.kaddon.core.addon/Settings.value|value(kotlin.String){}[0]
+
+    final object Empty : com.davils.kaddon.core.addon/Settings { // com.davils.kaddon.core.addon/Settings.Empty|null[0]
+        final val keys // com.davils.kaddon.core.addon/Settings.Empty.keys|{}keys[0]
+            final fun <get-keys>(): kotlin.collections/Set<kotlin/String> // com.davils.kaddon.core.addon/Settings.Empty.keys.<get-keys>|<get-keys>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/Settings.Empty.toString|toString(){}[0]
+        final fun value(kotlin/String): kotlin/String? // com.davils.kaddon.core.addon/Settings.Empty.value|value(kotlin.String){}[0]
+    }
+}
+
+sealed interface com.davils.kaddon.core.addon/AddonEvent : com.davils.konfetti.core/Event { // com.davils.kaddon.core.addon/AddonEvent|null[0]
+    abstract val addon // com.davils.kaddon.core.addon/AddonEvent.addon|{}addon[0]
+        abstract fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.addon.<get-addon>|<get-addon>(){}[0]
+    abstract val host // com.davils.kaddon.core.addon/AddonEvent.host|{}host[0]
+        abstract fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.host.<get-host>|<get-host>(){}[0]
+
+    final class Failed : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.Failed|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId, kotlin.reflect/KClass<out kotlin/Throwable>) // com.davils.kaddon.core.addon/AddonEvent.Failed.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId;kotlin.reflect.KClass<out|kotlin.Throwable>){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.Failed.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.Failed.addon.<get-addon>|<get-addon>(){}[0]
+        final val cause // com.davils.kaddon.core.addon/AddonEvent.Failed.cause|{}cause[0]
+            final fun <get-cause>(): kotlin.reflect/KClass<out kotlin/Throwable> // com.davils.kaddon.core.addon/AddonEvent.Failed.cause.<get-cause>|<get-cause>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.Failed.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.Failed.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Failed.toString|toString(){}[0]
+    }
+
+    final class Loaded : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.Loaded|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId) // com.davils.kaddon.core.addon/AddonEvent.Loaded.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.Loaded.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.Loaded.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.Loaded.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.Loaded.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Loaded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Loaded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Loaded.toString|toString(){}[0]
+    }
+
+    final class StartFailed : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.StartFailed|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId) // com.davils.kaddon.core.addon/AddonEvent.StartFailed.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.StartFailed.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.StartFailed.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.StartFailed.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.StartFailed.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.StartFailed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.StartFailed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.StartFailed.toString|toString(){}[0]
+    }
+
+    final class Started : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.Started|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId) // com.davils.kaddon.core.addon/AddonEvent.Started.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.Started.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.Started.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.Started.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.Started.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Started.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Started.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Started.toString|toString(){}[0]
+    }
+
+    final class Stopped : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.Stopped|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId, kotlin/Boolean) // com.davils.kaddon.core.addon/AddonEvent.Stopped.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId;kotlin.Boolean){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.Stopped.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.Stopped.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.Stopped.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.Stopped.host.<get-host>|<get-host>(){}[0]
+        final val isClean // com.davils.kaddon.core.addon/AddonEvent.Stopped.isClean|{}isClean[0]
+            final fun <get-isClean>(): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Stopped.isClean.<get-isClean>|<get-isClean>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Stopped.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Stopped.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Stopped.toString|toString(){}[0]
+    }
+
+    final class Stopping : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.Stopping|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId) // com.davils.kaddon.core.addon/AddonEvent.Stopping.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.Stopping.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.Stopping.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.Stopping.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.Stopping.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Stopping.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Stopping.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Stopping.toString|toString(){}[0]
+    }
+
+    final class Unloaded : com.davils.kaddon.core.addon/AddonEvent { // com.davils.kaddon.core.addon/AddonEvent.Unloaded|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId) // com.davils.kaddon.core.addon/AddonEvent.Unloaded.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId){}[0]
+
+        final val addon // com.davils.kaddon.core.addon/AddonEvent.Unloaded.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonEvent.Unloaded.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core.addon/AddonEvent.Unloaded.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core.addon/AddonEvent.Unloaded.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core.addon/AddonEvent.Unloaded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core.addon/AddonEvent.Unloaded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonEvent.Unloaded.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kaddon.core.addon/AddonEvent.Companion|null[0]
+        final val TOPIC // com.davils.kaddon.core.addon/AddonEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kaddon.core.addon/AddonEvent> // com.davils.kaddon.core.addon/AddonEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+sealed interface com.davils.kaddon.core/HostEvent : com.davils.konfetti.core/Event { // com.davils.kaddon.core/HostEvent|null[0]
+    abstract val host // com.davils.kaddon.core/HostEvent.host|{}host[0]
+        abstract fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostEvent.host.<get-host>|<get-host>(){}[0]
+
+    final class StartFailed : com.davils.kaddon.core/HostEvent { // com.davils.kaddon.core/HostEvent.StartFailed|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core/StartFailure) // com.davils.kaddon.core/HostEvent.StartFailed.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.StartFailure){}[0]
+
+        final val failure // com.davils.kaddon.core/HostEvent.StartFailed.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.kaddon.core/StartFailure // com.davils.kaddon.core/HostEvent.StartFailed.failure.<get-failure>|<get-failure>(){}[0]
+        final val host // com.davils.kaddon.core/HostEvent.StartFailed.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostEvent.StartFailed.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostEvent.StartFailed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostEvent.StartFailed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/HostEvent.StartFailed.toString|toString(){}[0]
+    }
+
+    final class Started : com.davils.kaddon.core/HostEvent { // com.davils.kaddon.core/HostEvent.Started|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, kotlin.collections/List<com.davils.kaddon.core.addon/AddonId>) // com.davils.kaddon.core/HostEvent.Started.<init>|<init>(com.davils.kaddon.core.HostIdentity;kotlin.collections.List<com.davils.kaddon.core.addon.AddonId>){}[0]
+
+        final val addons // com.davils.kaddon.core/HostEvent.Started.addons|{}addons[0]
+            final fun <get-addons>(): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.core/HostEvent.Started.addons.<get-addons>|<get-addons>(){}[0]
+        final val host // com.davils.kaddon.core/HostEvent.Started.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostEvent.Started.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostEvent.Started.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostEvent.Started.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/HostEvent.Started.toString|toString(){}[0]
+    }
+
+    final class Stopped : com.davils.kaddon.core/HostEvent { // com.davils.kaddon.core/HostEvent.Stopped|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity) // com.davils.kaddon.core/HostEvent.Stopped.<init>|<init>(com.davils.kaddon.core.HostIdentity){}[0]
+
+        final val host // com.davils.kaddon.core/HostEvent.Stopped.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostEvent.Stopped.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostEvent.Stopped.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostEvent.Stopped.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/HostEvent.Stopped.toString|toString(){}[0]
+    }
+
+    final class Stopping : com.davils.kaddon.core/HostEvent { // com.davils.kaddon.core/HostEvent.Stopping|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity) // com.davils.kaddon.core/HostEvent.Stopping.<init>|<init>(com.davils.kaddon.core.HostIdentity){}[0]
+
+        final val host // com.davils.kaddon.core/HostEvent.Stopping.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostEvent.Stopping.host.<get-host>|<get-host>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostEvent.Stopping.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostEvent.Stopping.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/HostEvent.Stopping.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kaddon.core/HostEvent.Companion|null[0]
+        final val TOPIC // com.davils.kaddon.core/HostEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kaddon.core/HostEvent> // com.davils.kaddon.core/HostEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+sealed interface com.davils.kaddon.core/StartFailure { // com.davils.kaddon.core/StartFailure|null[0]
+    final class AddonFailed : com.davils.kaddon.core/StartFailure { // com.davils.kaddon.core/StartFailure.AddonFailed|null[0]
+        constructor <init>(com.davils.kaddon.core.addon/AddonId, kotlin.reflect/KClass<out kotlin/Throwable>) // com.davils.kaddon.core/StartFailure.AddonFailed.<init>|<init>(com.davils.kaddon.core.addon.AddonId;kotlin.reflect.KClass<out|kotlin.Throwable>){}[0]
+
+        final val addon // com.davils.kaddon.core/StartFailure.AddonFailed.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core/StartFailure.AddonFailed.addon.<get-addon>|<get-addon>(){}[0]
+        final val cause // com.davils.kaddon.core/StartFailure.AddonFailed.cause|{}cause[0]
+            final fun <get-cause>(): kotlin.reflect/KClass<out kotlin/Throwable> // com.davils.kaddon.core/StartFailure.AddonFailed.cause.<get-cause>|<get-cause>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/StartFailure.AddonFailed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/StartFailure.AddonFailed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/StartFailure.AddonFailed.toString|toString(){}[0]
+    }
+
+    final class ShutdownRefused : com.davils.kaddon.core/StartFailure { // com.davils.kaddon.core/StartFailure.ShutdownRefused|null[0]
+        constructor <init>(com.davils.kaddon.core.addon/AddonId) // com.davils.kaddon.core/StartFailure.ShutdownRefused.<init>|<init>(com.davils.kaddon.core.addon.AddonId){}[0]
+
+        final val addon // com.davils.kaddon.core/StartFailure.ShutdownRefused.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core/StartFailure.ShutdownRefused.addon.<get-addon>|<get-addon>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/StartFailure.ShutdownRefused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/StartFailure.ShutdownRefused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/StartFailure.ShutdownRefused.toString|toString(){}[0]
+    }
+
+    final class TimedOut : com.davils.kaddon.core/StartFailure { // com.davils.kaddon.core/StartFailure.TimedOut|null[0]
+        constructor <init>(com.davils.kaddon.core.addon/AddonId, com.davils.kaddon.core/StartPhase, kotlin.time/Duration) // com.davils.kaddon.core/StartFailure.TimedOut.<init>|<init>(com.davils.kaddon.core.addon.AddonId;com.davils.kaddon.core.StartPhase;kotlin.time.Duration){}[0]
+
+        final val addon // com.davils.kaddon.core/StartFailure.TimedOut.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core/StartFailure.TimedOut.addon.<get-addon>|<get-addon>(){}[0]
+        final val phase // com.davils.kaddon.core/StartFailure.TimedOut.phase|{}phase[0]
+            final fun <get-phase>(): com.davils.kaddon.core/StartPhase // com.davils.kaddon.core/StartFailure.TimedOut.phase.<get-phase>|<get-phase>(){}[0]
+        final val timeout // com.davils.kaddon.core/StartFailure.TimedOut.timeout|{}timeout[0]
+            final fun <get-timeout>(): kotlin.time/Duration // com.davils.kaddon.core/StartFailure.TimedOut.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/StartFailure.TimedOut.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/StartFailure.TimedOut.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/StartFailure.TimedOut.toString|toString(){}[0]
+    }
+
+    final object AlreadyStarted : com.davils.kaddon.core/StartFailure { // com.davils.kaddon.core/StartFailure.AlreadyStarted|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/StartFailure.AlreadyStarted.toString|toString(){}[0]
+    }
+
+    final object ShuttingDown : com.davils.kaddon.core/StartFailure { // com.davils.kaddon.core/StartFailure.ShuttingDown|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/StartFailure.ShuttingDown.toString|toString(){}[0]
+    }
+}
+
+final class <#A: com.davils.kore.core.dsl/ValidatingBuilder<#B>, #B: com.davils.kore.core.validation/Validatable, #C: kotlin/Any> com.davils.kaddon.core.addon/Addon { // com.davils.kaddon.core.addon/Addon|null[0]
+    final val id // com.davils.kaddon.core.addon/Addon.id|{}id[0]
+        final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/Addon.id.<get-id>|<get-id>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.core.addon/Addon.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core.addon/AddonHandle { // com.davils.kaddon.core.addon/AddonHandle|null[0]
+    final val id // com.davils.kaddon.core.addon/AddonHandle.id|{}id[0]
+        final fun <get-id>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core.addon/AddonHandle.id.<get-id>|<get-id>(){}[0]
+    final val origin // com.davils.kaddon.core.addon/AddonHandle.origin|{}origin[0]
+        final fun <get-origin>(): com.davils.kaddon.core.addon/AddonOrigin // com.davils.kaddon.core.addon/AddonHandle.origin.<get-origin>|<get-origin>(){}[0]
+    final val state // com.davils.kaddon.core.addon/AddonHandle.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.core.addon/AddonState> // com.davils.kaddon.core.addon/AddonHandle.state.<get-state>|<get-state>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.core.addon/AddonHandle.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core.addon/UnconfiguredBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.core.addon/Unconfigured> { // com.davils.kaddon.core.addon/UnconfiguredBuilder|null[0]
+    constructor <init>() // com.davils.kaddon.core.addon/UnconfiguredBuilder.<init>|<init>(){}[0]
+}
+
+final class com.davils.kaddon.core/Host { // com.davils.kaddon.core/Host|null[0]
+    final val addons // com.davils.kaddon.core/Host.addons|{}addons[0]
+        final fun <get-addons>(): com.davils.kaddon.core.addon/AddonLookup // com.davils.kaddon.core/Host.addons.<get-addons>|<get-addons>(){}[0]
+    final val events // com.davils.kaddon.core/Host.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus // com.davils.kaddon.core/Host.events.<get-events>|<get-events>(){}[0]
+    final val failures // com.davils.kaddon.core/Host.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.knot.failure/FailureHandler // com.davils.kaddon.core/Host.failures.<get-failures>|<get-failures>(){}[0]
+    final val handles // com.davils.kaddon.core/Host.handles|{}handles[0]
+        final fun <get-handles>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<com.davils.kaddon.core.addon/AddonHandle>> // com.davils.kaddon.core/Host.handles.<get-handles>|<get-handles>(){}[0]
+    final val identity // com.davils.kaddon.core/Host.identity|{}identity[0]
+        final fun <get-identity>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/Host.identity.<get-identity>|<get-identity>(){}[0]
+    final val meters // com.davils.kaddon.core/Host.meters|{}meters[0]
+        final fun <get-meters>(): com.davils.kollect.core/MeterRegistry // com.davils.kaddon.core/Host.meters.<get-meters>|<get-meters>(){}[0]
+    final val shutdown // com.davils.kaddon.core/Host.shutdown|{}shutdown[0]
+        final fun <get-shutdown>(): com.davils.knot.shutdown/Shutdown // com.davils.kaddon.core/Host.shutdown.<get-shutdown>|<get-shutdown>(){}[0]
+    final val state // com.davils.kaddon.core/Host.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<com.davils.kaddon.core/HostState> // com.davils.kaddon.core/Host.state.<get-state>|<get-state>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kaddon.core/Host.toString|toString(){}[0]
+    final suspend fun start(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.core/StartFailure> // com.davils.kaddon.core/Host.start|start(){}[0]
+    final suspend fun stop(com.davils.knot.shutdown/ShutdownReason = ...): com.davils.knot.shutdown.report/ShutdownReport // com.davils.kaddon.core/Host.stop|stop(com.davils.knot.shutdown.ShutdownReason){}[0]
+}
+
+final class com.davils.kaddon.core/HostBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.core/HostConfiguration> { // com.davils.kaddon.core/HostBuilder|null[0]
+    final var logger // com.davils.kaddon.core/HostBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kaddon.core/HostBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.kaddon.core/HostBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
+    final var shutdown // com.davils.kaddon.core/HostBuilder.shutdown|{}shutdown[0]
+        final fun <get-shutdown>(): com.davils.knot.shutdown/Shutdown? // com.davils.kaddon.core/HostBuilder.shutdown.<get-shutdown>|<get-shutdown>(){}[0]
+        final fun <set-shutdown>(com.davils.knot.shutdown/Shutdown?) // com.davils.kaddon.core/HostBuilder.shutdown.<set-shutdown>|<set-shutdown>(com.davils.knot.shutdown.Shutdown?){}[0]
+
+    final fun <#A1: com.davils.kore.core.dsl/ValidatingBuilder<#B1>, #B1: com.davils.kore.core.validation/Validatable, #C1: kotlin/Any> install(com.davils.kaddon.core.addon/Addon<#A1, #B1, #C1>, com.davils.kaddon.core.addon/AddonOrigin = ..., kotlin/Function1<#A1, kotlin/Unit> = ...) // com.davils.kaddon.core/HostBuilder.install|install(com.davils.kaddon.core.addon.Addon<0:0,0:1,0:2>;com.davils.kaddon.core.addon.AddonOrigin;kotlin.Function1<0:0,kotlin.Unit>){0§<com.davils.kore.core.dsl.ValidatingBuilder<0:1>>;1§<com.davils.kore.core.validation.Validatable>;2§<kotlin.Any>}[0]
+    final fun identity(kotlin/Function1<com.davils.kaddon.core/HostIdentityBuilder, kotlin/Unit>) // com.davils.kaddon.core/HostBuilder.identity|identity(kotlin.Function1<com.davils.kaddon.core.HostIdentityBuilder,kotlin.Unit>){}[0]
+    final fun limits(kotlin/Function1<com.davils.kaddon.core/LimitsBuilder, kotlin/Unit>) // com.davils.kaddon.core/HostBuilder.limits|limits(kotlin.Function1<com.davils.kaddon.core.LimitsBuilder,kotlin.Unit>){}[0]
+    final fun settings(com.davils.kaddon.core.addon/SettingsProvider) // com.davils.kaddon.core/HostBuilder.settings|settings(com.davils.kaddon.core.addon.SettingsProvider){}[0]
+    final fun telemetry(kotlin/Function1<com.davils.kaddon.core/TelemetryBuilder, kotlin/Unit>) // com.davils.kaddon.core/HostBuilder.telemetry|telemetry(kotlin.Function1<com.davils.kaddon.core.TelemetryBuilder,kotlin.Unit>){}[0]
+    final fun timeouts(kotlin/Function1<com.davils.kaddon.core/TimeoutsBuilder, kotlin/Unit>) // com.davils.kaddon.core/HostBuilder.timeouts|timeouts(kotlin.Function1<com.davils.kaddon.core.TimeoutsBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kaddon.core/HostConfiguration : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.core/HostConfiguration|null[0]
+    final val addonIds // com.davils.kaddon.core/HostConfiguration.addonIds|{}addonIds[0]
+        final fun <get-addonIds>(): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.core/HostConfiguration.addonIds.<get-addonIds>|<get-addonIds>(){}[0]
+    final val identity // com.davils.kaddon.core/HostConfiguration.identity|{}identity[0]
+        final fun <get-identity>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostConfiguration.identity.<get-identity>|<get-identity>(){}[0]
+    final val limits // com.davils.kaddon.core/HostConfiguration.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.kaddon.core/HostLimits // com.davils.kaddon.core/HostConfiguration.limits.<get-limits>|<get-limits>(){}[0]
+    final val logger // com.davils.kaddon.core/HostConfiguration.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kaddon.core/HostConfiguration.logger.<get-logger>|<get-logger>(){}[0]
+    final val settings // com.davils.kaddon.core/HostConfiguration.settings|{}settings[0]
+        final fun <get-settings>(): com.davils.kaddon.core.addon/SettingsProvider // com.davils.kaddon.core/HostConfiguration.settings.<get-settings>|<get-settings>(){}[0]
+    final val shutdown // com.davils.kaddon.core/HostConfiguration.shutdown|{}shutdown[0]
+        final fun <get-shutdown>(): com.davils.knot.shutdown/Shutdown? // com.davils.kaddon.core/HostConfiguration.shutdown.<get-shutdown>|<get-shutdown>(){}[0]
+    final val telemetry // com.davils.kaddon.core/HostConfiguration.telemetry|{}telemetry[0]
+        final fun <get-telemetry>(): com.davils.kaddon.core/Telemetry // com.davils.kaddon.core/HostConfiguration.telemetry.<get-telemetry>|<get-telemetry>(){}[0]
+    final val timeouts // com.davils.kaddon.core/HostConfiguration.timeouts|{}timeouts[0]
+        final fun <get-timeouts>(): com.davils.kaddon.core/Timeouts // com.davils.kaddon.core/HostConfiguration.timeouts.<get-timeouts>|<get-timeouts>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.core/HostConfiguration.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core/HostConfiguration.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core/HostIdentity : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.core/HostIdentity|null[0]
+    final val instance // com.davils.kaddon.core/HostIdentity.instance|{}instance[0]
+        final fun <get-instance>(): com.davils.kore.core.identity/UuidV7 // com.davils.kaddon.core/HostIdentity.instance.<get-instance>|<get-instance>(){}[0]
+    final val name // com.davils.kaddon.core/HostIdentity.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kaddon.core/HostIdentity.name.<get-name>|<get-name>(){}[0]
+    final val version // com.davils.kaddon.core/HostIdentity.version|{}version[0]
+        final fun <get-version>(): com.davils.kore.core.version/SemanticVersion // com.davils.kaddon.core/HostIdentity.version.<get-version>|<get-version>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.core/HostIdentity.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostIdentity.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostIdentity.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core/HostIdentity.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core/HostIdentityBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.core/HostIdentity> { // com.davils.kaddon.core/HostIdentityBuilder|null[0]
+    final var name // com.davils.kaddon.core/HostIdentityBuilder.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kaddon.core/HostIdentityBuilder.name.<get-name>|<get-name>(){}[0]
+        final fun <set-name>(kotlin/String) // com.davils.kaddon.core/HostIdentityBuilder.name.<set-name>|<set-name>(kotlin.String){}[0]
+    final var version // com.davils.kaddon.core/HostIdentityBuilder.version|{}version[0]
+        final fun <get-version>(): com.davils.kore.core.version/SemanticVersion? // com.davils.kaddon.core/HostIdentityBuilder.version.<get-version>|<get-version>(){}[0]
+        final fun <set-version>(com.davils.kore.core.version/SemanticVersion?) // com.davils.kaddon.core/HostIdentityBuilder.version.<set-version>|<set-version>(com.davils.kore.core.version.SemanticVersion?){}[0]
+}
+
+final class com.davils.kaddon.core/HostLimits : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.core/HostLimits|null[0]
+    final val addons // com.davils.kaddon.core/HostLimits.addons|{}addons[0]
+        final fun <get-addons>(): kotlin/Int // com.davils.kaddon.core/HostLimits.addons.<get-addons>|<get-addons>(){}[0]
+    final val extensions // com.davils.kaddon.core/HostLimits.extensions|{}extensions[0]
+        final fun <get-extensions>(): kotlin/Int // com.davils.kaddon.core/HostLimits.extensions.<get-extensions>|<get-extensions>(){}[0]
+    final val interceptors // com.davils.kaddon.core/HostLimits.interceptors|{}interceptors[0]
+        final fun <get-interceptors>(): kotlin/Int // com.davils.kaddon.core/HostLimits.interceptors.<get-interceptors>|<get-interceptors>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.core/HostLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostLimits.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostLimits.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core/HostLimits.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core/LimitsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.core/HostLimits> { // com.davils.kaddon.core/LimitsBuilder|null[0]
+    final var addons // com.davils.kaddon.core/LimitsBuilder.addons|{}addons[0]
+        final fun <get-addons>(): kotlin/Int // com.davils.kaddon.core/LimitsBuilder.addons.<get-addons>|<get-addons>(){}[0]
+        final fun <set-addons>(kotlin/Int) // com.davils.kaddon.core/LimitsBuilder.addons.<set-addons>|<set-addons>(kotlin.Int){}[0]
+    final var extensions // com.davils.kaddon.core/LimitsBuilder.extensions|{}extensions[0]
+        final fun <get-extensions>(): kotlin/Int // com.davils.kaddon.core/LimitsBuilder.extensions.<get-extensions>|<get-extensions>(){}[0]
+        final fun <set-extensions>(kotlin/Int) // com.davils.kaddon.core/LimitsBuilder.extensions.<set-extensions>|<set-extensions>(kotlin.Int){}[0]
+    final var interceptors // com.davils.kaddon.core/LimitsBuilder.interceptors|{}interceptors[0]
+        final fun <get-interceptors>(): kotlin/Int // com.davils.kaddon.core/LimitsBuilder.interceptors.<get-interceptors>|<get-interceptors>(){}[0]
+        final fun <set-interceptors>(kotlin/Int) // com.davils.kaddon.core/LimitsBuilder.interceptors.<set-interceptors>|<set-interceptors>(kotlin.Int){}[0]
+
+    final object Companion { // com.davils.kaddon.core/LimitsBuilder.Companion|null[0]
+        final const val DEFAULT_ADDONS // com.davils.kaddon.core/LimitsBuilder.Companion.DEFAULT_ADDONS|{}DEFAULT_ADDONS[0]
+            final fun <get-DEFAULT_ADDONS>(): kotlin/Int // com.davils.kaddon.core/LimitsBuilder.Companion.DEFAULT_ADDONS.<get-DEFAULT_ADDONS>|<get-DEFAULT_ADDONS>(){}[0]
+        final const val DEFAULT_EXTENSIONS // com.davils.kaddon.core/LimitsBuilder.Companion.DEFAULT_EXTENSIONS|{}DEFAULT_EXTENSIONS[0]
+            final fun <get-DEFAULT_EXTENSIONS>(): kotlin/Int // com.davils.kaddon.core/LimitsBuilder.Companion.DEFAULT_EXTENSIONS.<get-DEFAULT_EXTENSIONS>|<get-DEFAULT_EXTENSIONS>(){}[0]
+        final const val DEFAULT_INTERCEPTORS // com.davils.kaddon.core/LimitsBuilder.Companion.DEFAULT_INTERCEPTORS|{}DEFAULT_INTERCEPTORS[0]
+            final fun <get-DEFAULT_INTERCEPTORS>(): kotlin/Int // com.davils.kaddon.core/LimitsBuilder.Companion.DEFAULT_INTERCEPTORS.<get-DEFAULT_INTERCEPTORS>|<get-DEFAULT_INTERCEPTORS>(){}[0]
+    }
+}
+
+final class com.davils.kaddon.core/Telemetry : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.core/Telemetry|null[0]
+    final val clock // com.davils.kaddon.core/Telemetry.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kaddon.core/Telemetry.clock.<get-clock>|<get-clock>(){}[0]
+    final val entropy // com.davils.kaddon.core/Telemetry.entropy|{}entropy[0]
+        final fun <get-entropy>(): com.davils.kore.core.random/Entropy // com.davils.kaddon.core/Telemetry.entropy.<get-entropy>|<get-entropy>(){}[0]
+    final val events // com.davils.kaddon.core/Telemetry.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kaddon.core/Telemetry.events.<get-events>|<get-events>(){}[0]
+    final val failures // com.davils.kaddon.core/Telemetry.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.knot.failure/FailureHandler? // com.davils.kaddon.core/Telemetry.failures.<get-failures>|<get-failures>(){}[0]
+    final val meters // com.davils.kaddon.core/Telemetry.meters|{}meters[0]
+        final fun <get-meters>(): com.davils.kollect.core/MeterRegistry? // com.davils.kaddon.core/Telemetry.meters.<get-meters>|<get-meters>(){}[0]
+    final val timeSource // com.davils.kaddon.core/Telemetry.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kaddon.core/Telemetry.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+    final val tracer // com.davils.kaddon.core/Telemetry.tracer|{}tracer[0]
+        final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kaddon.core/Telemetry.tracer.<get-tracer>|<get-tracer>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.core/Telemetry.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core/Telemetry.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core/TelemetryBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.core/Telemetry> { // com.davils.kaddon.core/TelemetryBuilder|null[0]
+    final var clock // com.davils.kaddon.core/TelemetryBuilder.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kaddon.core/TelemetryBuilder.clock.<get-clock>|<get-clock>(){}[0]
+        final fun <set-clock>(kotlin.time/Clock) // com.davils.kaddon.core/TelemetryBuilder.clock.<set-clock>|<set-clock>(kotlin.time.Clock){}[0]
+    final var entropy // com.davils.kaddon.core/TelemetryBuilder.entropy|{}entropy[0]
+        final fun <get-entropy>(): com.davils.kore.core.random/Entropy // com.davils.kaddon.core/TelemetryBuilder.entropy.<get-entropy>|<get-entropy>(){}[0]
+        final fun <set-entropy>(com.davils.kore.core.random/Entropy) // com.davils.kaddon.core/TelemetryBuilder.entropy.<set-entropy>|<set-entropy>(com.davils.kore.core.random.Entropy){}[0]
+    final var events // com.davils.kaddon.core/TelemetryBuilder.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kaddon.core/TelemetryBuilder.events.<get-events>|<get-events>(){}[0]
+        final fun <set-events>(com.davils.konfetti.core/EventBus?) // com.davils.kaddon.core/TelemetryBuilder.events.<set-events>|<set-events>(com.davils.konfetti.core.EventBus?){}[0]
+    final var failures // com.davils.kaddon.core/TelemetryBuilder.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.knot.failure/FailureHandler? // com.davils.kaddon.core/TelemetryBuilder.failures.<get-failures>|<get-failures>(){}[0]
+        final fun <set-failures>(com.davils.knot.failure/FailureHandler?) // com.davils.kaddon.core/TelemetryBuilder.failures.<set-failures>|<set-failures>(com.davils.knot.failure.FailureHandler?){}[0]
+    final var meters // com.davils.kaddon.core/TelemetryBuilder.meters|{}meters[0]
+        final fun <get-meters>(): com.davils.kollect.core/MeterRegistry? // com.davils.kaddon.core/TelemetryBuilder.meters.<get-meters>|<get-meters>(){}[0]
+        final fun <set-meters>(com.davils.kollect.core/MeterRegistry?) // com.davils.kaddon.core/TelemetryBuilder.meters.<set-meters>|<set-meters>(com.davils.kollect.core.MeterRegistry?){}[0]
+    final var timeSource // com.davils.kaddon.core/TelemetryBuilder.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kaddon.core/TelemetryBuilder.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+        final fun <set-timeSource>(kotlin.time/TimeSource.WithComparableMarks) // com.davils.kaddon.core/TelemetryBuilder.timeSource.<set-timeSource>|<set-timeSource>(kotlin.time.TimeSource.WithComparableMarks){}[0]
+    final var tracer // com.davils.kaddon.core/TelemetryBuilder.tracer|{}tracer[0]
+        final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kaddon.core/TelemetryBuilder.tracer.<get-tracer>|<get-tracer>(){}[0]
+        final fun <set-tracer>(com.davils.kollect.core.trace/Tracer) // com.davils.kaddon.core/TelemetryBuilder.tracer.<set-tracer>|<set-tracer>(com.davils.kollect.core.trace.Tracer){}[0]
+}
+
+final class com.davils.kaddon.core/Timeouts : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.core/Timeouts|null[0]
+    final val drain // com.davils.kaddon.core/Timeouts.drain|{}drain[0]
+        final fun <get-drain>(): kotlin.time/Duration // com.davils.kaddon.core/Timeouts.drain.<get-drain>|<get-drain>(){}[0]
+    final val health // com.davils.kaddon.core/Timeouts.health|{}health[0]
+        final fun <get-health>(): kotlin.time/Duration // com.davils.kaddon.core/Timeouts.health.<get-health>|<get-health>(){}[0]
+    final val start // com.davils.kaddon.core/Timeouts.start|{}start[0]
+        final fun <get-start>(): kotlin.time/Duration // com.davils.kaddon.core/Timeouts.start.<get-start>|<get-start>(){}[0]
+    final val started // com.davils.kaddon.core/Timeouts.started|{}started[0]
+        final fun <get-started>(): kotlin.time/Duration // com.davils.kaddon.core/Timeouts.started.<get-started>|<get-started>(){}[0]
+    final val stop // com.davils.kaddon.core/Timeouts.stop|{}stop[0]
+        final fun <get-stop>(): kotlin.time/Duration // com.davils.kaddon.core/Timeouts.stop.<get-stop>|<get-stop>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.core/Timeouts.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/Timeouts.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kaddon.core/Timeouts.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core/Timeouts.toString|toString(){}[0]
+}
+
+final class com.davils.kaddon.core/TimeoutsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kaddon.core/Timeouts> { // com.davils.kaddon.core/TimeoutsBuilder|null[0]
+    final var drain // com.davils.kaddon.core/TimeoutsBuilder.drain|{}drain[0]
+        final fun <get-drain>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.drain.<get-drain>|<get-drain>(){}[0]
+        final fun <set-drain>(kotlin.time/Duration) // com.davils.kaddon.core/TimeoutsBuilder.drain.<set-drain>|<set-drain>(kotlin.time.Duration){}[0]
+    final var health // com.davils.kaddon.core/TimeoutsBuilder.health|{}health[0]
+        final fun <get-health>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.health.<get-health>|<get-health>(){}[0]
+        final fun <set-health>(kotlin.time/Duration) // com.davils.kaddon.core/TimeoutsBuilder.health.<set-health>|<set-health>(kotlin.time.Duration){}[0]
+    final var start // com.davils.kaddon.core/TimeoutsBuilder.start|{}start[0]
+        final fun <get-start>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.start.<get-start>|<get-start>(){}[0]
+        final fun <set-start>(kotlin.time/Duration) // com.davils.kaddon.core/TimeoutsBuilder.start.<set-start>|<set-start>(kotlin.time.Duration){}[0]
+    final var started // com.davils.kaddon.core/TimeoutsBuilder.started|{}started[0]
+        final fun <get-started>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.started.<get-started>|<get-started>(){}[0]
+        final fun <set-started>(kotlin.time/Duration) // com.davils.kaddon.core/TimeoutsBuilder.started.<set-started>|<set-started>(kotlin.time.Duration){}[0]
+    final var stop // com.davils.kaddon.core/TimeoutsBuilder.stop|{}stop[0]
+        final fun <get-stop>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.stop.<get-stop>|<get-stop>(){}[0]
+        final fun <set-stop>(kotlin.time/Duration) // com.davils.kaddon.core/TimeoutsBuilder.stop.<set-stop>|<set-stop>(kotlin.time.Duration){}[0]
+
+    final object Companion { // com.davils.kaddon.core/TimeoutsBuilder.Companion|null[0]
+        final val DEFAULT_DRAIN // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_DRAIN|{}DEFAULT_DRAIN[0]
+            final fun <get-DEFAULT_DRAIN>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_DRAIN.<get-DEFAULT_DRAIN>|<get-DEFAULT_DRAIN>(){}[0]
+        final val DEFAULT_HEALTH // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_HEALTH|{}DEFAULT_HEALTH[0]
+            final fun <get-DEFAULT_HEALTH>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_HEALTH.<get-DEFAULT_HEALTH>|<get-DEFAULT_HEALTH>(){}[0]
+        final val DEFAULT_START // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_START|{}DEFAULT_START[0]
+            final fun <get-DEFAULT_START>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_START.<get-DEFAULT_START>|<get-DEFAULT_START>(){}[0]
+        final val DEFAULT_STARTED // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_STARTED|{}DEFAULT_STARTED[0]
+            final fun <get-DEFAULT_STARTED>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_STARTED.<get-DEFAULT_STARTED>|<get-DEFAULT_STARTED>(){}[0]
+        final val DEFAULT_STOP // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_STOP|{}DEFAULT_STOP[0]
+            final fun <get-DEFAULT_STOP>(): kotlin.time/Duration // com.davils.kaddon.core/TimeoutsBuilder.Companion.DEFAULT_STOP.<get-DEFAULT_STOP>|<get-DEFAULT_STOP>(){}[0]
+    }
+}
+
 final value class com.davils.kaddon.core.addon/AddonId : kotlin/Comparable<com.davils.kaddon.core.addon/AddonId> { // com.davils.kaddon.core.addon/AddonId|null[0]
     constructor <init>(kotlin/String) // com.davils.kaddon.core.addon/AddonId.<init>|<init>(kotlin.String){}[0]
 
@@ -23,6 +625,11 @@ final value class com.davils.kaddon.core.addon/AddonId : kotlin/Comparable<com.d
 
         final fun parseOrNull(kotlin/String): com.davils.kaddon.core.addon/AddonId? // com.davils.kaddon.core.addon/AddonId.Companion.parseOrNull|parseOrNull(kotlin.String){}[0]
     }
+}
+
+final object com.davils.kaddon.core.addon/Unconfigured : com.davils.kore.core.validation/Validatable { // com.davils.kaddon.core.addon/Unconfigured|null[0]
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kaddon.core.addon/Unconfigured.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kaddon.core.addon/Unconfigured.toString|toString(){}[0]
 }
 
 final object com.davils.kaddon.core/Limits { // com.davils.kaddon.core/Limits|null[0]
@@ -101,3 +708,9 @@ final object com.davils.kaddon.core/ViolationCodes { // com.davils.kaddon.core/V
     final val WRONG_PIPELINE_TYPE // com.davils.kaddon.core/ViolationCodes.WRONG_PIPELINE_TYPE|{}WRONG_PIPELINE_TYPE[0]
         final fun <get-WRONG_PIPELINE_TYPE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.WRONG_PIPELINE_TYPE.<get-WRONG_PIPELINE_TYPE>|<get-WRONG_PIPELINE_TYPE>(){}[0]
 }
+
+final fun <#A: com.davils.kore.core.dsl/ValidatingBuilder<#B>, #B: com.davils.kore.core.validation/Validatable, #C: kotlin/Any> com.davils.kaddon.core.addon/addonOf(kotlin/String, kotlin.reflect/KClass<#C>, kotlin/Function0<#A>, kotlin/Function1<com.davils.kaddon.core.addon/AddonSetup<#B, #C>, kotlin/Unit>): com.davils.kaddon.core.addon/Addon<#A, #B, #C> // com.davils.kaddon.core.addon/addonOf|addonOf(kotlin.String;kotlin.reflect.KClass<0:2>;kotlin.Function0<0:0>;kotlin.Function1<com.davils.kaddon.core.addon.AddonSetup<0:1,0:2>,kotlin.Unit>){0§<com.davils.kore.core.dsl.ValidatingBuilder<0:1>>;1§<com.davils.kore.core.validation.Validatable>;2§<kotlin.Any>}[0]
+final fun com.davils.kaddon.core/kaddon(kotlinx.coroutines/CoroutineScope, kotlinx.coroutines/CoroutineDispatcher = ..., com.davils.kore.core.identity.generator/UuidGenerator<com.davils.kore.core.identity/UuidV7> = ..., kotlin/Function1<com.davils.kaddon.core/HostBuilder, kotlin/Unit>): com.davils.kaddon.core/Host // com.davils.kaddon.core/kaddon|kaddon(kotlinx.coroutines.CoroutineScope;kotlinx.coroutines.CoroutineDispatcher;com.davils.kore.core.identity.generator.UuidGenerator<com.davils.kore.core.identity.UuidV7>;kotlin.Function1<com.davils.kaddon.core.HostBuilder,kotlin.Unit>){}[0]
+final inline fun <#A: com.davils.kore.core.dsl/ValidatingBuilder<#B>, #B: com.davils.kore.core.validation/Validatable, #C: reified kotlin/Any> com.davils.kaddon.core.addon/createAddon(kotlin/String, noinline kotlin/Function0<#A>, noinline kotlin/Function1<com.davils.kaddon.core.addon/AddonSetup<#B, #C>, kotlin/Unit>): com.davils.kaddon.core.addon/Addon<#A, #B, #C> // com.davils.kaddon.core.addon/createAddon|createAddon(kotlin.String;kotlin.Function0<0:0>;kotlin.Function1<com.davils.kaddon.core.addon.AddonSetup<0:1,0:2>,kotlin.Unit>){0§<com.davils.kore.core.dsl.ValidatingBuilder<0:1>>;1§<com.davils.kore.core.validation.Validatable>;2§<kotlin.Any>}[0]
+final inline fun <#A: reified kotlin/Any> com.davils.kaddon.core.addon/createAddon(kotlin/String, noinline kotlin/Function1<com.davils.kaddon.core.addon/AddonSetup<com.davils.kaddon.core.addon/Unconfigured, #A>, kotlin/Unit>): com.davils.kaddon.core.addon/Addon<com.davils.kaddon.core.addon/UnconfiguredBuilder, com.davils.kaddon.core.addon/Unconfigured, #A> // com.davils.kaddon.core.addon/createAddon|createAddon(kotlin.String;kotlin.Function1<com.davils.kaddon.core.addon.AddonSetup<com.davils.kaddon.core.addon.Unconfigured,0:0>,kotlin.Unit>){0§<kotlin.Any>}[0]
+final suspend fun (com.davils.kaddon.core/Host).com.davils.kaddon.core/run(): com.davils.kore.core.outcome/Outcome<com.davils.knot.shutdown.report/ShutdownReport, com.davils.kaddon.core/StartFailure> // com.davils.kaddon.core/run|run@com.davils.kaddon.core.Host(){}[0]

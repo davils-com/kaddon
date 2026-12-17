@@ -1,0 +1,126 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kaddon.core.internal
+
+import com.davils.kaddon.core.HostIdentity
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.log
+import com.davils.kore.kheck.record.LogEventBuilder
+import kotlin.reflect.KClass
+import kotlin.time.Duration
+
+private const val HOST_LOGGER: String = "kaddon.host"
+private const val ADDON_LOGGER: String = "kaddon.addon"
+private const val HOST: String = "host"
+private const val ADDON: String = "addon"
+private const val CAUSE: String = "cause"
+private const val FAILURE: String = "failure"
+
+internal class HostLog(private val root: Logger, private val identity: HostIdentity) {
+    private val logger: Logger = isolated { root.child(HOST_LOGGER) }.getOrDefault(Logger.None)
+
+    fun addonLogger(id: AddonId): Logger {
+        val named = isolated { root.child(ADDON_LOGGER).child(id.value) }
+        return named.getOrDefault(Logger.None)
+    }
+
+    fun started(addons: Int, elapsed: Duration) {
+        write(LogLevel.Info) {
+            named()
+            field(name = "addons", value = addons)
+            duration(name = "elapsed", value = elapsed)
+            "The host started"
+        }
+    }
+
+    fun startFailed(failure: Any) {
+        write(LogLevel.Error) {
+            named()
+            field(name = FAILURE, value = failure.toString())
+            "The host failed to start"
+        }
+    }
+
+    fun stopping() {
+        write(LogLevel.Info) {
+            named()
+            "The host is stopping"
+        }
+    }
+
+    fun stopped() {
+        write(LogLevel.Info) {
+            named()
+            "The host stopped"
+        }
+    }
+
+    fun addonStarted(id: AddonId) {
+        write(LogLevel.Debug) {
+            addon(id)
+            "An addon started"
+        }
+    }
+
+    fun addonFailed(id: AddonId, cause: KClass<out Throwable>) {
+        write(LogLevel.Error) {
+            addon(id)
+            field(name = CAUSE, value = nameOf(cause))
+            "A coroutine of an addon failed"
+        }
+    }
+
+    fun addonStopped(id: AddonId, isClean: Boolean, retained: Int) {
+        val level = LogLevel.Warn.takeUnless { isClean } ?: LogLevel.Debug
+        write(level) {
+            addon(id)
+            field(name = "clean", value = isClean)
+            field(name = "retained", value = retained)
+            "An addon stopped"
+        }
+    }
+
+    fun releaseFailed(id: AddonId, cause: KClass<out Throwable>?) {
+        write(LogLevel.Warn) {
+            addon(id)
+            field(name = CAUSE, value = cause?.let(::nameOf) ?: TIMED_OUT)
+            "The origin of an addon could not be released"
+        }
+    }
+
+    private inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
+        val isEnabled = isolated { logger.isEnabled(level) }.getOrDefault(false)
+        if (!isEnabled) return
+        val _ = isolated { logger.log(level) { event() } }
+    }
+
+    private fun LogEventBuilder.named() {
+        field(name = HOST, value = identity.name)
+    }
+
+    private fun LogEventBuilder.addon(id: AddonId) {
+        named()
+        field(name = ADDON, value = id.value)
+    }
+
+    private companion object {
+        private const val TIMED_OUT: String = "timeout"
+    }
+}

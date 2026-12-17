@@ -25,7 +25,7 @@ import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
-import io.kotest.matchers.comparables.shouldBeGreaterThanOrEqualTo
+import io.kotest.matchers.comparables.shouldBeBetween
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.delay
 import java.util.concurrent.CopyOnWriteArrayList
@@ -41,7 +41,7 @@ private val STABLE: Duration = 10.minutes
 class BackoffRestartsTest : FunSpec({
     coroutineTestScope = true
 
-    test("restarts at most as often as allowed, waiting longer each time, and returns the last failure") {
+    test("restarts at most as often as allowed, each after a jittered doubling delay, and returns the last failure") {
         processBench(testCoroutineScheduler) {
             val policy = RestartPolicy.backoff(
                 host = host,
@@ -57,7 +57,8 @@ class BackoffRestartsTest : FunSpec({
             }
             last shouldBe ProcessFailure.Exited(RESTARTS)
             times.size shouldBe RESTARTS
-            (times[2] - times[1]).shouldBeGreaterThanOrEqualTo(times[1] - times[0])
+            (times[1] - times[0]).shouldBeBetween(lower = 500.milliseconds, upper = 1500.milliseconds)
+            (times[2] - times[1]).shouldBeBetween(lower = 1.seconds, upper = 3.seconds)
             policy.toString() shouldBe "BackoffRestarts(3)"
         }
     }

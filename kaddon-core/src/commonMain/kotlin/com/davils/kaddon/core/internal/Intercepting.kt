@@ -16,14 +16,7 @@
 
 package com.davils.kaddon.core.internal
 
-import com.davils.kaddon.core.pipeline.Pipeline
-import kotlin.reflect.KClass
-
-internal fun publishPipelines(
-    members: List<Member<*, *>>,
-    removed: List<Member<*, *>>,
-    onFailure: (String, Step, KClass<out Throwable>) -> Unit,
-) {
+internal fun publishPipelines(members: List<Member<*, *>>, removed: List<Member<*, *>>, telemetry: PipelineTelemetry) {
     removed.forEach { member -> member.recording.pipelines.forEach { pipeline -> pipeline.bind(null) } }
     val byId = members.associateBy { member -> member.id }
     val positions = members.withIndex().associate { (index, member) -> member.id to index }
@@ -41,16 +34,7 @@ internal fun publishPipelines(
                 ),
             )
             val steps = ordered.map { found -> found.stepOf(byId.getValue(found.addon)) }
-            bind(pipeline, steps, owner.leases) { step, cause -> onFailure(pipeline.definition.name, step, cause) }
+            pipeline.bind(PipelineRuntime(steps = steps, owner = owner.leases, telemetry = telemetry))
         }
     }
-}
-
-private fun bind(
-    pipeline: Pipeline<*, *>,
-    steps: List<Step>,
-    owner: Leases,
-    onFailure: (Step, KClass<out Throwable>) -> Unit,
-) {
-    pipeline.bind(PipelineRuntime(steps = steps, owner = owner, onFailure = onFailure))
 }

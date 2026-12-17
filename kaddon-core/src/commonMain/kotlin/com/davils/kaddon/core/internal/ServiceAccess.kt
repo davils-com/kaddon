@@ -45,6 +45,7 @@ internal class ServiceAccess(
                 capability = capability,
             )
         }
+        environment.hostMeters.denied(offered.name)
         environment.log.serviceDenied(id = id, service = offered.name, capability = capability.name)
     }
 

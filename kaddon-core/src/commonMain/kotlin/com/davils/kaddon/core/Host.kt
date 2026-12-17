@@ -326,11 +326,12 @@ public class Host internal constructor(
             isLaunched = true
             return outcome
         } finally {
-            if (!isLaunched) withdrawn()
+            settle(isLaunched)
         }
     }
 
-    private fun withdrawn() {
+    private fun settle(isLaunched: Boolean) {
+        if (isLaunched) return
         withdrawAll()
         stateFlow.value = HostState.Failed
     }

@@ -21,12 +21,11 @@ import com.davils.kaddon.core.pipeline.PipelineDefinition
 import com.davils.kaddon.core.pipeline.PipelineResult
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
-import kotlin.reflect.KClass
 
 internal class PipelineRuntime(
     private val steps: List<Step>,
     private val owner: Leases,
-    private val onFailure: (Step, KClass<out Throwable>) -> Unit,
+    private val telemetry: PipelineTelemetry,
 ) {
     suspend fun <S : Any, X : Any> execute(
         definition: PipelineDefinition<S, X>,
@@ -46,17 +45,29 @@ internal class PipelineRuntime(
     ): PipelineResult<S> {
         if (!owner.acquire()) return PipelineResult.Unavailable
         try {
-            val execution = Execution(
-                steps = steps,
-                subject = subject,
-                context = context,
-                policy = definition.failurePolicy,
-                onFailure = onFailure,
-            )
-            withContext(PipelineDepth(depth + 1)) { execution.proceed() }
-            return execution.resultOf(definition)
+            return telemetry.traced(definition.name) {
+                run(definition = definition, subject = subject, context = context, depth = depth)
+            }
         } finally {
             owner.release()
         }
+    }
+
+    private suspend fun <S : Any, X : Any> run(
+        definition: PipelineDefinition<S, X>,
+        subject: S,
+        context: X,
+        depth: Int,
+    ): PipelineResult<S> {
+        val name = definition.name
+        val execution = Execution(
+            steps = steps,
+            subject = subject,
+            context = context,
+            policy = definition.failurePolicy,
+            onFailure = { step, cause -> telemetry.failed(pipeline = name, step = step, cause = cause) },
+        )
+        withContext(PipelineDepth(depth + 1)) { execution.proceed() }
+        return execution.resultOf(definition)
     }
 }

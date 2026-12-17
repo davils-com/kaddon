@@ -34,6 +34,8 @@ internal class DeclaredPoint<T : Any>(val point: ExtensionPoint<T>) {
 
     val name: String get() = point.name
 
+    val size: Int get() = current.value.size
+
     fun publish(contributions: List<Contribution<*>>): List<ExtensionChange> {
         val before = contributors()
         val extensions = contributions.mapNotNull { contribution -> contribution.extensionAs(point.type) }

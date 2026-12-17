@@ -27,6 +27,8 @@ import com.davils.kaddon.core.health.AddonHealth
 import com.davils.kaddon.core.health.HealthStatus
 import com.davils.knot.failure.FailureOrigin
 import com.davils.knot.shutdown.ShutdownRegistration
+import com.davils.kollect.core.trace.Span
+import com.davils.kollect.core.trace.SpanOutcome
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -41,6 +43,25 @@ import kotlin.time.Duration
 
 internal class Lifecycle(private val environment: Environment) {
     suspend fun start(member: Member<*, *>): StartFailure? {
+        val span = environment.telemetry.tracer.start(START_SPAN)
+        span.attribute(key = ADDON_ATTRIBUTE, value = member.id.value)
+        val mark = environment.telemetry.timeSource.markNow()
+        var isStarted = false
+        try {
+            val failure = starting(member)
+            isStarted = failure == null
+            return failure
+        } finally {
+            concluded(span = span, elapsed = mark.elapsedNow(), isStarted = isStarted)
+        }
+    }
+
+    private fun concluded(span: Span, elapsed: Duration, isStarted: Boolean) {
+        environment.hostMeters.started(isStarted = isStarted, elapsed = elapsed)
+        span.end(SpanOutcome.Ok.takeIf { isStarted } ?: SpanOutcome.Error)
+    }
+
+    private suspend fun starting(member: Member<*, *>): StartFailure? {
         member.moveTo(AddonState.Starting)
         val settings = isolated { environment.settings.settingsOf(member.id) }
         val cause = settings.exceptionOrNull()
@@ -57,14 +78,16 @@ internal class Lifecycle(private val environment: Environment) {
 
     suspend fun retire(member: Member<*, *>, isUnload: Boolean): Retired? {
         val activity = member.active ?: return null
+        val mark = environment.telemetry.timeSource.markNow()
         member.moveTo(AddonState.Stopping)
-        member.leases.close()
+        val _ = member.leases.close()
         val _ = environment.addonEvents.emit { AddonEvent.Stopping(environment.identity, member.id) }
         val isClean = stopOf(member, activity.context)
         member.withdraw()
         if (isUnload) unregister(activity.registration)
         val retained = cancel(activity.job)
         member.moveTo(AddonState.Stopped)
+        environment.hostMeters.stopped(isClean = isClean, elapsed = mark.elapsedNow())
         val _ = environment.addonEvents.emit { AddonEvent.Stopped(environment.identity, member.id, isClean) }
         environment.log.addonStopped(id = member.id, isClean = isClean, retained = retained)
         return Retired(id = member.id, isClean = isClean, retained = retained)
@@ -206,6 +229,8 @@ internal class Lifecycle(private val environment: Environment) {
 
     private companion object {
         private const val ADDON_ORIGIN: String = "addon"
+        private const val START_SPAN: String = "kaddon.addon.start"
+        private const val ADDON_ATTRIBUTE: String = "kaddon.addon"
         private const val NOT_STARTED: String = "The addon did not start"
     }
 }

@@ -98,24 +98,27 @@ internal class Environment(
 
     val extensionEvents: Emitter<ExtensionEvent> = Emitter(events, ExtensionEvent.TOPIC)
 
+    val hostMeters: HostMeters = HostMeters(registry = meters, host = identity.name)
+
+    private val pipelineTelemetry: PipelineTelemetry = PipelineTelemetry(this)
+
     init {
-        val _ = publishExtensions(members = topology.members, removed = emptyList())
-        publishPipelines(members = topology.members, removed = emptyList(), onFailure = ::interceptorFailed)
+        topology.members.forEach(::observe)
+        val _ = publish(removed = emptyList())
+        observeStates()
+    }
+
+    fun observe(member: Member<*, *>) {
+        member.observe(::observeStates)
     }
 
     fun refresh(removed: List<Member<*, *>>) {
-        val members = topology.members
-        publishPipelines(members = members, removed = removed, onFailure = ::interceptorFailed)
-        val changes = publishExtensions(members = members, removed = removed)
+        val changes = publish(removed)
         changes.forEach { change -> val _ = extensionEvents.emit { eventOf(change) } }
     }
 
-    private fun eventOf(change: ExtensionChange): ExtensionEvent {
-        if (change.isAdded) return ExtensionEvent.Added(host = identity, point = change.point, addon = change.addon)
-        return ExtensionEvent.Removed(host = identity, point = change.point, addon = change.addon)
-    }
-
-    private fun interceptorFailed(pipeline: String, step: Step, cause: KClass<out Throwable>) {
+    fun interceptorFailed(pipeline: String, step: Step, cause: KClass<out Throwable>) {
+        hostMeters.interceptorFailed(pipeline)
         val _ = pipelineEvents.emit {
             PipelineEvent.InterceptorFailed(
                 host = identity,
@@ -126,5 +129,24 @@ internal class Environment(
             )
         }
         log.interceptorFailed(pipeline = pipeline, id = step.addon, cause = cause)
+    }
+
+    private fun publish(removed: List<Member<*, *>>): List<ExtensionChange> {
+        val members = topology.members
+        publishPipelines(members = members, removed = removed, telemetry = pipelineTelemetry)
+        val changes = publishExtensions(members = members, removed = removed)
+        val points = (removed + members).flatMap { member -> member.recording.points }
+        points.forEach { point -> hostMeters.extensions(point = point.name, count = point.size) }
+        return changes
+    }
+
+    private fun observeStates() {
+        val counts = topology.members.groupingBy { member -> member.state }.eachCount()
+        hostMeters.states(counts)
+    }
+
+    private fun eventOf(change: ExtensionChange): ExtensionEvent {
+        if (change.isAdded) return ExtensionEvent.Added(host = identity, point = change.point, addon = change.addon)
+        return ExtensionEvent.Removed(host = identity, point = change.point, addon = change.addon)
     }
 }

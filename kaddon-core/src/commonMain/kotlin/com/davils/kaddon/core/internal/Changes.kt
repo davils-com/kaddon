@@ -56,6 +56,7 @@ internal class Changes(private val environment: Environment, private val lifecyc
     suspend fun unload(id: AddonId, policy: UnloadPolicy): Outcome<UnloadReport, UnloadFailure> {
         val unloaded = selected(id = id, policy = policy).flatMap { targets -> unloaded(id = id, targets = targets) }
         val failure = unloaded.failureOrNull()
+        environment.hostMeters.unloaded(isUnloaded = failure == null)
         if (failure != null) environment.log.unloadFailed(id = id, failure = failure)
         return unloaded
     }
@@ -78,11 +79,13 @@ internal class Changes(private val environment: Environment, private val lifecyc
 
     suspend fun <T> refuse(id: AddonId, origin: AddonOrigin, failure: LoadFailure): Outcome<T, LoadFailure> {
         lifecycle.release(id = id, origin = origin, context = confinedOf(contextOf(origin)))
+        environment.hostMeters.loaded(isLoaded = false)
         environment.log.loadFailed(id = id, failure = failure)
         return Outcome.Failure(failure)
     }
 
     fun <T> refuse(id: AddonId, failure: UnloadFailure): Outcome<T, UnloadFailure> {
+        environment.hostMeters.unloaded(isUnloaded = false)
         environment.log.unloadFailed(id = id, failure = failure)
         return Outcome.Failure(failure)
     }
@@ -103,6 +106,7 @@ internal class Changes(private val environment: Environment, private val lifecyc
     private suspend fun install(installation: Installation<*, *>): Outcome<AddonHandle, LoadFailure> {
         val member = installation.record(environment.identity)
         val failure = refusalOf(member) ?: launch(member)
+        environment.hostMeters.loaded(isLoaded = failure == null)
         if (failure == null) return Outcome.Success(member.handle)
         lifecycle.release(member)
         environment.log.loadFailed(id = member.id, failure = failure)
@@ -139,6 +143,7 @@ internal class Changes(private val environment: Environment, private val lifecyc
     }
 
     private suspend fun launch(member: Member<*, *>): LoadFailure? {
+        environment.observe(member)
         topology.add(member)
         val _ = environment.addonEvents.emit { AddonEvent.Loaded(environment.identity, member.id) }
         environment.log.addonLoaded(member.id)

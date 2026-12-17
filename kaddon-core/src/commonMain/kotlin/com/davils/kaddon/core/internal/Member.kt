@@ -48,6 +48,7 @@ internal class Member<C : Validatable, I : Any>(
     private val instance: AtomicReference<I?> = AtomicReference(null)
     private val activity: AtomicReference<Activity?> = AtomicReference(null)
     private val released: OnceFlag = OnceFlag()
+    private val observer: AtomicReference<() -> Unit> = AtomicReference {}
 
     val leases: Leases = Leases()
 
@@ -63,11 +64,20 @@ internal class Member<C : Validatable, I : Any>(
 
     val active: Activity? get() = activity.load()
 
-    fun moveTo(next: AddonState) {
-        stateFlow.value = next
+    fun observe(block: () -> Unit) {
+        observer.store(block)
     }
 
-    fun fail(): Boolean = stateFlow.compareAndSet(expect = AddonState.Running, update = AddonState.Failed)
+    fun moveTo(next: AddonState) {
+        stateFlow.value = next
+        observer.load().invoke()
+    }
+
+    fun fail(): Boolean {
+        val isFailed = stateFlow.compareAndSet(expect = AddonState.Running, update = AddonState.Failed)
+        observer.load().invoke()
+        return isFailed
+    }
 
     fun <T : Any> instanceAs(type: KClass<T>): T? = type.safeCast(instance.load())
 

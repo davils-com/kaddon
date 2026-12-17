@@ -69,6 +69,14 @@ policy:
   tag:
     os: [ubuntu-latest, windows-latest, macos-latest]
 
+# The native test binaries link libcrypto of OpenSSL 3 dynamically through krypt-primitive, which the manifest and the
+# remote protocol use for JSON, CBOR and digests.
+tools:
+  packages:
+    apt: [libssl-dev]
+    brew: [openssl@3]
+    msys2: [mingw-w64-x86_64-openssl]
+
 security:
   gradle:
     tasks: ["kreateAssurance"]

@@ -11,3 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The build of Kaddon.** Kreate 5.12.0 on Gradle 9.9.4 and Kotlin 2.5.0, with strict locking and verification,
   Detekt with every rule, the API check, Trivy, the standards audit and the assurance gate.
+- **Hosts and addons in `kaddon-core`.** `kaddon { }` describes a host and validates it at once: addons made with
+  `createAddon`, with strict ids, configurations, `requires` and `optional` dependencies, settings, services behind
+  capabilities and a grant policy that denies by default, timeouts and limits. A host starts its addons in the order
+  of their dependencies, contains their setups, starts, stops, interceptors, health checks and listeners, gives each
+  a scope of its own whose failures reach the failure handler, and stops them through the shutdown of Knot.
+- **Extension points and interceptor pipelines.** Addons declare points with a cardinality and keys and extend them,
+  with a live view of the extensions, and declare pipelines in the manner of Ktor, with phases, `proceed`,
+  `proceedWith` and `finish`, a failure policy, a bounded depth and leases that let an unload wait for running
+  executions.
+- **Load, unload and reload while a host runs.** Addons are loaded with the checks of a built host, unloaded with a
+  refusing or cascading policy after their executions drained, and reloaded with a rollback to the old addon; what an
+  addon brings leaves with it and its origin is released exactly once.
+- **Health, events, meters, spans and logs.** `Host.health()` runs the health checks of the addons; the host publishes
+  events of hosts, addons, extensions, pipelines and services, measures through kollect, traces the start of addons
+  and the execution of pipelines and logs through kore-kheck, showing ids, names, counts and states, never a value.

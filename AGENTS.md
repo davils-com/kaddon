@@ -125,7 +125,8 @@ These rules keep the addon system fit for critical infrastructure. A change that
   the session or is dropped and counted as the `ViolationPolicy` says, never ignored.
 - **The token and the address go only into the environment** of an agent, never onto its command line; the token is
   fresh for every start, comes from `SecureEntropy` and is compared in constant time. The host listens for the current
-  user only and accepts exactly one connection per start.
+  user only, unless the application allows another user through `access`, and accepts exactly one connection per
+  start.
 - **An agent ends by returning from `main`**, never through `System.exit`, and the host ends the whole process tree of
   an agent on unload, on a give-up and when the host is cancelled.
 
@@ -205,8 +206,8 @@ built so that a mistake fails closed.
 ## Build
 
 - Every module applies exactly one plugin, `kaddon.kotlin-library`, `kaddon.jvm-library` or, for `kaddon-bom`,
-  `kaddon.bom`, and declares nothing but its description and its dependencies. `kaddon-testing` is added to the test
-  suites through the configurations that Kreate creates late. Detekt, Kover, Kotest, Trivy, the compiler and
+  `kaddon.bom`, and declares nothing but its description and its dependencies. `kaddon-testing`, and for the agent the
+  IPC server of Konnect, are added to the test suites through the configurations that Kreate creates late. Detekt, Kover, Kotest, Trivy, the compiler and
   publishing are configured only in `build-logic`, through Kreate.
 - `build-logic` holds no Kotlin classes, no tasks of its own and no Gradle API calls beyond reading the version
   catalog, the substitution of `org.lz4:lz4-java` by `at.yawk.lz4:lz4-java` on the classpaths of Detekt and the

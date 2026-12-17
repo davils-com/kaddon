@@ -243,9 +243,10 @@ the addon extends on `AgentChannels.SERVED`, `notifications` the ones on `AgentC
 session and the process are watched; a lost process fails the proxy addon, the `RestartPolicy` starts a new one with a
 new token, and the proxy addon recovers once it runs again. The timeout of the `Command` of Knot, one minute by
 default, ends the agent and counts as a lost process, so an application sets a long one, at most the 24 hours of
-`ProcessLimits.MAX_TIMEOUT` of Knot. Every such end uses one restart of the `RestartPolicy`, and
-`RestartPolicy.backoff` counts restarts over the life of the addon, so an application that runs an agent for longer
-allows enough restarts or reloads the addon in time.
+`ProcessLimits.MAX_TIMEOUT` of Knot. `RestartPolicy.backoff` counts only restarts in a row: once a restarted process
+ran for `stableAfter`, ten minutes by default, its loss is restarted at once and counted from zero again. An agent
+that runs until the timeout of its command is therefore restarted for as long as the addon is loaded, while one that
+keeps failing soon after its start is given up after `maxRestarts` restarts.
 
 ## Manifests
 

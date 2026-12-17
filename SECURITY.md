@@ -182,9 +182,13 @@ Two properties of the processes matter for availability:
 
 - **The timeout of the command.** The `Command` of Knot ends the process once its `timeout` passed, one minute by
   default and at most `ProcessLimits.MAX_TIMEOUT` of Knot, 24 hours. The end of the agent counts as a lost process:
-  the proxy addon fails and the `RestartPolicy` decides. An application therefore sets a long timeout for the agent
-  and a restart policy that allows for these ends; `RestartPolicy.backoff` counts its restarts over the life of the
-  addon.
+  the proxy addon fails and the `RestartPolicy` decides. An application therefore sets a long timeout for the agent.
+  `RestartPolicy.backoff` counts only restarts in a row: a restarted process that runs for its `stableAfter`, ten
+  minutes by default and from `Limits.MIN_STABLE_AFTER` to `Limits.MAX_STABLE_AFTER`, ends the row, so its loss is
+  restarted at once and counted from zero again. An agent that runs until the timeout of its command, longer than
+  the stable period, is restarted after every such end for as long as the addon is loaded, while an agent that keeps
+  failing within the stable period is given up after `maxRestarts` restarts. A process that keeps running for the
+  stable period before it fails is restarted without end as well, at most once per stable period.
 - **Threads of the addon.** The agent ends by returning from `main`, never through `System.exit`. A hostile addon that
   starts non-daemon threads can keep the JVM of the agent alive after its session ended; the host then ends the
   process tree once the stop timeout passed. The application keeps the stop timeout short enough for its needs.

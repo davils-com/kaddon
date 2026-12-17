@@ -34,6 +34,10 @@ dependencies {
     commonMainApi(libs.knot.shutdown)
     commonMainApi(libs.knot.failure)
     commonMainApi(libs.kotlinx.coroutines.core)
+
+    constraints {
+        commonMainApi(libs.kotlinx.atomicfu)
+    }
 }
 
 val testConfigurations: Set<String> = setOf(

@@ -12,6 +12,7 @@ krypt = "2.0.0"
 
 # kotlinx
 coroutines = "1.11.0"
+atomicfu = "0.33.0"
 kotlinx-io = "0.9.3"
 
 # classpath patches to fix vulnerabilities, read by kaddon.tool-classpaths through findVersion
@@ -55,6 +56,8 @@ kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring"
 
 # coroutines: the scopes, jobs and flows of a host and of its addons
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+# atomicfu: lifted by a constraint, so Kore, the coroutines and krypt share one version on every target
+kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 
 # actual plugins, but needed as dependencies in build-logic
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

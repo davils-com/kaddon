@@ -93,6 +93,7 @@ kreate {
                 ":kaddon-archive",
                 ":kaddon-loader",
                 ":kaddon-remote",
+                ":kaddon-process-agent",
                 ":kaddon-testing",
             )
         }

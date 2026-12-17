@@ -87,6 +87,15 @@ internal class HostLog(private val root: Logger, private val identity: HostIdent
         }
     }
 
+    fun interceptorFailed(pipeline: String, id: AddonId, cause: KClass<out Throwable>) {
+        write(LogLevel.Warn) {
+            addon(id)
+            field(name = "pipeline", value = pipeline)
+            field(name = CAUSE, value = nameOf(cause))
+            "An interceptor failed"
+        }
+    }
+
     fun addonStopped(id: AddonId, isClean: Boolean, retained: Int) {
         val level = LogLevel.Warn.takeUnless { isClean } ?: LogLevel.Debug
         write(level) {

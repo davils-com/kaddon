@@ -19,6 +19,10 @@ package com.davils.kaddon.core.addon
 import com.davils.kaddon.core.HostIdentity
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kaddon.core.pipeline.Pipeline
+import com.davils.kaddon.core.pipeline.PipelineCall
+import com.davils.kaddon.core.pipeline.PipelineDefinition
+import com.davils.kaddon.core.pipeline.PipelinePhase
 import com.davils.knot.shutdown.ShutdownPlanBuilder
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
@@ -124,6 +128,37 @@ public interface AddonSetup<C : Validatable, I : Any> {
      * @since 1.0.0
      */
     public fun <T : Any> extend(point: ExtensionPoint<T>, value: T, order: Int = 0)
+
+    /**
+     * Declares the interceptor [pipeline], which this addon and others intercept with [intercept]. A host refuses a
+     * second addon that declares a pipeline of the same name.
+     *
+     * @param S the subject.
+     * @param X the context.
+     * @param pipeline the definition of the pipeline.
+     * @return the pipeline, which executes while this addon runs.
+     * @since 1.0.0
+     */
+    public fun <S : Any, X : Any> declare(pipeline: PipelineDefinition<S, X>): Pipeline<S, X>
+
+    /**
+     * Intercepts [pipeline] in [phase] with [interceptor], which runs while this addon runs. The host refuses the addon
+     * when the pipeline would run more interceptors than its limit or declares other classes or phases; a host that is
+     * built also refuses it when no addon declares [pipeline], while a loaded addon waits for it.
+     *
+     * @param S the subject.
+     * @param X the context.
+     * @param pipeline the definition of the pipeline.
+     * @param phase the phase, one of the phases of [pipeline].
+     * @param interceptor runs with the call and the subject; it is code of the addon and runs contained.
+     * @throws IllegalArgumentException when [pipeline] does not declare [phase].
+     * @since 1.0.0
+     */
+    public fun <S : Any, X : Any> intercept(
+        pipeline: PipelineDefinition<S, X>,
+        phase: PipelinePhase,
+        interceptor: suspend PipelineCall<S, X>.(subject: S) -> Unit,
+    )
 
     /**
      * Consumes the events of [topic] on the event bus of the host while this addon runs: the topic is declared with

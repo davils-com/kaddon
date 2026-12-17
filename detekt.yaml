@@ -173,6 +173,7 @@ style:
       - '**/*Verification.kt'
       - '**/*Handle.kt'
       - '**/extension/Extensions.kt'
+      - '**/pipeline/PipelineResult.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false

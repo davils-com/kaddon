@@ -24,6 +24,7 @@ import com.davils.kaddon.core.Telemetry
 import com.davils.kaddon.core.Timeouts
 import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.SettingsProvider
+import com.davils.kaddon.core.pipeline.PipelineEvent
 import com.davils.knot.failure.FailureHandler
 import com.davils.knot.failure.failures
 import com.davils.knot.shutdown.Shutdown
@@ -37,6 +38,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlin.reflect.KClass
 
 internal class Environment(
     configuration: HostConfiguration,
@@ -85,7 +87,23 @@ internal class Environment(
 
     val lookup: Lookup = Lookup(topology)
 
+    val pipelineEvents: Emitter<PipelineEvent> = Emitter(events, PipelineEvent.TOPIC)
+
     init {
         publishExtensions(topology.members)
+        publishPipelines(topology.members, ::interceptorFailed)
+    }
+
+    private fun interceptorFailed(pipeline: String, step: Step, cause: KClass<out Throwable>) {
+        val _ = pipelineEvents.emit {
+            PipelineEvent.InterceptorFailed(
+                host = identity,
+                pipeline = pipeline,
+                addon = step.addon,
+                phase = step.phase,
+                cause = cause,
+            )
+        }
+        log.interceptorFailed(pipeline = pipeline, id = step.addon, cause = cause)
     }
 }

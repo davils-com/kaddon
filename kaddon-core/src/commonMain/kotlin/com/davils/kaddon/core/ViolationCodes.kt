@@ -174,6 +174,13 @@ public object ViolationCodes {
     public val TOO_MANY_INTERCEPTORS: ViolationCode = ViolationCode("kaddon.core.too-many-interceptors")
 
     /**
+     * A pipeline declares no phase, a phase twice or more than [Limits.MAX_PHASES] phases.
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_PHASES: ViolationCode = ViolationCode("kaddon.core.invalid-phases")
+
+    /**
      * The host offers two services of the same name.
      *
      * @since 1.0.0

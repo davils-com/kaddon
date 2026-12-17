@@ -48,6 +48,8 @@ internal class Member<C : Validatable, I : Any>(
     private val activity: AtomicReference<Activity?> = AtomicReference(null)
     private val released: OnceFlag = OnceFlag()
 
+    val leases: Leases = Leases()
+
     val addon: Addon<*, C, I> get() = installation.addon
 
     val id: AddonId get() = addon.id
@@ -100,6 +102,7 @@ internal class Member<C : Validatable, I : Any>(
     }
 
     fun withdraw(): Activity? {
+        leases.close()
         instance.store(null)
         recording.bindings.forEach { binding -> binding.clear() }
         return activity.exchange(null)

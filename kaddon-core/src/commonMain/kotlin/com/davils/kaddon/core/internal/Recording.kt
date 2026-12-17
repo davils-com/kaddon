@@ -26,6 +26,10 @@ import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.Dependency
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.Extensions
+import com.davils.kaddon.core.pipeline.Pipeline
+import com.davils.kaddon.core.pipeline.PipelineCall
+import com.davils.kaddon.core.pipeline.PipelineDefinition
+import com.davils.kaddon.core.pipeline.PipelinePhase
 import com.davils.knot.shutdown.ShutdownPlanBuilder
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
@@ -50,6 +54,8 @@ internal class Recording<C : Validatable, I : Any>(
     val subscriptions: MutableList<Subscription<*>> = mutableListOf()
     val points: MutableList<DeclaredPoint<*>> = mutableListOf()
     val contributions: MutableList<Contribution<*>> = mutableListOf()
+    val pipelines: MutableList<Pipeline<*, *>> = mutableListOf()
+    val interceptions: MutableList<Interception<*, *>> = mutableListOf()
     val shutdowns: MutableList<ShutdownPlanBuilder<*>.(I) -> Unit> = mutableListOf()
     val starts: MutableList<suspend AddonContext.() -> I> = mutableListOf()
     val afterStarts: MutableList<suspend AddonContext.() -> Unit> = mutableListOf()
@@ -90,6 +96,29 @@ internal class Recording<C : Validatable, I : Any>(
             order = order,
             key = key,
             sequence = sequence,
+        )
+    }
+
+    override fun <S : Any, X : Any> declare(pipeline: PipelineDefinition<S, X>): Pipeline<S, X> {
+        val declared = Pipeline(definition = pipeline, owner = id)
+        if (isAdmitted()) pipelines += declared
+        return declared
+    }
+
+    override fun <S : Any, X : Any> intercept(
+        pipeline: PipelineDefinition<S, X>,
+        phase: PipelinePhase,
+        interceptor: suspend PipelineCall<S, X>.(subject: S) -> Unit,
+    ) {
+        require(phase in pipeline.phases) { UNKNOWN_PHASE }
+        if (!isAdmitted()) return
+        val sequence = interceptions.size
+        interceptions += Interception(
+            definition = pipeline,
+            phase = phase,
+            addon = id,
+            sequence = sequence,
+            interceptor = interceptor,
         )
     }
 
@@ -135,6 +164,7 @@ internal class Recording<C : Validatable, I : Any>(
 
     private companion object {
         private const val SEALED: String = "An addon declares only while its setup runs"
+        private const val UNKNOWN_PHASE: String = "A pipeline is intercepted in a phase it does not declare"
         private const val KEY_TOO_LONG: String = "The key of an extension is longer than its limit"
     }
 }

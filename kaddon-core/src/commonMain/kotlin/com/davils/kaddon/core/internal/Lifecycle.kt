@@ -53,6 +53,7 @@ internal class Lifecycle(private val environment: Environment) {
 
     suspend fun retire(member: Member<*, *>, activity: Activity, isUnload: Boolean): Retired {
         member.moveTo(AddonState.Stopping)
+        member.leases.close()
         val _ = environment.addonEvents.emit { AddonEvent.Stopping(environment.identity, member.id) }
         val isClean = stopOf(member, activity.context)
         member.withdraw()
@@ -99,6 +100,7 @@ internal class Lifecycle(private val environment: Environment) {
 
     private fun running(member: Member<*, *>) {
         member.moveTo(AddonState.Running)
+        member.leases.open()
         val _ = environment.addonEvents.emit { AddonEvent.Started(environment.identity, member.id) }
         environment.log.addonStarted(member.id)
     }

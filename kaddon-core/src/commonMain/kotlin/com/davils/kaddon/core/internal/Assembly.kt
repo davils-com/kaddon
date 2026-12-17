@@ -52,6 +52,15 @@ internal class Assembly(
             limit = limits.extensions,
             isComplete = isComplete,
         )
+        val pipelines = PipelineCheck(
+            members = existing + unique,
+            candidates = ids,
+            limit = limits.interceptors,
+            isComplete = isComplete,
+        )
+        pipelines.problems().forEach { (id, problem) ->
+            report(id = id, message = problem.message, code = problem.code)
+        }
         extensions.refusals().forEach { (id, refusal) ->
             report(id = id, message = refusal.message, code = refusal.code)
         }

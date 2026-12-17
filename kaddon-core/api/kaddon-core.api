@@ -286,6 +286,7 @@ public final class com/davils/kaddon/core/ViolationCodes {
 	public final fun getDUPLICATE_SERVICE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_PHASES-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_SETUP-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ADDON-J_S2PC0 ()Ljava/lang/String;
@@ -459,11 +460,13 @@ public final class com/davils/kaddon/core/addon/AddonOrigin$Code : com/davils/ka
 
 public abstract interface class com/davils/kaddon/core/addon/AddonSetup {
 	public abstract fun declare (Lcom/davils/kaddon/core/extension/ExtensionPoint;)Lcom/davils/kaddon/core/extension/Extensions;
+	public abstract fun declare (Lcom/davils/kaddon/core/pipeline/PipelineDefinition;)Lcom/davils/kaddon/core/pipeline/Pipeline;
 	public abstract fun extend (Lcom/davils/kaddon/core/extension/ExtensionPoint;Ljava/lang/Object;I)V
 	public static synthetic fun extend$default (Lcom/davils/kaddon/core/addon/AddonSetup;Lcom/davils/kaddon/core/extension/ExtensionPoint;Ljava/lang/Object;IILjava/lang/Object;)V
 	public abstract fun getConfiguration ()Lcom/davils/kore/core/validation/Validatable;
 	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
 	public abstract fun getId-nnLEHfM ()Ljava/lang/String;
+	public abstract fun intercept-2n3lZpc (Lcom/davils/kaddon/core/pipeline/PipelineDefinition;Ljava/lang/String;Lkotlin/jvm/functions/Function3;)V
 	public abstract fun optional (Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Dependency;
 	public abstract fun requires (Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Dependency;
 	public abstract fun requires-t8TA5nE (Ljava/lang/String;Lkotlin/reflect/KClass;)Lcom/davils/kaddon/core/addon/Dependency;
@@ -631,6 +634,124 @@ public final class com/davils/kaddon/core/extension/ExtensionRefusal$WrongType :
 public final class com/davils/kaddon/core/extension/Extensions {
 	public final fun getPoint ()Ljava/lang/String;
 	public final fun getValues ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/pipeline/FailurePolicy : java/lang/Enum {
+	public static final field Isolate Lcom/davils/kaddon/core/pipeline/FailurePolicy;
+	public static final field Propagate Lcom/davils/kaddon/core/pipeline/FailurePolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/core/pipeline/FailurePolicy;
+	public static fun values ()[Lcom/davils/kaddon/core/pipeline/FailurePolicy;
+}
+
+public final class com/davils/kaddon/core/pipeline/Pipeline {
+	public final fun execute (Ljava/lang/Object;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getDefinition ()Lcom/davils/kaddon/core/pipeline/PipelineDefinition;
+	public final fun getOwner-nnLEHfM ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/pipeline/PipelineCall {
+	public abstract fun finish ()V
+	public abstract fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public abstract fun getContext ()Ljava/lang/Object;
+	public abstract fun getPhase-EV_Y39Y ()Ljava/lang/String;
+	public abstract fun getSubject ()Ljava/lang/Object;
+	public abstract fun proceed (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun proceedWith (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineDefinition : com/davils/kore/core/validation/Validatable {
+	public final fun getContextType ()Lkotlin/reflect/KClass;
+	public final fun getFailurePolicy ()Lcom/davils/kaddon/core/pipeline/FailurePolicy;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPhases ()Ljava/util/List;
+	public final fun getSubjectType ()Lkotlin/reflect/KClass;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineDefinitionBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public fun <init> (Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/reflect/KClass;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getFailurePolicy ()Lcom/davils/kaddon/core/pipeline/FailurePolicy;
+	public final fun phase-TK9Yo3Q (Ljava/lang/String;)V
+	public final fun setFailurePolicy (Lcom/davils/kaddon/core/pipeline/FailurePolicy;)V
+}
+
+public abstract interface class com/davils/kaddon/core/pipeline/PipelineEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/core/pipeline/PipelineEvent$Companion;
+	public abstract fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public abstract fun getPipeline ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineEvent$InterceptorFailed : com/davils/kaddon/core/pipeline/PipelineEvent {
+	public synthetic fun <init> (Lcom/davils/kaddon/core/HostIdentity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getCause ()Lkotlin/reflect/KClass;
+	public fun getHost ()Lcom/davils/kaddon/core/HostIdentity;
+	public final fun getPhase-EV_Y39Y ()Ljava/lang/String;
+	public fun getPipeline ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelinePhase {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lcom/davils/kaddon/core/pipeline/PipelinePhase;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/core/pipeline/PipelineResult {
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineResult$Completed : com/davils/kaddon/core/pipeline/PipelineResult {
+	public fun <init> (Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSubject ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineResult$Failed : com/davils/kaddon/core/pipeline/PipelineResult {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/reflect/KClass;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getCause ()Lkotlin/reflect/KClass;
+	public final fun getPhase-EV_Y39Y ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineResult$Finished : com/davils/kaddon/core/pipeline/PipelineResult {
+	public fun <init> (Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSubject ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineResult$TooDeep : com/davils/kaddon/core/pipeline/PipelineResult {
+	public static final field INSTANCE Lcom/davils/kaddon/core/pipeline/PipelineResult$TooDeep;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/pipeline/PipelineResult$Unavailable : com/davils/kaddon/core/pipeline/PipelineResult {
+	public static final field INSTANCE Lcom/davils/kaddon/core/pipeline/PipelineResult$Unavailable;
 	public fun toString ()Ljava/lang/String;
 }
 

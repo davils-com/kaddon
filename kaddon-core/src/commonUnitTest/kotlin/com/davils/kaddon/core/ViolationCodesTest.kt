@@ -45,6 +45,7 @@ class ViolationCodesTest : FunSpec({
                 ViolationCodes.UNKNOWN_PIPELINE to "kaddon.core.unknown-pipeline",
                 ViolationCodes.WRONG_PIPELINE_TYPE to "kaddon.core.wrong-pipeline-type",
                 ViolationCodes.TOO_MANY_INTERCEPTORS to "kaddon.core.too-many-interceptors",
+                ViolationCodes.INVALID_PHASES to "kaddon.core.invalid-phases",
                 ViolationCodes.DUPLICATE_SERVICE to "kaddon.core.duplicate-service",
                 ViolationCodes.TOO_MANY_SERVICES to "kaddon.core.too-many-services",
             )

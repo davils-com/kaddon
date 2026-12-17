@@ -29,6 +29,8 @@ import com.davils.kaddon.core.fixture.named
 import com.davils.kaddon.core.fixture.refusalsOf
 import com.davils.kaddon.core.fixture.testHost
 import com.davils.kaddon.core.fixture.withScope
+import com.davils.kaddon.core.pipeline.PipelinePhase
+import com.davils.kaddon.core.pipeline.pipelineDefinition
 import com.davils.kore.core.identity.UuidV7
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.validation.report.ValidationException
@@ -115,7 +117,13 @@ private val Flooding = createAddon<String>(id = FLOODING) {
     val _ = requires(Base)
     val _ = declare(FloodedPoint)
     extend(FloodedPoint, FLOODING)
+    val _ = declare(FloodedPipeline)
+    intercept(FloodedPipeline, FloodedPhase) { _ -> }
 }
+
+private val FloodedPhase = PipelinePhase("flooded")
+
+private val FloodedPipeline = pipelineDefinition<String, String>("test.flooded") { phase(FloodedPhase) }
 
 private val FloodedPoint = extensionPoint<String>("test.flooded")
 

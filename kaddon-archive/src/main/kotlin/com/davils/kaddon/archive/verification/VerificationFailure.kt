@@ -324,7 +324,8 @@ public sealed interface VerificationFailure {
     }
 
     /**
-     * Code of the application threw: a verifier, the [TrustAnchors] or the clock of a [SignedArchiveVerifier].
+     * Code of the application threw: a verifier, the [TrustAnchors], a [DigestAllowlist] or the clock of a
+     * [SignedArchiveVerifier].
      *
      * @property cause the class of what it threw; its message is never kept.
      * @since 1.0.0

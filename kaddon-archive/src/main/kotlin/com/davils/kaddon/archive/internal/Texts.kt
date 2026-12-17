@@ -32,4 +32,6 @@ internal fun isShownAsIs(text: String): Boolean {
     return points.allMatch(SafeText::isSafe)
 }
 
+internal fun shownReason(reason: String): String = SafeText.quoted(reason, Limits.MAX_REASON_LENGTH)
+
 internal fun nameOf(type: KClass<*>): String = type.simpleName ?: UNNAMED_TYPE

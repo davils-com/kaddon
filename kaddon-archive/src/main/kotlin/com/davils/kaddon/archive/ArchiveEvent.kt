@@ -14,17 +14,22 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kaddon.archive
 
 import com.davils.kaddon.archive.verification.VerificationFailure
 import com.davils.konfetti.core.Event
 import com.davils.konfetti.core.TopicKey
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.text.SafeText
 
 private const val UNREAD: String = "none"
 
 /**
- * What an [ArchiveReader] publishes on the event bus of the application, under [TOPIC]. An event names digests,
- * counts, the names of verifiers and the kind of a failure, never the content of an entry.
+ * What an [ArchiveReader] and the verifiers of [com.davils.kaddon.archive.verification.ArchiveVerifiers] publish on the
+ * event bus of the application, under [TOPIC]. An event names digests, counts, the names of verifiers and the kind of
+ * a failure, never the content of an entry.
  *
  * @since 1.0.0
  */
@@ -181,6 +186,45 @@ public sealed interface ArchiveEvent : Event {
          * @since 1.0.0
          */
         override fun toString(): String = "Rejected(digest=$digest, failure=$failure)"
+    }
+
+    /**
+     * An archive was accepted by [com.davils.kaddon.archive.verification.ArchiveVerifiers.unverified] without any
+     * verification. Every use publishes this event.
+     *
+     * @property digest the digest of the archive.
+     * @property reason the reason the application gave for skipping the verification.
+     * @since 1.0.0
+     */
+    public class VerificationDisabled internal constructor(
+        public val digest: ArchiveDigest,
+        public val reason: String,
+    ) : ArchiveEvent {
+        /**
+         * Compares the digest and the reason.
+         *
+         * @param other the object to compare with.
+         * @return whether [other] is the same event.
+         * @since 1.0.0
+         */
+        override fun equals(other: Any?): Boolean =
+            other is VerificationDisabled && other.digest == digest && other.reason == reason
+
+        /**
+         * Hashes the digest and the reason.
+         *
+         * @return the hash code.
+         * @since 1.0.0
+         */
+        override fun hashCode(): Int = listOf(digest, reason).hashCode()
+
+        /**
+         * Shows the digest and the reason.
+         *
+         * @return the event as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "VerificationDisabled(digest=$digest, reason=${SafeText.quoted(reason)})"
     }
 
     /**

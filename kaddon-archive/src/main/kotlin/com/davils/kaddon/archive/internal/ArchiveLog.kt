@@ -64,6 +64,14 @@ internal class ArchiveLog(root: Logger) {
         }
     }
 
+    fun disabled(digest: ArchiveDigest, reason: String) {
+        write(LogLevel.Warn) {
+            field(name = DIGEST, value = digest.hex)
+            field(name = "reason", value = shownReason(reason))
+            "An archive was accepted without verification"
+        }
+    }
+
     private inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
         val isEnabled = isolated { logger.isEnabled(level) }.getOrDefault(false)
         if (!isEnabled) return

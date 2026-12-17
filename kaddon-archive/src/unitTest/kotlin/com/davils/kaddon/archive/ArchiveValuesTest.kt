@@ -29,6 +29,7 @@ import kotlinx.io.bytestring.encodeToByteString
 private const val ENTRY: String = "\"com/A.class\""
 private const val OTHER: String = "\"com/B.class\""
 private const val SIGNED: String = "signed"
+private const val DEVELOPMENT: String = "development"
 
 private val DIGEST: ArchiveDigest = ArchiveDigest.of(ByteString(ByteArray(ArchiveDigest.SIZE)))
 private val OTHER_DIGEST: ArchiveDigest = ArchiveDigest.of(ByteString(ByteArray(ArchiveDigest.SIZE) { 1 }))
@@ -128,6 +129,12 @@ class ArchiveValuesTest : FunSpec({
                 ArchiveEvent.Rejected(DIGEST, VerificationFailure.Unsigned),
                 ArchiveEvent.Rejected(OTHER_DIGEST, VerificationFailure.Unsigned),
                 ArchiveEvent.Rejected(DIGEST, VerificationFailure.Expired),
+            )
+            checkEquality(
+                ArchiveEvent.VerificationDisabled(DIGEST, DEVELOPMENT),
+                ArchiveEvent.VerificationDisabled(DIGEST, DEVELOPMENT),
+                ArchiveEvent.VerificationDisabled(OTHER_DIGEST, DEVELOPMENT),
+                ArchiveEvent.VerificationDisabled(DIGEST, "tests"),
             )
             ArchiveEvent.Read(DIGEST, entries = 1).toString() shouldBe "Read(digest=$DIGEST, entries=1)"
             ArchiveEvent.Refused(DIGEST, ArchiveFailure.Malformed).toString() shouldBe

@@ -54,6 +54,14 @@ public final class com/davils/kaddon/archive/ArchiveEvent$Rejected : com/davils/
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kaddon/archive/ArchiveEvent$VerificationDisabled : com/davils/kaddon/archive/ArchiveEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kaddon/archive/ArchiveEvent$Verified : com/davils/kaddon/archive/ArchiveEvent {
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
@@ -284,6 +292,29 @@ public final class com/davils/kaddon/archive/ViolationCodes {
 
 public abstract interface class com/davils/kaddon/archive/verification/ArchiveVerifier {
 	public abstract fun verify (Lcom/davils/kaddon/archive/Archive;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/archive/verification/ArchiveVerifiers {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/ArchiveVerifiers;
+	public final fun allOf ([Lcom/davils/kaddon/archive/verification/ArchiveVerifier;)Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public final fun anyOf ([Lcom/davils/kaddon/archive/verification/ArchiveVerifier;)Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public final fun unverified (Ljava/lang/String;Lcom/davils/konfetti/core/EventBus;Lcom/davils/kore/kheck/Logger;)Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public static synthetic fun unverified$default (Lcom/davils/kaddon/archive/verification/ArchiveVerifiers;Ljava/lang/String;Lcom/davils/konfetti/core/EventBus;Lcom/davils/kore/kheck/Logger;ILjava/lang/Object;)Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+}
+
+public abstract interface class com/davils/kaddon/archive/verification/DigestAllowlist {
+	public static final field Companion Lcom/davils/kaddon/archive/verification/DigestAllowlist$Companion;
+	public abstract fun contains (Lcom/davils/kaddon/archive/ArchiveDigest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/archive/verification/DigestAllowlist$Companion {
+	public final fun of (Ljava/util/Set;)Lcom/davils/kaddon/archive/verification/DigestAllowlist;
+}
+
+public final class com/davils/kaddon/archive/verification/DigestPinning : com/davils/kaddon/archive/verification/ArchiveVerifier {
+	public fun <init> (Lcom/davils/kaddon/archive/verification/DigestAllowlist;)V
+	public fun toString ()Ljava/lang/String;
+	public fun verify (Lcom/davils/kaddon/archive/Archive;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kaddon/archive/verification/SignedArchiveVerifier : com/davils/kaddon/archive/verification/ArchiveVerifier {

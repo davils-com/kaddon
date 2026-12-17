@@ -20,6 +20,7 @@ package com.davils.kaddon.loader.visibility
 
 import com.davils.kaddon.loader.Limits
 import com.davils.kaddon.loader.ViolationCodes
+import com.davils.kaddon.loader.internal.isExposedWithin
 import com.davils.kaddon.loader.internal.isPackageName
 import com.davils.kaddon.loader.internal.isWithin
 import com.davils.kore.core.annotation.DavilsInternal
@@ -30,10 +31,20 @@ import com.davils.kore.core.validation.ValidationScope
 /**
  * The packages a class space takes from the class loader of the host, as [SharedPackagesBuilder] describes them: the
  * API the host offers its addons. A package is shared with every package under it, so `com.davils.kore` shares
- * `com.davils.kore.core.text` too.
+ * `com.davils.kore.core.text` too, except a package that has a segment named `internal` below it: `com.davils.kore`
+ * shares neither `com.davils.kore.core.internal` nor `com.davils.kore.core.internal.text`. The JVM does not enforce
+ * the `internal` of Kotlin, so these packages hold classes that are public to the JVM but no API of the host. A class
+ * space is denied them as [Route.Denied], which publishes, counts and logs the denial. Only a package that is shared by
+ * its full name, such as `com.acme.api.internal`, opens an `internal` package, with the packages under it that have no
+ * further segment named `internal`. A segment is compared as a whole and case-sensitively, so `internalx` and
+ * `Internal` are no such segment.
  *
- * Every class of a shared package is the class of the host, never one of an archive, so that the host and its addons
- * agree on the types they exchange. An archive that holds a class of a shared package is refused.
+ * Every class of a package under a shared package, an `internal` one included, is the class of the host, never one of
+ * an archive, so that the host and its addons agree on the types they exchange and no archive defines a class in a
+ * package of the host. An archive that holds a class of such a package is refused.
+ *
+ * Reflection is not bounded by this: an addon that holds an object of a shared class can still reach its private
+ * state and its class loader through reflection, as the JVM allows. A class space is not a sandbox.
  *
  * Immutable and thread-safe.
  *
@@ -48,13 +59,17 @@ public class SharedPackages internal constructor(packages: Set<String>) : Valida
     public val packages: Set<String> = packages.immutableSet()
 
     /**
-     * Returns whether [packageName] lies under one of the shared packages.
+     * Returns whether [packageName] is shared: whether it is one of the shared packages, or lies under one of them
+     * without a segment named `internal` below it.
      *
      * @param packageName the name of a package, such as `kotlin.collections`.
-     * @return whether it is shared.
+     * @return whether it is shared; `false` for `com.davils.kaddon.core.internal` unless it is shared by its full name.
      * @since 1.0.0
      */
     public operator fun contains(packageName: String): Boolean =
+        packages.any { shared -> isExposedWithin(name = packageName, prefix = shared) }
+
+    internal fun covers(packageName: String): Boolean =
         packages.any { shared -> isWithin(name = packageName, prefix = shared) }
 
     override fun ValidationScope.validate() {
@@ -100,13 +115,22 @@ public class SharedPackages internal constructor(packages: Set<String>) : Valida
 
         /**
          * The packages a [SharedPackagesBuilder] starts from: the Kotlin standard library, the coroutines, the API of
-         * kaddon-core, Kore, and the parts of konfetti, kollect and Knot that the API of kaddon-core names.
+         * kaddon-core, Kore, and the parts of konfetti, kollect and Knot that the API of kaddon-core names. Their
+         * `internal` packages stay closed, except the ones that compiled Kotlin code links against, named in full:
+         * `kotlin.internal`, `kotlin.jvm.internal` and `kotlin.coroutines.jvm.internal`, which the Kotlin compiler and
+         * the inline functions of the standard library call, and `kotlinx.coroutines.internal` and
+         * `kotlinx.coroutines.flow.internal`, which inline functions of the coroutines call.
          *
          * @since 1.0.0
          */
         public val DEFAULTS: Set<String> = setOf(
             "kotlin",
+            "kotlin.internal",
+            "kotlin.jvm.internal",
+            "kotlin.coroutines.jvm.internal",
             "kotlinx.coroutines",
+            "kotlinx.coroutines.internal",
+            "kotlinx.coroutines.flow.internal",
             "com.davils.kaddon.core",
             "com.davils.kore",
             "com.davils.konfetti.core",

@@ -22,7 +22,8 @@ package com.davils.kaddon.loader.visibility
  *
  * 1. a package of a module of the JDK to [Route.Platform] if the module exports it to everyone and neither the package
  *    nor the module is denied by [PlatformAccess], and to [Route.Denied] otherwise;
- * 2. a package under one of the [SharedPackages] to [Route.Host];
+ * 2. a package the [SharedPackages] share to [Route.Host], and a package under a shared package that they do not share,
+ *    because a segment below it is named `internal`, to [Route.Denied];
  * 3. a package a dependency of the addon exports and defines to [Route.Dependency];
  * 4. a package under `java`, `javax` or `kotlin` to [Route.Denied];
  * 5. a package of the archive to [Route.Own];

@@ -32,12 +32,19 @@ private const val JAR_MANIFEST: String = "META-INF/MANIFEST.MF"
 private const val SIGNATURE_PREFIX: String = "META-INF/SIG-"
 private val SIGNATURE_SUFFIXES: List<String> = listOf(".SF", ".RSA", ".DSA", ".EC")
 private val RESERVED_ROOTS: Set<String> = setOf("java", "javax", "kotlin")
+private const val INTERNAL_SEGMENT: String = "internal"
 
 internal fun shown(name: String): String = SafeText.quoted(name, Limits.MAX_SHOWN_NAME_LENGTH)
 
 internal fun nameOf(type: KClass<*>): String = type.simpleName ?: UNNAMED_TYPE
 
 internal fun isWithin(name: String, prefix: String): Boolean = name == prefix || name.startsWith(prefix + DOT)
+
+internal fun isExposedWithin(name: String, prefix: String): Boolean {
+    if (!isWithin(name = name, prefix = prefix)) return false
+    val below = name.removePrefix(prefix).split(DOT)
+    return INTERNAL_SEGMENT !in below
+}
 
 internal fun isPackageName(text: String): Boolean {
     if (text.isEmpty() || text.length > Limits.MAX_NAME_LENGTH) return false

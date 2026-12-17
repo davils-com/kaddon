@@ -27,6 +27,7 @@ import com.davils.kaddon.loader.archiveLoader
 import com.davils.kaddon.loader.space.ClassSpace
 import com.davils.kaddon.loader.space.SpaceOrigin
 import com.davils.kaddon.loader.visibility.PlatformAccessBuilder
+import com.davils.kaddon.loader.visibility.SharedPackagesBuilder
 import com.davils.kaddon.manifest.AddonManifest
 import com.davils.kaddon.manifest.ManifestBuilder
 import com.davils.kaddon.testing.TestArchives
@@ -47,6 +48,7 @@ internal const val REASON: String = "addons built by the tests of the loader"
 internal suspend fun withLoader(
     configure: ArchiveLoaderBuilder.(TestArchives) -> Unit = {},
     platform: PlatformAccessBuilder.() -> Unit = {},
+    shared: SharedPackagesBuilder.() -> Unit = {},
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
     block: suspend (Bench) -> Unit,
 ) {
@@ -59,7 +61,10 @@ internal suspend fun withLoader(
         val loader = archiveLoader(host) {
             verifier = ArchiveVerifiers.unverified(REASON, host.events)
             visibility {
-                shared { share(FIXTURES) }
+                shared {
+                    share(FIXTURES)
+                    shared()
+                }
                 platform(platform)
             }
             configure(archives)

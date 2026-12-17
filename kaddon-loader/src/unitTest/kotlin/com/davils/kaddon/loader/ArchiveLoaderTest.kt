@@ -280,6 +280,7 @@ class ArchiveLoaderTest : FunSpec({
                     "java.sql.Fake" to PackageConflict.Platform,
                     "java.acme.Fake" to PackageConflict.Reserved,
                     "com.davils.kaddon.core.Fake" to PackageConflict.Shared,
+                    "com.davils.kaddon.core.internal.Fake" to PackageConflict.Shared,
                     "$API.Fake" to PackageConflict.Dependency,
                 )
                 conflicts.forEach { (name, conflict) ->

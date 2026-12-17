@@ -30,7 +30,7 @@ internal class DeclaredVisibility(
 ) : VisibilityPolicy {
     private val conflicts: List<Pair<PackageConflict, (String) -> Boolean>> = listOf(
         PackageConflict.Platform to platform::isPlatform,
-        PackageConflict.Shared to { name -> name in shared },
+        PackageConflict.Shared to shared::covers,
         PackageConflict.Dependency to { name -> name in imports },
         PackageConflict.Reserved to ::isReserved,
     )
@@ -57,7 +57,10 @@ internal class DeclaredVisibility(
         return shared ?: dependencyRouteOf(packageName) ?: ownRouteOf(packageName)
     }
 
-    private fun hostRouteOf(packageName: String): Route? = Route.Host.takeIf { packageName in shared }
+    private fun hostRouteOf(packageName: String): Route? {
+        if (packageName in shared) return Route.Host
+        return Route.Denied.takeIf { shared.covers(packageName) }
+    }
 
     private fun dependencyRouteOf(packageName: String): Route? {
         val space = imports[packageName] ?: return null

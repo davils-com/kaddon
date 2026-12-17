@@ -51,7 +51,8 @@ public class SharedPackagesBuilder internal constructor() : ValidatingBuilder<Sh
         }
 
     /**
-     * Shares the package [name] and every package under it.
+     * Shares the package [name] and every package under it that has no segment named `internal` below [name]. An
+     * `internal` package is shared only by its full name, such as `com.acme.api.internal`.
      *
      * @param name the name of the package, such as `com.acme.api`.
      * @since 1.0.0

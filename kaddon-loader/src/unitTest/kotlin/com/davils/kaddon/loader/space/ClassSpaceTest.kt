@@ -33,6 +33,7 @@ import com.davils.kaddon.loader.fixture.spaceOf
 import com.davils.kaddon.loader.fixture.touchingClass
 import com.davils.kaddon.loader.fixture.valuesOf
 import com.davils.kaddon.loader.fixture.withLoader
+import com.davils.kaddon.loader.internal.Denials
 import com.davils.kore.testing.HostileFragments
 import com.davils.kore.testing.isSafeToShow
 import io.kotest.assertions.throwables.shouldThrow
@@ -58,6 +59,9 @@ private const val DATA: String = "addons/billing/data.txt"
 private const val SERVICE: String = "META-INF/services/addons.Service"
 private const val ROOT: String = "root.txt"
 private const val DENIED: String = "com.davils.kaddon.loader.ArchiveLoader"
+private const val LOADER: String = "com.davils.kaddon.loader"
+private const val LOADER_INTERNAL: String = "com.davils.kaddon.loader.internal.Denials"
+private const val CORE_INTERNAL: String = "com.davils.kaddon.core.internal.Assembly"
 private const val CONNECTION: String = "java.sql.Connection"
 private const val UNSAFE: String = "sun.misc.Unsafe"
 private const val DENIALS: String = "kaddon.loader.denials"
@@ -121,6 +125,32 @@ class ClassSpaceTest : FunSpec({
                 denied.denials shouldBe 1
                 val meters = bench.host.meters
                 meters.valuesOf(DENIALS).values.single() shouldBe 1.0
+            }
+        }
+
+        test("denies the internal packages under a shared package, publishes the denial and counts it") {
+            withLoader { bench ->
+                val space = bench.spaceOf(BILLING)
+                space.loadClass(Host::class.java.name) shouldBeSameInstanceAs Host::class.java
+                val refusal = shouldThrow<ClassNotFoundException> { space.loadClass(CORE_INTERNAL) }
+                refusal.message shouldBe "\"$CORE_INTERNAL\""
+                val denied = bench.awaitEvent<LoaderEvent.Denied>()
+                denied.className shouldBe "\"$CORE_INTERNAL\""
+                val meters = bench.host.meters
+                meters.valuesOf(DENIALS).values.single() shouldBe 1.0
+            }
+        }
+
+        test("denies the internal packages under a package the application shares unless it names them in full") {
+            withLoader(shared = { share(LOADER) }) { bench ->
+                val space = bench.spaceOf(BILLING)
+                space.loadClass(DENIED) shouldBeSameInstanceAs ArchiveLoader::class.java
+                shouldThrow<ClassNotFoundException> { space.loadClass(LOADER_INTERNAL) }
+            }
+            withLoader(shared = { share("$LOADER.internal") }) { bench ->
+                val space = bench.spaceOf(BILLING)
+                space.loadClass(LOADER_INTERNAL) shouldBeSameInstanceAs Denials::class.java
+                shouldThrow<ClassNotFoundException> { space.loadClass(DENIED) }
             }
         }
 

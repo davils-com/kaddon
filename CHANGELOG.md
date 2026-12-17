@@ -96,3 +96,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   signed JAR format with a trusted, an expired or an untrusted test signer, also partly or with a tampered entry,
   and rearranges them for hostile tests: raw archives with any names, an entry before the manifest, an entry removed
   and an entry marked as encrypted.
+
+### Security
+
+- **Shared packages refuse their `internal` packages in `kaddon-loader`.** A class space no longer sees a package
+  with a segment named `internal` below a shared package, such as `com.davils.kaddon.core.internal`; such a package
+  routes to `Route.Denied` and is shared only by its full name. `SharedPackages.DEFAULTS` name the `internal`
+  packages that compiled Kotlin code and the inline functions of the standard library and the coroutines link
+  against. An archive still cannot define a class in any package under a shared package.

@@ -38,6 +38,7 @@ import io.kotest.property.checkAll
 private const val SQL: String = "java.sql"
 private const val INVALID_NAMES: Int = 4
 private const val ACME: String = "com.acme.api"
+private const val ACME_INTERNAL: String = "$ACME.internal"
 
 private fun sharedOf(block: SharedPackagesBuilder.() -> Unit): SharedPackages {
     val builder = SharedPackagesBuilder()
@@ -69,6 +70,59 @@ class VisibilityValuesTest : FunSpec({
             ("kotlin.collections" in shared) shouldBe true
             sharedOf { hasDefaults = false }.packages shouldBe emptySet()
             sharedOf {} shouldBe SharedPackages.DEFAULT
+        }
+
+        test("leave out every package with a segment named internal below a shared package") {
+            val shared = sharedOf { share(ACME) }
+            ("com.davils.kaddon.core" in shared) shouldBe true
+            ("com.davils.kaddon.core.internal" in shared) shouldBe false
+            ("com.davils.kaddon.core.addon.internal" in shared) shouldBe false
+            ("com.davils.kaddon.core.internal.addon" in shared) shouldBe false
+            ("com.davils.kore.core.internal" in shared) shouldBe false
+            (ACME_INTERNAL in shared) shouldBe false
+            ("$ACME.billing.internal.rates" in shared) shouldBe false
+            (ACME_INTERNAL in sharedOf { share(ACME_INTERNAL) }) shouldBe true
+        }
+
+        test("open an internal package only by its full name, with its subpackages but no further internal one") {
+            val shared = sharedOf { share(ACME_INTERNAL) }
+            (ACME_INTERNAL in shared) shouldBe true
+            ("$ACME_INTERNAL.rates" in shared) shouldBe true
+            ("$ACME_INTERNAL.rates.internal" in shared) shouldBe false
+            (ACME in shared) shouldBe false
+            ("internal" in sharedOf { share("internal") }) shouldBe true
+        }
+
+        test("match the segment internal by its whole name only") {
+            val shared = sharedOf { share(ACME) }
+            listOf("internalx", "xinternal", "internals", "Internal", "inter.nal").forEach { segment ->
+                ("$ACME.$segment" in shared) shouldBe true
+                ("$ACME.$segment.billing" in shared) shouldBe true
+            }
+            ("com.acme.internal" in sharedOf { share("com.acme.inter") }) shouldBe false
+        }
+
+        test("open the internal packages that compiled Kotlin code links against by default") {
+            val shared = SharedPackages.DEFAULT
+            listOf(
+                "kotlin.jvm.internal",
+                "kotlin.jvm.internal.markers",
+                "kotlin.coroutines.jvm.internal",
+                "kotlin.internal",
+                "kotlin.internal.jdk8",
+                "kotlinx.coroutines.internal",
+                "kotlinx.coroutines.flow.internal",
+            ).forEach { name -> (name in shared) shouldBe true }
+            listOf(
+                "kotlin.collections.internal",
+                "kotlinx.coroutines.channels.internal",
+                "com.davils.kaddon.core.internal",
+                "com.davils.kore.core.internal",
+                "com.davils.konfetti.core.internal",
+                "com.davils.kollect.core.internal",
+                "com.davils.knot.shutdown.internal",
+                "com.davils.knot.failure.internal",
+            ).forEach { name -> (name in shared) shouldBe false }
         }
 
         test("are equal by their packages and show their count") {
@@ -195,6 +249,10 @@ class VisibilityValuesTest : FunSpec({
                 space.visibility.route("a..b") shouldBe Route.Denied
                 space.visibility.route("javax.acme.Fake") shouldBe Route.Denied
                 space.visibility.route("com.acme.Fake") shouldBe Route.Denied
+                space.visibility.route("com.davils.kaddon.core.Host") shouldBe Route.Host
+                space.visibility.route("com.davils.kaddon.core.internal.Fake") shouldBe Route.Denied
+                space.visibility.route("com.davils.kaddon.core.addon.internal.Fake") shouldBe Route.Denied
+                space.visibility.routeResource("com/davils/kaddon/core/internal/data.txt") shouldBe Route.Denied
                 space.visibility.toString() shouldBe "DeclaredVisibility(imports=0, own=1)"
             }
         }

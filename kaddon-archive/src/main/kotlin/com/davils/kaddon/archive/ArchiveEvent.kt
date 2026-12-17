@@ -16,6 +16,7 @@
 
 package com.davils.kaddon.archive
 
+import com.davils.kaddon.archive.verification.VerificationFailure
 import com.davils.konfetti.core.Event
 import com.davils.konfetti.core.TopicKey
 
@@ -23,7 +24,7 @@ private const val UNREAD: String = "none"
 
 /**
  * What an [ArchiveReader] publishes on the event bus of the application, under [TOPIC]. An event names digests,
- * counts and the kind of a failure, never the content of an entry.
+ * counts, the names of verifiers and the kind of a failure, never the content of an entry.
  *
  * @since 1.0.0
  */
@@ -98,6 +99,88 @@ public sealed interface ArchiveEvent : Event {
          * @since 1.0.0
          */
         override fun toString(): String = "Refused(digest=${digest ?: UNREAD}, failure=$failure)"
+    }
+
+    /**
+     * A verifier accepted an archive.
+     *
+     * @property digest the digest of the archive.
+     * @property verifier the name of the verifier, such as `signed`.
+     * @property signers the number of its signers.
+     * @property isVerified `false` if verification was disabled.
+     * @since 1.0.0
+     */
+    public class Verified internal constructor(
+        public val digest: ArchiveDigest,
+        public val verifier: String,
+        public val signers: Int,
+        public val isVerified: Boolean,
+    ) : ArchiveEvent {
+        private val values: List<Any> get() = listOf(digest, verifier, signers, isVerified)
+
+        /**
+         * Compares the digest, the verifier, the signers and the isVerified.
+         *
+         * @param other the object to compare with.
+         * @return whether [other] is the same event.
+         * @since 1.0.0
+         */
+        override fun equals(other: Any?): Boolean = other is Verified && other.values == values
+
+        /**
+         * Hashes the digest, the verifier, the signers and the isVerified.
+         *
+         * @return the hash code.
+         * @since 1.0.0
+         */
+        override fun hashCode(): Int = values.hashCode()
+
+        /**
+         * Shows the digest, the verifier, the signers and the isVerified.
+         *
+         * @return the event as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String =
+            "Verified(digest=$digest, verifier=$verifier, signers=$signers, isVerified=$isVerified)"
+    }
+
+    /**
+     * A verifier refused an archive.
+     *
+     * @property digest the digest of the archive.
+     * @property failure why.
+     * @since 1.0.0
+     */
+    public class Rejected internal constructor(
+        public val digest: ArchiveDigest,
+        public val failure: VerificationFailure,
+    ) : ArchiveEvent {
+        /**
+         * Compares the digest and the failure.
+         *
+         * @param other the object to compare with.
+         * @return whether [other] is the same event.
+         * @since 1.0.0
+         */
+        override fun equals(other: Any?): Boolean =
+            other is Rejected && other.digest == digest && other.failure == failure
+
+        /**
+         * Hashes the digest and the failure.
+         *
+         * @return the hash code.
+         * @since 1.0.0
+         */
+        override fun hashCode(): Int = listOf(digest, failure).hashCode()
+
+        /**
+         * Shows the digest and the failure.
+         *
+         * @return the event as text.
+         * @since 1.0.0
+         */
+        override fun toString(): String = "Rejected(digest=$digest, failure=$failure)"
     }
 
     /**

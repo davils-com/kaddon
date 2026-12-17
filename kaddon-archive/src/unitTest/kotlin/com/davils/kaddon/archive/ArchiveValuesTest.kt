@@ -17,6 +17,7 @@
 package com.davils.kaddon.archive
 
 import com.davils.kaddon.archive.fixture.checkEquality
+import com.davils.kaddon.archive.verification.VerificationFailure
 import com.davils.kaddon.manifest.codec.JsonManifestCodec
 import com.davils.kaddon.manifest.codec.ManifestFailure
 import com.davils.kore.core.outcome.failureOrNull
@@ -27,6 +28,7 @@ import kotlinx.io.bytestring.encodeToByteString
 
 private const val ENTRY: String = "\"com/A.class\""
 private const val OTHER: String = "\"com/B.class\""
+private const val SIGNED: String = "signed"
 
 private val DIGEST: ArchiveDigest = ArchiveDigest.of(ByteString(ByteArray(ArchiveDigest.SIZE)))
 private val OTHER_DIGEST: ArchiveDigest = ArchiveDigest.of(ByteString(ByteArray(ArchiveDigest.SIZE) { 1 }))
@@ -113,9 +115,27 @@ class ArchiveValuesTest : FunSpec({
                 ArchiveEvent.Refused(digest = null, failure = ArchiveFailure.Malformed),
                 ArchiveEvent.Refused(DIGEST, ArchiveFailure.Encrypted),
             )
+            checkEquality(
+                ArchiveEvent.Verified(digest = DIGEST, verifier = SIGNED, signers = 1, isVerified = true),
+                ArchiveEvent.Verified(digest = DIGEST, verifier = SIGNED, signers = 1, isVerified = true),
+                ArchiveEvent.Verified(digest = DIGEST, verifier = "pinned", signers = 1, isVerified = true),
+                ArchiveEvent.Verified(digest = DIGEST, verifier = SIGNED, signers = 2, isVerified = true),
+                ArchiveEvent.Verified(digest = DIGEST, verifier = SIGNED, signers = 1, isVerified = false),
+                ArchiveEvent.Verified(digest = OTHER_DIGEST, verifier = SIGNED, signers = 1, isVerified = true),
+            )
+            checkEquality(
+                ArchiveEvent.Rejected(DIGEST, VerificationFailure.Unsigned),
+                ArchiveEvent.Rejected(DIGEST, VerificationFailure.Unsigned),
+                ArchiveEvent.Rejected(OTHER_DIGEST, VerificationFailure.Unsigned),
+                ArchiveEvent.Rejected(DIGEST, VerificationFailure.Expired),
+            )
             ArchiveEvent.Read(DIGEST, entries = 1).toString() shouldBe "Read(digest=$DIGEST, entries=1)"
             ArchiveEvent.Refused(DIGEST, ArchiveFailure.Malformed).toString() shouldBe
                 "Refused(digest=$DIGEST, failure=Malformed)"
+            val verified = ArchiveEvent.Verified(digest = DIGEST, verifier = SIGNED, signers = 1, isVerified = true)
+            verified.toString() shouldBe "Verified(digest=$DIGEST, verifier=signed, signers=1, isVerified=true)"
+            ArchiveEvent.Rejected(DIGEST, VerificationFailure.Unsigned).toString() shouldBe
+                "Rejected(digest=$DIGEST, failure=Unsigned)"
             ArchiveEvent.TOPIC.name.toString() shouldBe "kaddon.archive"
         }
     }

@@ -25,4 +25,5 @@ module com.davils.kaddon.archive {
     requires transitive kotlinx.io.bytestring;
 
     exports com.davils.kaddon.archive;
+    exports com.davils.kaddon.archive.verification;
 }

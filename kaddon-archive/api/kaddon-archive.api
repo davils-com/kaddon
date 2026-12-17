@@ -46,6 +46,24 @@ public final class com/davils/kaddon/archive/ArchiveEvent$Refused : com/davils/k
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kaddon/archive/ArchiveEvent$Rejected : com/davils/kaddon/archive/ArchiveEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getFailure ()Lcom/davils/kaddon/archive/verification/VerificationFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/ArchiveEvent$Verified : com/davils/kaddon/archive/ArchiveEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getSigners ()I
+	public final fun getVerifier ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isVerified ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kaddon/archive/ArchiveFailure {
 }
 
@@ -147,6 +165,7 @@ public final class com/davils/kaddon/archive/ArchiveReader : com/davils/kore/cor
 	public final fun read (Lcom/davils/kaddon/archive/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+	public final fun verify (Lcom/davils/kaddon/archive/Archive;Lcom/davils/kaddon/archive/verification/ArchiveVerifier;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kaddon/archive/ArchiveReaderBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
@@ -261,5 +280,139 @@ public final class com/davils/kaddon/archive/SourceFailure : java/lang/Enum {
 public final class com/davils/kaddon/archive/ViolationCodes {
 	public static final field INSTANCE Lcom/davils/kaddon/archive/ViolationCodes;
 	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/archive/verification/ArchiveVerifier {
+	public abstract fun verify (Lcom/davils/kaddon/archive/Archive;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/archive/verification/SignedArchiveVerifier : com/davils/kaddon/archive/verification/ArchiveVerifier {
+	public fun <init> (Lcom/davils/kaddon/archive/verification/TrustAnchors;Lcom/davils/krypt/x509/path/RevocationChecker;Lcom/davils/krypt/primitive/Crypto;Lkotlin/time/Clock;)V
+	public synthetic fun <init> (Lcom/davils/kaddon/archive/verification/TrustAnchors;Lcom/davils/krypt/x509/path/RevocationChecker;Lcom/davils/krypt/primitive/Crypto;Lkotlin/time/Clock;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun toString ()Ljava/lang/String;
+	public fun verify (Lcom/davils/kaddon/archive/Archive;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/archive/verification/SignerIdentity {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnchor ()Lcom/davils/krypt/x509/path/TrustAnchor;
+	public final fun getFingerprint ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getIssuer ()Lcom/davils/krypt/x509/name/DistinguishedName;
+	public final fun getPath ()Ljava/util/List;
+	public final fun getSerial ()Lcom/davils/krypt/asn1/DerInteger;
+	public final fun getSubject ()Lcom/davils/krypt/x509/name/DistinguishedName;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/archive/verification/TrustAnchors {
+	public static final field Companion Lcom/davils/kaddon/archive/verification/TrustAnchors$Companion;
+	public abstract fun anchors (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/archive/verification/TrustAnchors$Companion {
+	public final fun of (Ljava/util/List;)Lcom/davils/kaddon/archive/verification/TrustAnchors;
+}
+
+public final class com/davils/kaddon/archive/verification/Verification {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDigest ()Lcom/davils/kaddon/archive/ArchiveDigest;
+	public final fun getSigners ()Ljava/util/List;
+	public final fun getVerifier ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isVerified ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/archive/verification/VerificationFailure {
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$Expired : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$Expired;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$Faulted : com/davils/kaddon/archive/verification/VerificationFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lkotlin/reflect/KClass;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$Malformed : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$Malformed;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$MissingEntry : com/davils/kaddon/archive/verification/VerificationFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$MixedSigners : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$MixedSigners;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$NoneAccepted : com/davils/kaddon/archive/verification/VerificationFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailures ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$NotPinned : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$NotPinned;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$PartiallySigned : com/davils/kaddon/archive/verification/VerificationFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$Revoked : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$Revoked;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$SignatureRefused : com/davils/kaddon/archive/verification/VerificationFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/krypt/cms/CmsFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$Tampered : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$Tampered;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$TooManySigners : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$TooManySigners;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$UnknownEntry : com/davils/kaddon/archive/verification/VerificationFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntry ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$Unsigned : com/davils/kaddon/archive/verification/VerificationFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/archive/verification/VerificationFailure$Unsigned;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/archive/verification/VerificationFailure$Untrusted : com/davils/kaddon/archive/verification/VerificationFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/krypt/x509/path/PathFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

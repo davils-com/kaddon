@@ -47,6 +47,23 @@ internal class ArchiveLog(root: Logger) {
         }
     }
 
+    fun verified(digest: ArchiveDigest, verifier: String, signers: Int) {
+        write(LogLevel.Info) {
+            field(name = DIGEST, value = digest.hex)
+            field(name = "verifier", value = verifier)
+            field(name = "signers", value = signers)
+            "An archive was verified"
+        }
+    }
+
+    fun rejected(digest: ArchiveDigest, failure: Any) {
+        write(LogLevel.Warn) {
+            field(name = DIGEST, value = digest.hex)
+            field(name = FAILURE, value = failure.toString())
+            "The verification of an archive failed"
+        }
+    }
+
     private inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
         val isEnabled = isolated { logger.isEnabled(level) }.getOrDefault(false)
         if (!isEnabled) return

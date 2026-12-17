@@ -18,6 +18,10 @@ package com.davils.kaddon.archive
 
 import com.davils.kaddon.archive.internal.ArchiveLog
 import com.davils.kaddon.archive.internal.ArchiveReading
+import com.davils.kaddon.archive.internal.verifiedBy
+import com.davils.kaddon.archive.verification.ArchiveVerifier
+import com.davils.kaddon.archive.verification.Verification
+import com.davils.kaddon.archive.verification.VerificationFailure
 import com.davils.kaddon.manifest.codec.ManifestCodec
 import com.davils.konfetti.core.EventBus
 import com.davils.konfetti.core.publish.Emitter
@@ -28,16 +32,17 @@ import com.davils.kore.kheck.Logger
 import com.davils.krypt.primitive.Crypto
 
 /**
- * Reads addon archives in memory within [limits], made by [archiveReader].
+ * Reads addon archives in memory within [limits] and verifies them, made by [archiveReader].
  *
  * [read] takes the bytes from an [ArchiveSource] and parses them once, front to back, with a `ZipInputStream` over
  * the bytes in memory: it counts every byte while it inflates and never trusts the sizes an entry declares, and it
  * stops at the first limit an archive breaks. It refuses an encrypted entry, a name that is no safe relative path, a
  * name that repeats or that collides with another once case and Unicode normalization are folded, a nested archive, a
- * directory with content and an archive without a valid manifest of its addon. It never throws: every refusal is
- * a typed failure, and code of the application, such as the source or the codec, is contained.
+ * directory with content and an archive without a valid manifest of its addon. [verify] runs an [ArchiveVerifier]
+ * on an archive that was read. Neither ever throws: every refusal is a typed failure, and code of the application,
+ * such as the source, the codec or a verifier, is contained.
  *
- * It publishes an [ArchiveEvent] on the event bus and logs through the logger of the reader, which name digests,
+ * Both publish an [ArchiveEvent] on the event bus and log through the logger of the reader, which name digests,
  * counts and the kind of a failure, never the content of an entry.
  *
  * Thread-safe: a reader keeps no state between calls.
@@ -79,6 +84,39 @@ public class ArchiveReader internal constructor(
             }
         }
         return result.outcome
+    }
+
+    /**
+     * Verifies [archive] with [verifier].
+     *
+     * @param archive an archive this or another reader read.
+     * @param verifier the verifier; one that throws fails with [VerificationFailure.Faulted].
+     * @return what the verifier found, or why it refused the archive.
+     * @since 1.0.0
+     */
+    public suspend fun verify(archive: Archive, verifier: ArchiveVerifier): Outcome<Verification, VerificationFailure> {
+        val outcome = verifiedBy(verifier, archive)
+        when (outcome) {
+            is Outcome.Success -> {
+                val verification = outcome.value
+                val signers = verification.signers.size
+                val _ = emitter.emit {
+                    ArchiveEvent.Verified(
+                        digest = archive.digest,
+                        verifier = verification.verifier,
+                        signers = signers,
+                        isVerified = verification.isVerified,
+                    )
+                }
+                log.verified(archive.digest, verification.verifier, signers)
+            }
+
+            is Outcome.Failure -> {
+                val _ = emitter.emit { ArchiveEvent.Rejected(archive.digest, outcome.failure) }
+                log.rejected(archive.digest, outcome.failure)
+            }
+        }
+        return outcome
     }
 
     override fun ValidationScope.validate(): Unit = Unit

@@ -79,6 +79,11 @@ class HostRecoveryTest : FunSpec({
                 host.start() shouldBe Outcome.Success(Unit)
                 val context = captured.await()
                 host.failed(context)
+                recorder.awaitCount(2).last().payload shouldBe AddonEvent.Failed(
+                    host.identity,
+                    AddonId(FAULTY),
+                    IllegalStateException::class,
+                )
                 host.health().status shouldBe HealthStatus.Degraded
                 registry.valuesOf(ADDONS)[listOf(HOST_NAME, "failed")] shouldBe 1.0
                 host.addons.isRunning(addon) shouldBe false

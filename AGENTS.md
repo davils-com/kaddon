@@ -18,15 +18,17 @@ with security first. It is used in critical infrastructure.
 | `kaddon-manifest` | `com.davils:kaddon-manifest` | The manifest of a packaged addon, its strict JSON codec and the resolver of a consistent set of addons |
 | `kaddon-archive` | `com.davils:kaddon-archive` | Reading an addon archive in memory within its limits, its digest and the verification of its signers against the trust anchors of the application, for the JVM |
 | `kaddon-loader` | `com.davils:kaddon-loader` | Class spaces defined from memory, their visibility rules, the entry point of an archive, unloading and the detection of retained loaders, for the JVM |
-| `kaddon-remote` | `com.davils:kaddon-remote` | The protocol between a host and an addon in another process: length-prefixed frames of canonical CBOR, messages, versions, limits, the sessions of a host and an agent over any `Connection`, and channels |
-| `kaddon-process` | `com.davils:kaddon-process` | Addons in a process of their own: the agent started through knot-process, the connection over the IPC of Konnect, the proxy addon, heartbeats, restarts through kontinuity-retry and the end of the process tree, for the JVM |
-| `kaddon-process-agent` | `com.davils:kaddon-process-agent` | The program of the agent process that loads one archive into a host of its own and serves its channels, and its `AgentConfiguration`, for the JVM |
+| `kaddon-remote` | `com.davils:kaddon-remote` | The protocol between a server and an addon in another process: length-prefixed frames of canonical CBOR, messages, versions, limits, the sessions of a server and a client over any `Connection`, and channels |
+| `kaddon-process` | - | A parent folder without a build file of its own, which groups the two process modules below |
+| `kaddon-process/kaddon-process-server` | `com.davils:kaddon-process-server` | Addons in a process of their own, the side of the application: the client started through knot-process, the connection over the IPC of Konnect, the proxy addon, heartbeats, restarts through kontinuity-retry and the end of the process tree, for the JVM |
+| `kaddon-process/kaddon-process-client` | `com.davils:kaddon-process-client` | The program of the client process that loads one archive into a host of its own and serves its channels, and its `ClientConfiguration`, for the JVM |
 | `kaddon-testing` | `com.davils:kaddon-testing` | Test hosts, recorders and fake addons, and on the JVM archives built and signed in memory |
 | `kaddon-bom` | `com.davils:kaddon-bom` | The bill of materials of every published module, a Java platform built with `kaddon.bom` |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kaddon.kotlin-library` and `kaddon.jvm-library` for the modules and `kaddon.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
-The root package of a module is `com.davils.kaddon.<module without kaddon- and with dots>`, such as
-`com.davils.kaddon.core` or `com.davils.kaddon.process.agent`, and its Java module has the same name. A module with
+The root package of a module is `com.davils.kaddon.<module name without kaddon- and with dots>`, such as
+`com.davils.kaddon.core` or `com.davils.kaddon.process.client`, and its Java module has the same name; the parent
+folder of a nested module plays no part in it. A module with
 public API declares it in `module-info.java` and exports only packages with public API; the runtime lives in an
 `internal` package, which is never exported. The public packages are:
 
@@ -35,15 +37,15 @@ public API declares it in `module-info.java` and exports only packages with publ
 - `kaddon-archive`: `com.davils.kaddon.archive` with `.verification`
 - `kaddon-loader`: `com.davils.kaddon.loader` with `.space` and `.visibility`
 - `kaddon-remote`: `com.davils.kaddon.remote` with `.channel`, `.message` and `.session`
-- `kaddon-process`: `com.davils.kaddon.process`
-- `kaddon-process-agent`: `com.davils.kaddon.process.agent` with `.channel`
+- `kaddon-process-server`: `com.davils.kaddon.process.server`
+- `kaddon-process-client`: `com.davils.kaddon.process.client` with `.channel`
 - `kaddon-testing`: `com.davils.kaddon.testing`
 
 Kaddon uses Kore wherever Kore has the building block: `ValidatingBuilder` and `@DavilsDsl`, validation and violation
 codes, versions and their ranges, `SafeText`, `Outcome`, `immutableList()`, `isolated { }`, `attempted { }` and the
 `Davils*` annotations; it parses JSON with the strict parser of krypt-jose and CBOR with the codec of krypt-cose,
 verifies signatures and certificate paths with krypt-cms and krypt-x509, starts processes with knot-process, connects
-host and agent over the IPC of Konnect and backs off restarts with kontinuity-retry. Never write a second version of
+server and client over the IPC of Konnect and backs off restarts with kontinuity-retry. Never write a second version of
 something Kore or another library of Davils has.
 
 **Kaddon never touches the filesystem.** It reads no file, lists no directory, stages nothing and writes no file or
@@ -58,9 +60,9 @@ targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`, built with `ka
 run under Node.js. Every host compiles the tests of all three native targets, but the tests of a native target run
 only on a host of its operating system.
 
-`kaddon-archive`, `kaddon-loader`, `kaddon-process` and `kaddon-process-agent` load JVM bytecode and exist only on the
-JVM. They are plain JVM libraries built with `kaddon.jvm-library`, with their code in `src/main/kotlin` and their tests
-in `src/unitTest/kotlin` and `src/integrationTest/kotlin`.
+`kaddon-archive`, `kaddon-loader`, `kaddon-process-server` and `kaddon-process-client` load JVM bytecode and exist only
+on the JVM. They are plain JVM libraries built with `kaddon.jvm-library`, with their code in `src/main/kotlin` and their
+tests in `src/unitTest/kotlin` and `src/integrationTest/kotlin`.
 
 `kaddon-bom` is a Java platform built with `kaddon.bom`. It constrains every published module and holds no code.
 
@@ -112,7 +114,7 @@ These rules keep the addon system fit for critical infrastructure. A change that
 
 - **A class space is not a sandbox.** It separates what an addon can see and link against; code in the same JVM can
   still use the reflection, threads, memory and native access the JVM gives it. The KDoc, README and SECURITY.md say so
-  wherever isolation is offered, and code that cannot be trusted runs in `kaddon-process`.
+  wherever isolation is offered, and code that cannot be trusted runs in `kaddon-process-server`.
 - **Verification fails closed.** Loading an archive needs an `ArchiveVerifier`; there is no default that accepts
   every archive. `ArchiveVerifiers.unverified(reason)` is the only way around it, and every load through it emits
   `ArchiveEvent.VerificationDisabled` and a warning.
@@ -124,12 +126,12 @@ These rules keep the addon system fit for critical infrastructure. A change that
   four-byte big-endian length that is checked against `Limits.MAX_FRAME_BYTES` before a byte is allocated, holding
   canonical CBOR that the strict decoder of `kaddon-remote` reads without throwing. A breach of the protocol closes
   the session or is dropped and counted as the `ViolationPolicy` says, never ignored.
-- **The token and the address go only into the environment** of an agent, never onto its command line; the token is
-  fresh for every start, comes from `SecureEntropy` and is compared in constant time. The host listens for the current
+- **The token and the address go only into the environment** of a client, never onto its command line; the token is
+  fresh for every start, comes from `SecureEntropy` and is compared in constant time. The server listens for the current
   user only, unless the application allows another user through `access`, and accepts exactly one connection per
   start.
-- **An agent ends by returning from `main`**, never through `System.exit`, and the host ends the whole process tree of
-  an agent on unload, on a give-up and when the host is cancelled.
+- **A client ends by returning from `main`**, never through `System.exit`, and the server ends the whole process tree
+  of a client on unload, on a give-up and when the host is cancelled.
 
 ## Code rules
 
@@ -196,9 +198,9 @@ built so that a mistake fails closed.
 - Tests of a multiplatform module live in `src/commonUnitTest/kotlin` and run on the JVM, on Wasm and on the native
   target of the host. A test that needs the JVM lives in `src/jvmUnitTest/kotlin`. Tests that start a process live
   in `src/integrationTest/kotlin`. `src/test` is rejected by the build.
-- The unit tests of `kaddon-process` run the agent as a script on a fake `ProcessLauncher` and an in-memory
+- The unit tests of `kaddon-process-server` run the client as a script on a fake `ProcessLauncher` and an in-memory
   `Connection`, in the virtual time of Kotest. Its integration tests are the only tests that start processes: they
-  start real agent JVMs from the test class path through knot-process, at a fresh address of Konnect and with an
+  start real client JVMs from the test class path through knot-process, at a fresh address of Konnect and with an
   archive that `TestArchives` signed in memory, and check calls, notifications, restarts, wrong tokens and digests,
   oversize frames and the end of the process tree.
 - Property tests with adversarial generators for every parser, every codec and every security invariant.
@@ -207,7 +209,7 @@ built so that a mistake fails closed.
 ## Build
 
 - Every module applies exactly one plugin, `kaddon.kotlin-library`, `kaddon.jvm-library` or, for `kaddon-bom`,
-  `kaddon.bom`, and declares nothing but its description and its dependencies. `kaddon-testing`, and for the agent the
+  `kaddon.bom`, and declares nothing but its description and its dependencies. `kaddon-testing`, and for the client the
   IPC server of Konnect, are added to the test suites through the configurations that Kreate creates late. Detekt, Kover, Kotest, Trivy, the compiler and
   publishing are configured only in `build-logic`, through Kreate.
 - `build-logic` holds no Kotlin classes, no tasks of its own and no Gradle API calls beyond reading the version

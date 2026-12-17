@@ -29,9 +29,9 @@ code, its configuration of a host, its trust anchors, its grant policy, its comm
 tracer, meter registry and event bus it hands to Kaddon. Everything else may be hostile or broken:
 
 - the bytes of an archive and everything in it: its manifest, its names, its classes and its resources,
-- the code of an addon, whether it was installed, loaded from an archive or runs in an agent process,
+- the code of an addon, whether it was installed, loaded from an archive or runs in a client process,
 - settings, names and ids that reach Kaddon from outside the application,
-- every byte an agent process sends to its host, and every byte a host sends to an agent.
+- every byte a client process sends to its server, and every byte a server sends to a client.
 
 Kaddon defends the host against these inputs as far as its level allows: an archive, a manifest or a message is
 refused before it can do harm; an addon is contained so that its failure does not end the host; and what an addon can
@@ -129,11 +129,11 @@ takes part in and the services it is handed.
 
 Grants are least-authority API exposure, not a sandbox: they decide which API an addon is handed, not what its code
 can do. An addon in the same JVM can reach a service through a shared class or through reflection without a grant.
-An addon in a process of its own runs in the host its agent creates, which offers no service of the application.
+An addon in a process of its own runs in the host its client creates, which offers no service of the application.
 
 ### The Wire Protocol
 
-`kaddon-remote` carries everything between a host and an agent. Nothing else crosses a process boundary: no Java
+`kaddon-remote` carries everything between a server and a client. Nothing else crosses a process boundary: no Java
 serialization, no shared memory, no file.
 
 - **Framing.** A message travels as a frame with a four-byte big-endian length. The length is checked against
@@ -142,12 +142,12 @@ serialization, no shared memory, no file.
 - **Encoding.** A message is canonical CBOR, written with the codec of krypt-cose and read by a decoder that refuses
   unknown, duplicate, missing and mistyped keys, every non-canonical encoding and every value beyond `Limits` with a
   typed `ProtocolFailure`, and never throws.
-- **Handshake.** The agent proves a token of the host, compared in constant time, and both sides agree on the version
+- **Handshake.** The client proves a token of the server, compared in constant time, and both sides agree on the version
   of the protocol before anything else is accepted.
-- **Archive.** The archive travels in bounded parts and is checked against its SHA-256 digest before the agent uses it.
+- **Archive.** The archive travels in bounded parts and is checked against its SHA-256 digest before the client uses it.
 - **Calls and notifications.** Calls on a `RemoteChannel` carry a correlation id, are limited in flight and end
   within a timeout on the clock of the host. Notifications on a `NotificationChannel` pass a bounded buffer that drops
-  or closes. Log records of the agent are rate-limited, and their texts are bounded.
+  or closes. Log records of the client are rate-limited, and their texts are bounded.
 - **Violations.** A stray reply or a notification beyond the buffer is dropped and counted or closes the session, as
   the `ViolationPolicy` says; every other breach of the protocol closes the session. Events on `kaddon.remote`, meters
   and logs show types, ids, counts and states, never a token, a payload or a setting.
@@ -157,9 +157,9 @@ current user reaches.
 
 ### Process Isolation
 
-`kaddon-process` runs an addon in a JVM of its own and treats everything that comes back from it as hostile. It
-guarantees that the host verifies the archive before a process starts, that the agent loads exactly the archive the
-host sent, that every message is bounded and checked, that a call, a start, a stop and a heartbeat end within their
+`kaddon-process-server` runs an addon in a JVM of its own and treats everything that comes back from it as hostile. It
+guarantees that the host verifies the archive before a process starts, that the client loads exactly the archive the
+server sent, that every message is bounded and checked, that a call, a start, a stop and a heartbeat end within their
 timeouts, that a lost or unresponsive child is ended and restarted only as the `RestartPolicy` allows, that nothing
 the child prints reaches the logger of the host as more than a count or bounded text, and that the process tree of
 the child is ended on unload, on a give-up and when the host is cancelled.
@@ -167,7 +167,7 @@ the child is ended on unload, on a give-up and when the host is cancelled.
 It does not guarantee more than the operating system gives it. The child runs as the same user as the host, without
 a sandbox of the operating system: it can read and write what that user can, open network connections, use any
 amount of CPU, memory and disk and start processes of its own. An application that runs addons it does not trust adds
-what its platform offers through the `Command` of `AgentCommand` and the options of the JVM: a separate user,
+what its platform offers through the `Command` of `ClientCommand` and the options of the JVM: a separate user,
 seccomp or a comparable system call filter, a container or a namespace, and limits of CPU, memory, files and
 processes.
 
@@ -181,21 +181,21 @@ beside the host.
 Two properties of the processes matter for availability:
 
 - **The timeout of the command.** The `Command` of Knot ends the process once its `timeout` passed, one minute by
-  default and at most `ProcessLimits.MAX_TIMEOUT` of Knot, 24 hours. The end of the agent counts as a lost process:
-  the proxy addon fails and the `RestartPolicy` decides. An application therefore sets a long timeout for the agent.
+  default and at most `ProcessLimits.MAX_TIMEOUT` of Knot, 24 hours. The end of the client counts as a lost process:
+  the proxy addon fails and the `RestartPolicy` decides. An application therefore sets a long timeout for the client.
   `RestartPolicy.backoff` counts only restarts in a row: a restarted process that runs for its `stableAfter`, ten
   minutes by default and from `Limits.MIN_STABLE_AFTER` to `Limits.MAX_STABLE_AFTER`, ends the row, so its loss is
-  restarted at once and counted from zero again. An agent that runs until the timeout of its command, longer than
-  the stable period, is restarted after every such end for as long as the addon is loaded, while an agent that keeps
+  restarted at once and counted from zero again. A client that runs until the timeout of its command, longer than
+  the stable period, is restarted after every such end for as long as the addon is loaded, while a client that keeps
   failing within the stable period is given up after `maxRestarts` restarts. A process that keeps running for the
   stable period before it fails is restarted without end as well, at most once per stable period.
-- **Threads of the addon.** The agent ends by returning from `main`, never through `System.exit`. A hostile addon that
-  starts non-daemon threads can keep the JVM of the agent alive after its session ended; the host then ends the
+- **Threads of the addon.** The client ends by returning from `main`, never through `System.exit`. A hostile addon that
+  starts non-daemon threads can keep the JVM of the client alive after its session ended; the host then ends the
   process tree once the stop timeout passed. The application keeps the stop timeout short enough for its needs.
 
-Without an `AgentConfiguration` the agent pins the digest the host sent, which proves only that it loads the archive
-its host verified. An application that does not trust the host side of the connection, or wants a second check,
-registers a configuration whose `verifier` checks signatures in the agent too.
+Without a `ClientConfiguration` the client pins the digest the server sent, which proves only that it loads the
+archive its server verified. An application that does not trust the server side of the connection, or wants a second
+check, registers a configuration whose `verifier` checks signatures in the client too.
 
 ### What the Application Must Add
 
@@ -207,11 +207,12 @@ Kaddon gives the application the means to run addons safely; the application dec
   possible, and deny the platform modules and packages an addon has no business with.
 - **Choose the boundary by trust.** Run only addons it trusts in the host or in a class space, and every other addon in
   a process of its own.
-- **Confine the processes.** Start agents under a separate user, in a container or namespace, with a system call
+- **Confine the processes.** Start clients under a separate user, in a container or namespace, with a system call
   filter and with limits of CPU, memory, files and processes, through the `Command` it returns; and run no untrusted
   code as the user of the host.
-- **Choose addresses and timeouts.** Return an address no other user can reach, set a long timeout for the agent
-  command and timeouts of the host and of `kaddon-process` that fit its service, and a restart policy that fits them.
+- **Choose addresses and timeouts.** Return an address no other user can reach, set a long timeout for the client
+  command and timeouts of the host and of `kaddon-process-server` that fit its service, and a restart policy that fits
+  them.
 - **Bound its inputs.** Hand Kaddon archive sources, settings and names within the limits it can afford, and keep
   secrets out of settings unless the addon may see them.
 - **Watch the events.** Consume the events, meters and logs of Kaddon, alert on `VerificationDisabled`, denials,
@@ -232,13 +233,13 @@ The following are **in scope**:
 - a failure of an addon that reaches the scope of the host or stops the host,
 - a token, a setting, a configuration value, a payload or the message of an exception that reaches a `toString`, an
   event, a meter or a log record, or untrusted text that reaches one unescaped,
-- an agent that is not ended on unload, on a give-up or when its host is cancelled,
+- a client that is not ended on unload, on a give-up or when its host is cancelled,
 - a file read or written, or a standard stream written, by Kaddon itself.
 
 The following are **not** vulnerabilities in Kaddon:
 
 - what the code of an addon does in the same JVM, inside the rights of that JVM, as described for class spaces,
-- what an agent process does inside the rights of its user and the confinement of the application,
+- what a client process does inside the rights of its user and the confinement of the application,
 - a vulnerability in the JDK, Node.js, the platform libraries of Kotlin/Native, the Kotlin standard library, Kore,
   krypt, Konnect, Knot, kollect, konfetti or kontinuity — report those to the respective project.
 

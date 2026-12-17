@@ -45,33 +45,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the time of the clock, valid for code signing and not revoked. `DigestPinning`, `ArchiveVerifiers.allOf` and
   `anyOf` combine verifiers, and `ArchiveVerifiers.unverified` is the only way around verification, which publishes
   an event and warns on every use.
-- **Class spaces in `kaddon-loader`.** On the JVM, `archiveLoader(host) { }` reads an archive with an
-  `ArchiveReader`, verifies it with the `ArchiveVerifier` it requires, checks the ranges of API and host, finds the
-  running addons it requires, defines its classes in a `ClassSpace` of its own from memory and starts the addon its
-  entry point gives in the host. A class space delegates nothing to a parent: it sees the exported packages of the
-  platform modules without the internals of the JDK, the shared packages of the host, the packages its dependencies
-  export and its own classes; it never defines a class of `java`, `javax`, `kotlin`, a shared package or a package of
-  a dependency, never loads a native library and serves its resources from memory under `kaddon:` URLs. Denied
-  classes are published, counted and logged by name only. `SpaceOrigin` sets the context class loader around the
-  code of the addon and, once released, closes the space and watches it until it becomes unreachable, reporting a
-  space that is retained after the release timeout. Every refusal is a typed `ArchiveLoadFailure`. A loader refuses
-  an archive that asks for a process of its own unless its `isolation` says it runs inside one, as the agent does. A
-  class space separates what an addon can see and link against; it is not a sandbox. `Host.scope` and
-  `Host.timeSource` hand out the scope and the time source of a host for such tools.
-- **The wire between a host and an addon process in `kaddon-remote`.** Messages travel as frames with a four-byte
+- **Class spaces in `kaddon-loader`.** On the JVM, `archiveLoader(host) { }` reads an archive with an `ArchiveReader`,
+  verifies it with the `ArchiveVerifier` it requires, checks the ranges of API and host, finds the running addons it
+  requires, defines its classes in a `ClassSpace` of its own from memory and starts the addon its entry point gives in
+  the host. A class space delegates nothing to a parent: it sees the exported packages of the platform modules without
+  the internals of the JDK, the shared packages of the host, the packages its dependencies export and its own classes;
+  it never defines a class of `java`, `javax`, `kotlin`, a shared package or a package of a dependency, never loads a
+  native library and serves its resources from memory under `kaddon:` URLs. Denied classes are published, counted and
+  logged by name only. `SpaceOrigin` sets the context class loader around the code of the addon and, once released,
+  closes the space and watches it until it becomes unreachable, reporting a space that is retained after the release
+  timeout. Every refusal is a typed `ArchiveLoadFailure`. A loader refuses an archive that asks for a process of its own
+  unless its `isolation` says it runs inside one, as the client of `kaddon-process-client` does. A class space separates
+  what an addon can see and link against; it is not a sandbox. `Host.scope` and `Host.timeSource` hand out the scope and
+  the time source of a host for such tools.
+- **The wire between a server and an addon process in `kaddon-remote`.** Messages travel as frames with a four-byte
   big-endian length whose limit is checked before a byte is allocated, encoded as canonical CBOR with the strict and
   bounded codec of krypt-cose and read by a hand-written decoder that refuses unknown, duplicate, missing and
   mistyped keys, every non-canonical encoding and every value beyond `Limits` with a typed `ProtocolFailure` and never
-  throws. `hostSession` and `agentSession` run over any `Connection`: a handshake with the version of the protocol
+  throws. `serverSession` and `clientSession` run over any `Connection`: a handshake with the version of the protocol
   and a token compared in constant time, the archive in parts checked against its SHA-256 digest, settings, start,
   stop, health checks, calls on typed `RemoteChannel`s with correlation, in-flight limits and timeouts on the clock
   of the host, typed notifications on `NotificationChannel`s with a bounded buffer that drops or closes, and log
   records with a rate limit. Every violation closes the session or is dropped and counted by its `ViolationPolicy`,
   and the sessions publish events on `kaddon.remote`, measure through kollect and log through kore-kheck, showing
   types, ids, counts and states, never a token, a payload or a setting.
-- **Addons in a process of their own in `kaddon-process`.** On the JVM, `processIsolation(host) { }` reads and verifies
-  an archive in the host, starts the agent through the `ProcessLauncher` of knot-process with the `Command` of the
-  application, hands it a fresh token of 32 bytes and the IPC address only in its environment, accepts exactly one
+- **Addons in a process of their own in `kaddon-process-server`.** On the JVM, `processIsolation(host) { }` reads and
+  verifies an archive in the host, starts the client through the `ProcessLauncher` of knot-process with the `Command` of
+  the application, hands it a fresh token of 32 bytes and the IPC address only in its environment, accepts exactly one
   connection of the current user on that address, and runs the handshake, the archive, the settings and the start within
   their timeouts. The addon joins the host as a proxy, and `RemoteAddon` calls its `RemoteChannel`s and receives its
   notifications. A watchdog of heartbeats, the session and the process turns a lost child into `AddonEvent.Failed` and
@@ -80,13 +80,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `AddonContext.recovered()`, so the host counts it as running and healthy again. Stopping sends a goodbye, waits the
   stop timeout and ends the process tree, also when the host is cancelled. The standard streams of the child are drained
   and only counted; its log records reach the logger of the host as constant messages with bounded text. `ProcessEvent`s
-  on `kaddon.process` report starts, losses and give-ups.
-- **The agent in `kaddon-process-agent`.** On the JVM, `Agent.main` reads its token and address from the environment,
+  on `kaddon.process.server` report starts, losses and give-ups.
+- **The client in `kaddon-process-client`.** On the JVM, `Client.main` reads its token and address from the environment,
   connects, proves the token, receives the archive and checks its digest again, verifies and loads it with the
-  `ArchiveVerifier` of an `AgentConfiguration` found through the `ServiceLoader` into a small host of its own, serves
-  the channels the addon extends on `AgentChannels.SERVED` and `AgentChannels.PUBLISHED`, answers health checks,
+  `ArchiveVerifier` of a `ClientConfiguration` found through the `ServiceLoader` into a small host of its own, serves
+  the channels the addon extends on `ClientChannels.SERVED` and `ClientChannels.PUBLISHED`, answers health checks,
   forwards its logs and ends by returning from `main`, never through `System.exit`. Without a configuration it pins the
-  digest the host sent.
+  digest the server sent.
 - **The bill of materials in `kaddon-bom`.** `com.davils:kaddon-bom` constrains every module of Kaddon to one
   version, so an application imports it once as a platform and declares the modules without versions.
 - **Test support in `kaddon-testing`.** `testHost` creates a host with a fixed identity; `RecordingLogger`,
@@ -107,7 +107,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Restarts in a row in `kaddon-process`.** `RestartPolicy.backoff` takes a `stableAfter`, ten minutes by default
-  and bounded by `Limits.MIN_STABLE_AFTER` and `Limits.MAX_STABLE_AFTER` with `ViolationCodes.INVALID_STABLE_PERIOD`.
-  A restarted process that runs for that long ends the row of restarts, so its loss is restarted at once and counted
-  from zero again; an agent that the timeout of its command ends is no longer given up after a number of such ends.
+- **Restarts in a row in `kaddon-process-server`.** `RestartPolicy.backoff` takes a `stableAfter`, ten minutes by
+  default and bounded by `Limits.MIN_STABLE_AFTER` and `Limits.MAX_STABLE_AFTER` with
+  `ViolationCodes.INVALID_STABLE_PERIOD`. A restarted process that runs for that long ends the row of restarts, so its
+  loss is restarted at once and counted from zero again; a client that the timeout of its command ends is no longer
+  given up after a number of such ends.

@@ -52,7 +52,7 @@ kreate {
             }
 
             rfc(8949) {
-                note = "CBOR: kaddon-remote encodes every message between a host and an addon process as canonical " +
+                note = "CBOR: kaddon-remote encodes every message between a server and an addon process as canonical " +
                     "CBOR with krypt-cose and decodes it strictly, bounded and deterministic."
             }
         }

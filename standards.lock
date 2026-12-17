@@ -108,7 +108,7 @@
         {
             "id": "rfc:8949",
             "reviewedOn": "2026-12-17",
-            "note": "Reviewed with kaddon-remote 1.0.0: every message between a host and an addon process is one CBOR map of unsigned integer keys, written in the deterministic encoding with krypt-cose and read with its decoder under CborLimits; an encoding that is not deterministic, indefinite lengths, duplicate keys, trailing bytes, text that is no UTF-8 and every item other than the unsigned integers, text, byte strings and maps of text the schema names are refused as malformed.",
+            "note": "Reviewed with kaddon-remote 1.0.0: every message between a server and an addon process is one CBOR map of unsigned integer keys, written in the deterministic encoding with krypt-cose and read with its decoder under CborLimits; an encoding that is not deterministic, indefinite lengths, duplicate keys, trailing bytes, text that is no UTF-8 and every item other than the unsigned integers, text, byte strings and maps of text the schema names are refused as malformed.",
             "snapshot": {
                 "title": "Concise Binary Object Representation (CBOR)",
                 "status": "INTERNET STANDARD",

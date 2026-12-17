@@ -20,16 +20,16 @@ is published under the [Apache License 2.0](LICENSE).
 | `kaddon-manifest` | `com.davils:kaddon-manifest` | all | `addonManifest { }`, the strict JSON codec of the manifest of an archive and the resolver of a consistent set of addons |
 | `kaddon-archive` | `com.davils:kaddon-archive` | JVM | `archiveReader { }`, which reads an archive in memory within its limits, its digest and the verifiers: `SignedArchiveVerifier`, `DigestPinning`, `ArchiveVerifiers` |
 | `kaddon-loader` | `com.davils:kaddon-loader` | JVM | `archiveLoader(host) { }`: class spaces defined from memory, their visibility rules, the entry point of an archive, unloading and the detection of retained class spaces |
-| `kaddon-remote` | `com.davils:kaddon-remote` | all | The protocol between a host and an addon in another process: length-prefixed frames of canonical CBOR, messages, versions, limits, `hostSession` and `agentSession`, `RemoteChannel` and `NotificationChannel` |
-| `kaddon-process` | `com.davils:kaddon-process` | JVM | `processIsolation(host) { }`: the agent started through Knot, the connection over the IPC of [Konnect](https://github.com/davils-com/konnect), the proxy addon, heartbeats, restarts and the end of the process tree |
-| `kaddon-process-agent` | `com.davils:kaddon-process-agent` | JVM | The program of the agent process that loads one archive and serves its channels, and `AgentConfiguration` |
+| `kaddon-remote` | `com.davils:kaddon-remote` | all | The protocol between a server and an addon in another process: length-prefixed frames of canonical CBOR, messages, versions, limits, `serverSession` and `clientSession`, `RemoteChannel` and `NotificationChannel` |
+| `kaddon-process/kaddon-process-server` | `com.davils:kaddon-process-server` | JVM | `processIsolation(host) { }`: the client started through Knot, the connection over the IPC of [Konnect](https://github.com/davils-com/konnect), the proxy addon, heartbeats, restarts and the end of the process tree |
+| `kaddon-process/kaddon-process-client` | `com.davils:kaddon-process-client` | JVM | The program of the client process that loads one archive and serves its channels, and `ClientConfiguration` |
 | `kaddon-testing` | `com.davils:kaddon-testing` | all | `testHost`, recording loggers, tracers and event recorders, recording addons, test manifests and, on the JVM, `TestArchives`, which builds and signs archives in memory |
 | `kaddon-bom` | `com.davils:kaddon-bom` | - | The bill of materials of every module |
 
 "All" targets are `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`. The JVM modules exist only on the JVM,
 because they load JVM bytecode. Kaddon is written for Kotlin 2.5 or newer. On the JVM it requires JDK 25, and every
 module is a named Java module named after its root package, such as `com.davils.kaddon.core` or
-`com.davils.kaddon.process.agent`.
+`com.davils.kaddon.process.client`.
 
 ## Installation
 
@@ -54,7 +54,7 @@ dependencies {
     implementation(platform("com.davils:kaddon-bom:1.0.0"))
     implementation("com.davils:kaddon-core")
     implementation("com.davils:kaddon-loader")
-    implementation("com.davils:kaddon-process")
+    implementation("com.davils:kaddon-process-server")
     testImplementation("com.davils:kaddon-testing")
 }
 ```
@@ -220,13 +220,13 @@ val address = IpcAddress.Named(checkNotNull(IpcName.parseOrNull("kaddon-billing"
 
 val isolation = processIsolation(host) {
     launcher = processLauncher(host.scope, Dispatchers.IO)
-    command = AgentCommand { _ ->
+    command = ClientCommand { _ ->
         command(javaExecutable) {
-            arguments("-Xmx256m", "-cp", agentClassPath, "com.davils.kaddon.process.agent.Agent")
+            arguments("-Xmx256m", "-cp", clientClassPath, "com.davils.kaddon.process.client.Client")
             timeout = 24.hours
         }
     }
-    addresses = AgentAddresses { _ -> address }
+    addresses = ClientAddresses { _ -> address }
     verifier = SignedArchiveVerifier(anchors = anchors, revocation = revocationChecker)
     restart = RestartPolicy.backoff(host = host, maxRestarts = 5, initial = 1.seconds)
 }
@@ -235,18 +235,18 @@ val billing = isolation.load(ArchiveSource.of(archiveBytes)).getOrNull()
 val invoice = billing?.call(Invoices, "order-42")
 ```
 
-The host verifies the archive before a process starts, launches the agent with the `Command` the application returns
-and hands it a fresh token and the address only in its environment. The agent connects, proves the token, receives
-the archive, checks its digest, verifies it again with the verifier of its `AgentConfiguration` and loads it into a
-host of its own. The addon joins the host as a proxy whose instance is a `RemoteAddon`: `call` reaches the channels
-the addon extends on `AgentChannels.SERVED`, `notifications` the ones on `AgentChannels.PUBLISHED`. Heartbeats, the
-session and the process are watched; a lost process fails the proxy addon, the `RestartPolicy` starts a new one with a
-new token, and the proxy addon recovers once it runs again. The timeout of the `Command` of Knot, one minute by
-default, ends the agent and counts as a lost process, so an application sets a long one, at most the 24 hours of
-`ProcessLimits.MAX_TIMEOUT` of Knot. `RestartPolicy.backoff` counts only restarts in a row: once a restarted process
-ran for `stableAfter`, ten minutes by default, its loss is restarted at once and counted from zero again. An agent
-that runs until the timeout of its command is therefore restarted for as long as the addon is loaded, while one that
-keeps failing soon after its start is given up after `maxRestarts` restarts.
+The host verifies the archive before a process starts, launches the client with the `Command` the application returns
+and hands it a fresh token and the address only in its environment. The client connects, proves the token, receives the
+archive, checks its digest, verifies it again with the verifier of its `ClientConfiguration` and loads it into a host of
+its own. The addon joins the host as a proxy whose instance is a `RemoteAddon`: `call` reaches the channels the addon
+extends on `ClientChannels.SERVED`, `notifications` the ones on `ClientChannels.PUBLISHED`. Heartbeats, the session and
+the process are watched; a lost process fails the proxy addon, the `RestartPolicy` starts a new one with a new token,
+and the proxy addon recovers once it runs again. The timeout of the `Command` of Knot, one minute by default, ends the
+client and counts as a lost process, so an application sets a long one, at most the 24 hours of
+`ProcessLimits.MAX_TIMEOUT` of Knot. `RestartPolicy.backoff` counts only restarts in a row: once a restarted process ran
+for `stableAfter`, ten minutes by default, its loss is restarted at once and counted from zero again. A client that runs
+until the timeout of its command is therefore restarted for as long as the addon is loaded, while one that keeps failing
+soon after its start is given up after `maxRestarts` restarts.
 
 ## Manifests
 

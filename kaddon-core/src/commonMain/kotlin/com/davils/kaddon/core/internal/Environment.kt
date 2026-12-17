@@ -24,6 +24,7 @@ import com.davils.kaddon.core.Telemetry
 import com.davils.kaddon.core.Timeouts
 import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.SettingsProvider
+import com.davils.kaddon.core.extension.ExtensionEvent
 import com.davils.kaddon.core.pipeline.PipelineEvent
 import com.davils.kaddon.core.service.GrantPolicy
 import com.davils.kaddon.core.service.ServiceEvent
@@ -95,9 +96,23 @@ internal class Environment(
 
     val serviceEvents: Emitter<ServiceEvent> = Emitter(events, ServiceEvent.TOPIC)
 
+    val extensionEvents: Emitter<ExtensionEvent> = Emitter(events, ExtensionEvent.TOPIC)
+
     init {
-        publishExtensions(topology.members)
-        publishPipelines(topology.members, ::interceptorFailed)
+        val _ = publishExtensions(members = topology.members, removed = emptyList())
+        publishPipelines(members = topology.members, removed = emptyList(), onFailure = ::interceptorFailed)
+    }
+
+    fun refresh(removed: List<Member<*, *>>) {
+        val members = topology.members
+        publishPipelines(members = members, removed = removed, onFailure = ::interceptorFailed)
+        val changes = publishExtensions(members = members, removed = removed)
+        changes.forEach { change -> val _ = extensionEvents.emit { eventOf(change) } }
+    }
+
+    private fun eventOf(change: ExtensionChange): ExtensionEvent {
+        if (change.isAdded) return ExtensionEvent.Added(host = identity, point = change.point, addon = change.addon)
+        return ExtensionEvent.Removed(host = identity, point = change.point, addon = change.addon)
     }
 
     private fun interceptorFailed(pipeline: String, step: Step, cause: KClass<out Throwable>) {

@@ -16,13 +16,18 @@
 
 package com.davils.kaddon.core
 
+import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonHandle
+import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonLookup
+import com.davils.kaddon.core.addon.AddonOrigin
 import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.AddonState
 import com.davils.kaddon.core.health.AddonHealth
 import com.davils.kaddon.core.health.HealthReport
 import com.davils.kaddon.core.health.HealthStatus
+import com.davils.kaddon.core.internal.Changes
+import com.davils.kaddon.core.internal.Changing
 import com.davils.kaddon.core.internal.Environment
 import com.davils.kaddon.core.internal.Lifecycle
 import com.davils.kaddon.core.internal.Member
@@ -34,8 +39,9 @@ import com.davils.knot.shutdown.eventBus
 import com.davils.knot.shutdown.report.ShutdownReport
 import com.davils.kollect.core.MeterRegistry
 import com.davils.konfetti.core.EventBus
+import com.davils.kore.core.dsl.ValidatingBuilder
 import com.davils.kore.core.outcome.Outcome
-import kotlinx.coroutines.CancellationException
+import com.davils.kore.core.validation.Validatable
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -47,6 +53,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * A host of addons, as [kaddon] describes it.
@@ -76,6 +83,7 @@ public class Host internal constructor(
 ) {
     private val environment: Environment = Environment(configuration, scope, dispatcher)
     private val lifecycle: Lifecycle = Lifecycle(environment)
+    private val changes: Changes = Changes(environment = environment, lifecycle = lifecycle)
     private val lock: Mutex = Mutex()
     private val stateFlow: MutableStateFlow<HostState> = MutableStateFlow(HostState.Created)
 
@@ -170,17 +178,86 @@ public class Host internal constructor(
      * @return success once the host runs, or why it does not.
      * @since 1.0.0
      */
-    public suspend fun start(): Outcome<Unit, StartFailure> = lock.withLock {
+    public suspend fun start(): Outcome<Unit, StartFailure> {
         val refusal = refusalOf()
-        if (refusal != null) return@withLock Outcome.Failure(refusal)
-        try {
-            launch()
-        } catch (cancelled: CancellationException) {
-            withdrawAll()
-            stateFlow.value = HostState.Failed
-            throw cancelled
-        }
+        if (refusal != null) return Outcome.Failure(refusal)
+        return locked { launchContained() }
     }
+
+    /**
+     * Loads [addon] into the running host and starts it: its configuration is built with [configure] and validated,
+     * its setup runs within [origin], and it is checked against the addons of the host as [kaddon] checks them,
+     * except that extensions and interceptors of points and pipelines no addon declares yet wait for them. Its
+     * extensions and interceptors take part from then on; the addons it requires must run.
+     *
+     * The host owns [origin] from this call on: it releases it when the load fails and after the addon is unloaded.
+     * Changes of the host run one after another; a call from within a start, a stop or another change fails with
+     * [LoadFailure.Reentrant] instead of waiting for itself.
+     *
+     * @param B the builder of the configuration.
+     * @param C the configuration.
+     * @param I the instance of the addon.
+     * @param addon the addon.
+     * @param origin where the addon comes from; a new origin for every load.
+     * @param configure configures the addon.
+     * @return the handle of the running addon, or why it was not loaded.
+     * @since 1.0.0
+     */
+    public suspend fun <B : ValidatingBuilder<C>, C : Validatable, I : Any> load(
+        addon: Addon<B, C, I>,
+        origin: AddonOrigin = AddonOrigin.Code,
+        configure: B.() -> Unit = {},
+    ): Outcome<AddonHandle, LoadFailure> = changing(
+        reentrant = { changes.refuse(id = addon.id, origin = origin, failure = LoadFailure.Reentrant) },
+        notRunning = { changes.refuse(id = addon.id, origin = origin, failure = LoadFailure.NotRunning) },
+    ) { changes.load(addon = addon, origin = origin, configure = configure) }
+
+    /**
+     * Unloads the addon [id] from the running host. New pipeline executions skip its interceptors at once; once the
+     * executions that run them ended, within the drain timeout of the host, it is stopped as on a shutdown, its
+     * interceptors, extensions, points, pipelines, subscriptions, services and shutdown tasks are withdrawn, its scope
+     * is cancelled and finally its origin is released. When the executions do not end in time, nothing is unloaded.
+     *
+     * The addons that require it are refused or unloaded first, as [policy] says. Changes of the host run one after
+     * another; a call from within a start, a stop or another change fails with [UnloadFailure.Reentrant].
+     *
+     * @param id the addon.
+     * @param policy what happens to the addons that require it.
+     * @return what was unloaded, or why nothing was.
+     * @since 1.0.0
+     */
+    public suspend fun unload(
+        id: AddonId,
+        policy: UnloadPolicy = UnloadPolicy.Refuse,
+    ): Outcome<UnloadReport, UnloadFailure> = changing(
+        reentrant = { changes.refuse(id = id, failure = UnloadFailure.Reentrant) },
+        notRunning = { changes.refuse(id = id, failure = UnloadFailure.NotRunning) },
+    ) { changes.unload(id = id, policy = policy) }
+
+    /**
+     * Replaces the loaded addon with the id of [addon] by a new load of [addon], as one change of the host: the old
+     * addon is unloaded as [unload] does with [UnloadPolicy.Refuse], so an addon that others require is not reloaded,
+     * and [addon] is loaded as [load] does. When the new addon fails to load, the old one is loaded again from its
+     * addon value, configuration and origin and the failure is returned; its origin is released only once the new
+     * addon runs.
+     *
+     * @param B the builder of the configuration.
+     * @param C the configuration.
+     * @param I the instance of the addon.
+     * @param addon the addon.
+     * @param origin where the new addon comes from; never the origin of the old one.
+     * @param configure configures the addon.
+     * @return the handle of the new addon, or why it was not loaded.
+     * @since 1.0.0
+     */
+    public suspend fun <B : ValidatingBuilder<C>, C : Validatable, I : Any> reload(
+        addon: Addon<B, C, I>,
+        origin: AddonOrigin = AddonOrigin.Code,
+        configure: B.() -> Unit = {},
+    ): Outcome<AddonHandle, LoadFailure> = changing(
+        reentrant = { changes.refuse(id = addon.id, origin = origin, failure = LoadFailure.Reentrant) },
+        notRunning = { changes.refuse(id = addon.id, origin = origin, failure = LoadFailure.NotRunning) },
+    ) { changes.reload(addon = addon, origin = origin, configure = configure) }
 
     /**
      * Shuts the host down through its coordinated [shutdown] and waits until the shutdown ended. A second call waits
@@ -219,10 +296,43 @@ public class Host internal constructor(
      */
     override fun toString(): String = "Host($identity, ${stateFlow.value})"
 
+    private suspend fun <T> changing(
+        reentrant: suspend () -> T,
+        notRunning: suspend () -> T,
+        block: suspend () -> T,
+    ): T {
+        if (Changing.isActive()) return reentrant()
+        return locked { runningOr(notRunning = notRunning, block = block) }
+    }
+
+    private suspend fun <T> runningOr(notRunning: suspend () -> T, block: suspend () -> T): T {
+        val isRunning = stateFlow.value == HostState.Running && !shutdown.isStarted
+        if (!isRunning) return notRunning()
+        return block()
+    }
+
+    private suspend fun <T> locked(block: suspend () -> T): T = lock.withLock { withContext(Changing()) { block() } }
+
     private fun refusalOf(): StartFailure? {
         if (shutdown.isStarted) return StartFailure.ShuttingDown
         val isFirst = stateFlow.compareAndSet(expect = HostState.Created, update = HostState.Starting)
         return StartFailure.AlreadyStarted.takeUnless { isFirst }
+    }
+
+    private suspend fun launchContained(): Outcome<Unit, StartFailure> {
+        var isLaunched = false
+        try {
+            val outcome = launch()
+            isLaunched = true
+            return outcome
+        } finally {
+            if (!isLaunched) withdrawn()
+        }
+    }
+
+    private fun withdrawn() {
+        withdrawAll()
+        stateFlow.value = HostState.Failed
     }
 
     private suspend fun launch(): Outcome<Unit, StartFailure> {
@@ -255,10 +365,7 @@ public class Host internal constructor(
     private suspend fun retire(isUnload: Boolean) {
         val members = environment.topology.members
         members.asReversed().forEach { member ->
-            val activity = member.active
-            if (activity != null) {
-                val _ = lifecycle.retire(member = member, activity = activity, isUnload = isUnload)
-            }
+            val _ = lifecycle.retire(member = member, isUnload = isUnload)
         }
     }
 
@@ -275,11 +382,11 @@ public class Host internal constructor(
     }
 
     private suspend fun retireAll() {
-        lock.withLock { retire(isUnload = false) }
+        locked { retire(isUnload = false) }
     }
 
     private suspend fun finish() {
-        lock.withLock {
+        locked {
             val members = environment.topology.members
             members.asReversed().forEach { member -> lifecycle.release(member) }
             stateFlow.update { current -> current.takeIf { found -> found == HostState.Failed } ?: STOPPED }

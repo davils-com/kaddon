@@ -105,6 +105,36 @@ internal class HostLog(private val root: Logger, private val identity: HostIdent
         }
     }
 
+    fun addonLoaded(id: AddonId) {
+        write(LogLevel.Info) {
+            addon(id)
+            "An addon was loaded"
+        }
+    }
+
+    fun loadFailed(id: AddonId, failure: Any) {
+        write(LogLevel.Warn) {
+            addon(id)
+            field(name = FAILURE, value = failure.toString())
+            "An addon could not be loaded"
+        }
+    }
+
+    fun addonUnloaded(id: AddonId) {
+        write(LogLevel.Info) {
+            addon(id)
+            "An addon was unloaded"
+        }
+    }
+
+    fun unloadFailed(id: AddonId, failure: Any) {
+        write(LogLevel.Warn) {
+            addon(id)
+            field(name = FAILURE, value = failure.toString())
+            "An addon could not be unloaded"
+        }
+    }
+
     fun addonStopped(id: AddonId, isClean: Boolean, retained: Int) {
         val level = LogLevel.Warn.takeUnless { isClean } ?: LogLevel.Debug
         write(level) {

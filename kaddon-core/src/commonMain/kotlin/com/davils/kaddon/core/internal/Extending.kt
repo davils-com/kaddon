@@ -16,12 +16,13 @@
 
 package com.davils.kaddon.core.internal
 
-internal fun publishExtensions(members: List<Member<*, *>>) {
+internal fun publishExtensions(members: List<Member<*, *>>, removed: List<Member<*, *>>): List<ExtensionChange> {
     val positions = members.withIndex().associate { (index, member) -> member.id to index }
     val ordering = Contribution.ordering { contribution -> positions.getValue(contribution.addon) }
     val contributions = members.flatMap { member -> member.recording.contributions }
     val byPoint = contributions.sortedWith(ordering).groupBy { contribution -> contribution.name }
-    members.forEach { member ->
-        member.recording.points.forEach { declared -> declared.publish(byPoint[declared.name].orEmpty()) }
-    }
+    val withdrawn = removed.flatMap { member -> member.recording.points }
+    val declared = members.flatMap { member -> member.recording.points }
+    val cleared = withdrawn.flatMap { point -> point.publish(emptyList()) }
+    return cleared + declared.flatMap { point -> point.publish(byPoint[point.name].orEmpty()) }
 }

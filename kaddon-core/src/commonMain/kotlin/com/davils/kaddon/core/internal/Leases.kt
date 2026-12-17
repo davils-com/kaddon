@@ -17,6 +17,8 @@
 package com.davils.kaddon.core.internal
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 
@@ -32,8 +34,13 @@ internal class Leases {
         state.update { current -> current.copy(isOpen = true) }
     }
 
-    fun close() {
-        state.update { current -> current.copy(isOpen = false) }
+    fun close(): Boolean {
+        val previous = state.getAndUpdate { current -> current.copy(isOpen = false) }
+        return previous.isOpen
+    }
+
+    suspend fun drained() {
+        val _ = state.first { current -> current.count == 0 }
     }
 
     fun acquire(): Boolean = state.updateAndGet(::acquired).isOpen

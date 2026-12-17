@@ -45,7 +45,7 @@ public class Pipeline<S : Any, X : Any> internal constructor(
 ) {
     private val runtime: AtomicReference<PipelineRuntime?> = AtomicReference(null)
 
-    internal fun bind(bound: PipelineRuntime) {
+    internal fun bind(bound: PipelineRuntime?) {
         runtime.store(bound)
     }
 

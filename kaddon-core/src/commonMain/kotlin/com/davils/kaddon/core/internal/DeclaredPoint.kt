@@ -18,6 +18,7 @@
 
 package com.davils.kaddon.core.internal
 
+import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.extension.Extension
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.Extensions
@@ -33,8 +34,16 @@ internal class DeclaredPoint<T : Any>(val point: ExtensionPoint<T>) {
 
     val name: String get() = point.name
 
-    fun publish(contributions: List<Contribution<*>>) {
+    fun publish(contributions: List<Contribution<*>>): List<ExtensionChange> {
+        val before = contributors()
         val extensions = contributions.mapNotNull { contribution -> contribution.extensionAs(point.type) }
         current.value = extensions.immutableList()
+        val after = contributors()
+        val added = after.filter { addon -> addon !in before }
+        val removed = before.filter { addon -> addon !in after }
+        val changes = added.map { addon -> ExtensionChange(point = name, addon = addon, isAdded = true) }
+        return changes + removed.map { addon -> ExtensionChange(point = name, addon = addon, isAdded = false) }
     }
+
+    private fun contributors(): Set<AddonId> = current.value.mapTo(linkedSetOf()) { extension -> extension.addon }
 }

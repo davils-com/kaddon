@@ -19,6 +19,8 @@ package com.davils.kaddon.core.internal
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.StartPhase
 import com.davils.kaddon.core.addon.AddonEvent
+import com.davils.kaddon.core.addon.AddonId
+import com.davils.kaddon.core.addon.AddonOrigin
 import com.davils.kaddon.core.addon.AddonState
 import com.davils.kaddon.core.addon.Settings
 import com.davils.kaddon.core.health.AddonHealth
@@ -53,7 +55,8 @@ internal class Lifecycle(private val environment: Environment) {
         return timed(member, StartPhase.Started, environment.timeouts.started) { member.started(activity.context) }
     }
 
-    suspend fun retire(member: Member<*, *>, activity: Activity, isUnload: Boolean): Retired {
+    suspend fun retire(member: Member<*, *>, isUnload: Boolean): Retired? {
+        val activity = member.active ?: return null
         member.moveTo(AddonState.Stopping)
         member.leases.close()
         val _ = environment.addonEvents.emit { AddonEvent.Stopping(environment.identity, member.id) }
@@ -69,12 +72,16 @@ internal class Lifecycle(private val environment: Environment) {
 
     suspend fun release(member: Member<*, *>) {
         if (!member.claimRelease()) return
+        release(id = member.id, origin = member.origin, context = member.originContext)
+    }
+
+    suspend fun release(id: AddonId, origin: AddonOrigin, context: CoroutineContext) {
         val outcome = withTimeoutOrNull(environment.timeouts.stop) {
-            withContext(member.originContext) { attempted { member.origin.release() } }
+            withContext(context) { attempted { origin.release() } }
         }
         val cause = outcome?.exceptionOrNull()
         if (outcome != null && cause == null) return
-        environment.log.releaseFailed(member.id, cause?.let { found -> found::class })
+        environment.log.releaseFailed(id, cause?.let { found -> found::class })
     }
 
     suspend fun health(member: Member<*, *>): AddonHealth {

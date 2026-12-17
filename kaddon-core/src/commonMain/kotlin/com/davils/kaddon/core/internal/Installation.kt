@@ -21,11 +21,6 @@ import com.davils.kaddon.core.addon.Addon
 import com.davils.kaddon.core.addon.AddonOrigin
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.Job
-import kotlin.coroutines.ContinuationInterceptor
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
 
 internal class Installation<C : Validatable, I : Any>(
     val addon: Addon<*, C, I>,
@@ -34,7 +29,7 @@ internal class Installation<C : Validatable, I : Any>(
 ) {
     fun record(host: HostIdentity): Member<C, I> {
         val recording = Recording<C, I>(configuration = configuration, host = host, id = addon.id)
-        val context = isolated { origin.context }
+        val context = contextOf(origin)
         val outcome = isolated { origin.enter { addon.setup(recording) } }
         recording.seal()
         val failure = context.exceptionOrNull() ?: outcome.exceptionOrNull()
@@ -44,17 +39,5 @@ internal class Installation<C : Validatable, I : Any>(
             failure = failure,
             originContext = confinedOf(context),
         )
-    }
-
-    private companion object {
-        fun confinedOf(context: Result<CoroutineContext>): CoroutineContext {
-            val found = context.getOrNull() ?: return EmptyCoroutineContext
-            return confined(found)
-        }
-
-        fun confined(context: CoroutineContext): CoroutineContext {
-            val detached = context.minusKey(Job).minusKey(ContinuationInterceptor)
-            return detached.minusKey(CoroutineExceptionHandler)
-        }
     }
 }

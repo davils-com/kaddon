@@ -8,10 +8,16 @@ public final class com/davils/kaddon/core/Host {
 	public final fun getShutdown ()Lcom/davils/knot/shutdown/Shutdown;
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun health (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun load (Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun load$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun reload (Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun reload$default (Lcom/davils/kaddon/core/Host;Lcom/davils/kaddon/core/addon/Addon;Lcom/davils/kaddon/core/addon/AddonOrigin;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun stop (Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun stop$default (Lcom/davils/kaddon/core/Host;Lcom/davils/knot/shutdown/ShutdownReason;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun toString ()Ljava/lang/String;
+	public final fun unload-Gt2-8dM (Ljava/lang/String;Lcom/davils/kaddon/core/UnloadPolicy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun unload-Gt2-8dM$default (Lcom/davils/kaddon/core/Host;Ljava/lang/String;Lcom/davils/kaddon/core/UnloadPolicy;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/davils/kaddon/core/HostBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
@@ -167,6 +173,78 @@ public final class com/davils/kaddon/core/LimitsBuilder : com/davils/kore/core/d
 public final class com/davils/kaddon/core/LimitsBuilder$Companion {
 }
 
+public abstract interface class com/davils/kaddon/core/LoadFailure {
+}
+
+public final class com/davils/kaddon/core/LoadFailure$Duplicate : com/davils/kaddon/core/LoadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$Invalid : com/davils/kaddon/core/LoadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kore/core/validation/report/ValidationReport;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getReport ()Lcom/davils/kore/core/validation/report/ValidationReport;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$LimitReached : com/davils/kaddon/core/LoadFailure {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLimit ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$MissingDependency : com/davils/kaddon/core/LoadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getDependency-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$NotRunning : com/davils/kaddon/core/LoadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/core/LoadFailure$NotRunning;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$Reentrant : com/davils/kaddon/core/LoadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/core/LoadFailure$Reentrant;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$SetupFailed : com/davils/kaddon/core/LoadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$StartFailed : com/davils/kaddon/core/LoadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kaddon/core/StartFailure;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getFailure ()Lcom/davils/kaddon/core/StartFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/LoadFailure$UnloadFailed : com/davils/kaddon/core/LoadFailure {
+	public fun <init> (Lcom/davils/kaddon/core/UnloadFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/core/UnloadFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kaddon/core/StartFailure {
 }
 
@@ -278,6 +356,62 @@ public final class com/davils/kaddon/core/TimeoutsBuilder$Companion {
 	public final fun getDEFAULT_START-UwyO8pc ()J
 	public final fun getDEFAULT_STARTED-UwyO8pc ()J
 	public final fun getDEFAULT_STOP-UwyO8pc ()J
+}
+
+public abstract interface class com/davils/kaddon/core/UnloadFailure {
+}
+
+public final class com/davils/kaddon/core/UnloadFailure$Busy : com/davils/kaddon/core/UnloadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/UnloadFailure$HasDependents : com/davils/kaddon/core/UnloadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getDependents ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/UnloadFailure$NotLoaded : com/davils/kaddon/core/UnloadFailure {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/UnloadFailure$NotRunning : com/davils/kaddon/core/UnloadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/core/UnloadFailure$NotRunning;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/UnloadFailure$Reentrant : com/davils/kaddon/core/UnloadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/core/UnloadFailure$Reentrant;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/core/UnloadPolicy : java/lang/Enum {
+	public static final field Cascade Lcom/davils/kaddon/core/UnloadPolicy;
+	public static final field Refuse Lcom/davils/kaddon/core/UnloadPolicy;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/core/UnloadPolicy;
+	public static fun values ()[Lcom/davils/kaddon/core/UnloadPolicy;
+}
+
+public final class com/davils/kaddon/core/UnloadReport {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddons ()Ljava/util/List;
+	public final fun getRetained ()I
+	public final fun getUnclean ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isClean ()Z
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kaddon/core/ViolationCodes {

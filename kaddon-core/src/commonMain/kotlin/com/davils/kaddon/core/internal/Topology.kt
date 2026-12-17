@@ -34,7 +34,20 @@ internal class Topology(initial: List<Member<*, *>>) {
 
     val handles: StateFlow<List<AddonHandle>> = handleFlow.asStateFlow()
 
+    fun add(member: Member<*, *>) {
+        publish(current.value + member)
+    }
+
+    fun remove(members: List<Member<*, *>>) {
+        publish(current.value.filter { member -> member !in members })
+    }
+
     fun member(id: AddonId): Member<*, *>? = current.value.firstOrNull { member -> member.id == id }
+
+    private fun publish(next: List<Member<*, *>>) {
+        current.value = next.immutableList()
+        handleFlow.value = handlesOf(next)
+    }
 
     private companion object {
         fun handlesOf(members: List<Member<*, *>>): List<AddonHandle> =

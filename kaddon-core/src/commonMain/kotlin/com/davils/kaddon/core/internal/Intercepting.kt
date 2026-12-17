@@ -19,7 +19,12 @@ package com.davils.kaddon.core.internal
 import com.davils.kaddon.core.pipeline.Pipeline
 import kotlin.reflect.KClass
 
-internal fun publishPipelines(members: List<Member<*, *>>, onFailure: (String, Step, KClass<out Throwable>) -> Unit) {
+internal fun publishPipelines(
+    members: List<Member<*, *>>,
+    removed: List<Member<*, *>>,
+    onFailure: (String, Step, KClass<out Throwable>) -> Unit,
+) {
+    removed.forEach { member -> member.recording.pipelines.forEach { pipeline -> pipeline.bind(null) } }
     val byId = members.associateBy { member -> member.id }
     val positions = members.withIndex().associate { (index, member) -> member.id to index }
     val interceptions = members.flatMap { member -> member.recording.interceptions }

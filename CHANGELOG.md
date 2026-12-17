@@ -26,3 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Health, events, meters, spans and logs.** `Host.health()` runs the health checks of the addons; the host publishes
   events of hosts, addons, extensions, pipelines and services, measures through kollect, traces the start of addons
   and the execution of pipelines and logs through kore-kheck, showing ids, names, counts and states, never a value.
+- **Manifests and their resolution in `kaddon-manifest`.** `addonManifest { }` describes the manifest of a packaged
+  addon at `META-INF/kaddon/addon.json` and validates every part at once: id, version, texts, vendor, license, the
+  ranges of host and API, the entry point, dependencies, exported packages, capabilities and isolation.
+  `JsonManifestCodec` reads it with the strict and bounded JSON parser of krypt-jose, refuses unknown, duplicate,
+  missing and mistyped members, and writes canonical JSON. `DefaultResolver` selects the highest version of every addon
+  that fits the host, the API and every other addon, refuses duplicates, missing and incompatible dependencies and
+  cycles, cascades every refusal to the dependents and orders the selection by `requires`.

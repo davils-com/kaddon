@@ -83,6 +83,25 @@ public final class com/davils/kaddon/testing/RecordingTracer : com/davils/kollec
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kaddon/testing/TestArchives {
+	public static final field Companion Lcom/davils/kaddon/testing/TestArchives$Companion;
+	public final fun archive (Lcom/davils/kaddon/manifest/AddonManifest;Ljava/util/Map;)Lkotlinx/io/bytestring/ByteString;
+	public final fun archive (Ljava/util/Map;)Lkotlinx/io/bytestring/ByteString;
+	public static synthetic fun archive$default (Lcom/davils/kaddon/testing/TestArchives;Lcom/davils/kaddon/manifest/AddonManifest;Ljava/util/Map;ILjava/lang/Object;)Lkotlinx/io/bytestring/ByteString;
+	public final fun getAnchor ()Lcom/davils/krypt/x509/Certificate;
+	public final fun getExpired ()Lcom/davils/kaddon/testing/TestSigner;
+	public final fun getTrusted ()Lcom/davils/kaddon/testing/TestSigner;
+	public final fun getUntrusted ()Lcom/davils/kaddon/testing/TestSigner;
+	public final fun sign (Lkotlinx/io/bytestring/ByteString;Lcom/davils/kaddon/testing/TestSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public final fun withEntry (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;)Lkotlinx/io/bytestring/ByteString;
+}
+
+public final class com/davils/kaddon/testing/TestArchives$Companion {
+	public final fun create (Lcom/davils/krypt/primitive/Crypto;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lcom/davils/kaddon/testing/TestArchives$Companion;Lcom/davils/krypt/primitive/Crypto;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
 public final class com/davils/kaddon/testing/TestHosts {
 	public static final field INSTANCE Lcom/davils/kaddon/testing/TestHosts;
 	public static final field NAME Ljava/lang/String;
@@ -97,5 +116,12 @@ public final class com/davils/kaddon/testing/TestManifests {
 	public final fun encoded (Lcom/davils/kaddon/manifest/AddonManifest;)Lkotlinx/io/bytestring/ByteString;
 	public final fun manifest (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/manifest/AddonManifest;
 	public static synthetic fun manifest$default (Lcom/davils/kaddon/testing/TestManifests;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/manifest/AddonManifest;
+}
+
+public final class com/davils/kaddon/testing/TestSigner {
+	public final fun getCertificate ()Lcom/davils/krypt/x509/Certificate;
+	public final fun getChain ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
 }
 

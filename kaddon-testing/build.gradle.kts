@@ -29,4 +29,6 @@ dependencies {
     commonMainApi(project(":kaddon-core"))
     commonMainApi(project(":kaddon-manifest"))
     commonMainApi(libs.konfetti.testing)
+    jvmMainApi(libs.krypt.x509)
+    jvmMainApi(libs.krypt.cms)
 }

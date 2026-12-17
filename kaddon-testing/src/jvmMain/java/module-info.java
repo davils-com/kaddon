@@ -19,6 +19,8 @@ module com.davils.kaddon.testing {
     requires transitive com.davils.kaddon.core;
     requires transitive com.davils.kaddon.manifest;
     requires transitive com.davils.konfetti.testing;
+    requires transitive com.davils.krypt.x509;
+    requires transitive com.davils.krypt.cms;
 
     exports com.davils.kaddon.testing;
 }

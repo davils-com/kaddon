@@ -30,6 +30,8 @@ check:
       - ":kaddon-loader:clean"
       - ":kaddon-remote:clean"
       - ":kaddon-testing:clean"
+      - ":kaddon-process-agent:clean"
+      - ":kaddon-process:clean"
     tasks:
       - ":kaddon-core:jvmJar"
       - ":kaddon-manifest:jvmJar"
@@ -37,6 +39,8 @@ check:
       - ":kaddon-loader:jar"
       - ":kaddon-remote:jvmJar"
       - ":kaddon-testing:jvmJar"
+      - ":kaddon-process-agent:jar"
+      - ":kaddon-process:jar"
     artifacts:
       - "kaddon-core/build/libs/*.jar"
       - "kaddon-manifest/build/libs/*.jar"
@@ -44,6 +48,8 @@ check:
       - "kaddon-loader/build/libs/*.jar"
       - "kaddon-remote/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.jar"
+      - "kaddon-process-agent/build/libs/*.jar"
+      - "kaddon-process/build/libs/*.jar"
 
 policy:
   # Kaddon builds for the native targets of every operating system, so develop, main and a tag run on Windows and on
@@ -80,6 +86,8 @@ publish:
     - ":kaddon-loader:publishAllPublicationsToDavilsRepository"
     - ":kaddon-remote:publishAllPublicationsToDavilsRepository"
     - ":kaddon-testing:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-process-agent:publishAllPublicationsToDavilsRepository"
+    - ":kaddon-process:publishAllPublicationsToDavilsRepository"
 
 snapshot:
   # Kaddon's own build makes every build without a release tag a snapshot.
@@ -168,6 +176,12 @@ release:
       - path: com/davils/kaddon-testing
         artifact: kaddon-testing
         task: ":kaddon-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kaddon-process-agent
+        artifact: kaddon-process-agent
+        task: ":kaddon-process-agent:publishMavenPublicationToDavilsRepository"
+      - path: com/davils/kaddon-process
+        artifact: kaddon-process
+        task: ":kaddon-process:publishMavenPublicationToDavilsRepository"
   attest:
     subjects:
       - "kaddon-core/build/libs/*.jar"
@@ -180,6 +194,8 @@ release:
       - "kaddon-remote/build/libs/*.klib"
       - "kaddon-testing/build/libs/*.jar"
       - "kaddon-testing/build/libs/*.klib"
+      - "kaddon-process-agent/build/libs/*.jar"
+      - "kaddon-process/build/libs/*.jar"
   github-release:
     enabled: false
 

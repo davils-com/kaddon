@@ -92,6 +92,7 @@ kreate {
                 ":kaddon-manifest",
                 ":kaddon-archive",
                 ":kaddon-loader",
+                ":kaddon-remote",
                 ":kaddon-testing",
             )
         }

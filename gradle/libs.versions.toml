@@ -51,6 +51,8 @@ krypt-jose = { module = "com.davils:krypt-jose", version.ref = "krypt" }
 # archive, and the test authorities and signatures of the archives that kaddon-testing signs in memory
 krypt-x509 = { module = "com.davils:krypt-x509", version.ref = "krypt" }
 krypt-cms = { module = "com.davils:krypt-cms", version.ref = "krypt" }
+# krypt: the strict, bounded and deterministic CBOR codec of the messages between a host and an addon process
+krypt-cose = { module = "com.davils:krypt-cose", version.ref = "krypt" }
 
 # kotlinx-io: the bytes of manifests and archives
 kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }

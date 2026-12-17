@@ -24,6 +24,7 @@ import com.davils.kaddon.testing.internal.MANIFEST_PATH
 import com.davils.kaddon.testing.internal.archiveOf
 import com.davils.kaddon.testing.internal.entriesOf
 import com.davils.kaddon.testing.internal.isSignatureRelated
+import com.davils.kaddon.testing.internal.rawZipOf
 import com.davils.kaddon.testing.internal.sectionOf
 import com.davils.kaddon.testing.internal.signatureFileOf
 import com.davils.krypt.cms.Cms
@@ -51,6 +52,7 @@ import kotlin.time.Instant
  * val unsigned = archives.archive(TestManifests.manifest("com.acme.billing"), classes)
  * val signed = archives.sign(unsigned, archives.trusted)
  * val partly = archives.withEntry(signed, "com/acme/billing/Extra.class", extra)
+ * val hidden = archives.withLeadingEntry(signed, "com/acme/billing/Hidden.class", extra)
  * ```
  *
  * A signature follows the signed JAR file format of the JDK: `META-INF/MANIFEST.MF` holds the SHA-256 digest of
@@ -155,6 +157,64 @@ public class TestArchives private constructor(
         val replaced = entries.map { entry -> added.takeIf { entry.first == name } ?: entry }
         val changed = replaced.takeIf { isPresent } ?: entries + added
         return ByteString(archiveOf(changed))
+    }
+
+    /**
+     * Builds an archive of exactly [entries], in their order and compressed, with nothing added: a name may repeat,
+     * a name may break every rule of a reader, and a content may be as large and as compressible as a test needs,
+     * such as a zip bomb, a second manifest or an entry with `..` in its name.
+     *
+     * @param entries the entries, names and contents.
+     * @return the bytes of the archive.
+     * @since 1.0.0
+     */
+    public fun rawArchive(entries: List<Pair<String, ByteString>>): ByteString {
+        val listed = entries.map { (name, content) -> name to content.toByteArray() }
+        return ByteString(rawZipOf(listed))
+    }
+
+    /**
+     * Puts [content] at [name] before every other entry of [archive], before `META-INF/MANIFEST.MF` too, where a
+     * `JarInputStream` no longer finds the manifest and so verifies nothing.
+     *
+     * @param archive the archive.
+     * @param name the name of the entry.
+     * @param content the content of the entry.
+     * @return the bytes of the changed archive.
+     * @since 1.0.0
+     */
+    public fun withLeadingEntry(archive: ByteString, name: String, content: ByteString): ByteString {
+        val entries = entriesOf(archive.toByteArray())
+        val leading = name to content.toByteArray()
+        return ByteString(rawZipOf(listOf(leading) + entries))
+    }
+
+    /**
+     * Removes every entry named [name] from [archive] without touching its signatures, such as the signature file of
+     * a signer whose signature block stays.
+     *
+     * @param archive the archive.
+     * @param name the name of the entries to remove.
+     * @return the bytes of the changed archive.
+     * @since 1.0.0
+     */
+    public fun withoutEntry(archive: ByteString, name: String): ByteString {
+        val entries = entriesOf(archive.toByteArray())
+        return ByteString(rawZipOf(entries.filterNot { (found, _) -> found == name }))
+    }
+
+    /**
+     * Marks the entry [name] of [archive] as encrypted in its headers, while its content stays as it was, so a
+     * reader that ignores the mark would read it.
+     *
+     * @param archive the archive.
+     * @param name the name of the entry to mark.
+     * @return the bytes of the changed archive.
+     * @since 1.0.0
+     */
+    public fun withEncryptedEntry(archive: ByteString, name: String): ByteString {
+        val entries = entriesOf(archive.toByteArray())
+        return ByteString(rawZipOf(entries, encrypted = name))
     }
 
     /**

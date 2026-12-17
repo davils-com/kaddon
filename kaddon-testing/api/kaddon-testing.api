@@ -92,9 +92,13 @@ public final class com/davils/kaddon/testing/TestArchives {
 	public final fun getExpired ()Lcom/davils/kaddon/testing/TestSigner;
 	public final fun getTrusted ()Lcom/davils/kaddon/testing/TestSigner;
 	public final fun getUntrusted ()Lcom/davils/kaddon/testing/TestSigner;
+	public final fun rawArchive (Ljava/util/List;)Lkotlinx/io/bytestring/ByteString;
 	public final fun sign (Lkotlinx/io/bytestring/ByteString;Lcom/davils/kaddon/testing/TestSigner;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun toString ()Ljava/lang/String;
+	public final fun withEncryptedEntry (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;)Lkotlinx/io/bytestring/ByteString;
 	public final fun withEntry (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;)Lkotlinx/io/bytestring/ByteString;
+	public final fun withLeadingEntry (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;)Lkotlinx/io/bytestring/ByteString;
+	public final fun withoutEntry (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;)Lkotlinx/io/bytestring/ByteString;
 }
 
 public final class com/davils/kaddon/testing/TestArchives$Companion {

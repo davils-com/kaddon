@@ -22,6 +22,7 @@ import com.davils.kaddon.testing.fixture.CLASS
 import com.davils.kaddon.testing.fixture.CONTENT
 import com.davils.kaddon.testing.fixture.EXTRA
 import com.davils.kaddon.testing.fixture.OTHER
+import com.davils.kaddon.testing.fixture.entriesOf
 import com.davils.kaddon.testing.fixture.read
 import com.davils.kaddon.testing.fixture.sample
 import com.davils.kaddon.testing.fixture.x509Of
@@ -30,7 +31,15 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.io.bytestring.ByteString
+import java.util.zip.ZipException
 import kotlin.time.Clock
+
+private const val BOMB: Int = 1_048_576
+private const val RATIO: Int = 100
+private const val UNCHANGED: Int = 3
+
+private val EMPTY: ByteString = ByteString()
 
 class TestArchivesTest : FunSpec({
     context("an unsigned archive") {
@@ -126,6 +135,54 @@ class TestArchivesTest : FunSpec({
                 read.signers.getValue(EXTRA) shouldBe listOf(untrusted)
                 val again = read(archives.sign(twice, archives.trusted))
                 again.signers.getValue(EXTRA).toSet() shouldBe setOf(trusted, untrusted)
+            }
+        }
+    }
+
+    context("a raw archive") {
+        test("holds exactly the entries it is given, in their order and with repeated names") {
+            with(sample()) {
+                val entries = listOf(CLASS to CONTENT, "../escape.txt" to OTHER, CLASS to OTHER, "com/" to EMPTY)
+                entriesOf(archives.rawArchive(entries)) shouldBe entries
+                entriesOf(archives.rawArchive(emptyList())) shouldBe emptyList()
+            }
+        }
+
+        test("compresses a content that repeats itself to a fraction of its size") {
+            with(sample()) {
+                val zeros = ByteString(ByteArray(BOMB))
+                val bomb = archives.rawArchive(listOf(CLASS to zeros))
+                (bomb.size < BOMB / RATIO) shouldBe true
+                entriesOf(bomb) shouldBe listOf(CLASS to zeros)
+            }
+        }
+    }
+
+    context("an archive rearranged after it was signed") {
+        test("hides a leading entry and every signature from a verifying reader") {
+            with(sample()) {
+                val signed = archives.sign(unsigned, archives.trusted)
+                val hidden = archives.withLeadingEntry(signed, EXTRA, OTHER)
+                entriesOf(hidden).first() shouldBe (EXTRA to OTHER)
+                val read = read(hidden)
+                read.contents.keys.toList() shouldBe listOf(EXTRA, Manifests.PATH, CLASS)
+                read.signers.values.all { found -> found.isEmpty() } shouldBe true
+            }
+        }
+
+        test("loses every entry of a removed name and keeps the others") {
+            with(sample()) {
+                val signed = archives.sign(unsigned, archives.trusted)
+                val names = entriesOf(archives.withoutEntry(signed, "META-INF/TRUSTED.SF")).map { (name, _) -> name }
+                names shouldBe listOf("META-INF/MANIFEST.MF", "META-INF/TRUSTED.EC", Manifests.PATH, CLASS)
+            }
+        }
+
+        test("marks an entry as encrypted, which a reader of the JDK refuses") {
+            with(sample()) {
+                val marked = archives.withEncryptedEntry(unsigned, CLASS)
+                shouldThrow<ZipException> { entriesOf(marked) }
+                entriesOf(archives.withEncryptedEntry(unsigned, EXTRA)).size shouldBe UNCHANGED
             }
         }
     }

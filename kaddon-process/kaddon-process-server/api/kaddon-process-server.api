@@ -1,0 +1,273 @@
+public abstract interface class com/davils/kaddon/process/server/ClientAddresses {
+	public abstract fun addressFor-UBkxet4 (Ljava/lang/String;)Lcom/davils/konnect/ipc/core/address/IpcAddress;
+}
+
+public abstract interface class com/davils/kaddon/process/server/ClientCommand {
+	public abstract fun commandFor-UBkxet4 (Ljava/lang/String;)Lcom/davils/knot/process/Command;
+}
+
+public final class com/davils/kaddon/process/server/Limits {
+	public static final field INSTANCE Lcom/davils/kaddon/process/server/Limits;
+	public static final field MAX_RESTARTS I
+	public final fun getMAX_STABLE_AFTER-UwyO8pc ()J
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+	public final fun getMIN_STABLE_AFTER-UwyO8pc ()J
+}
+
+public abstract interface class com/davils/kaddon/process/server/ProcessEvent : com/davils/konfetti/core/Event {
+	public static final field Companion Lcom/davils/kaddon/process/server/ProcessEvent$Companion;
+	public abstract fun getAddon-nnLEHfM ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kaddon/process/server/ProcessEvent$GaveUp : com/davils/kaddon/process/server/ProcessEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getFailure ()Lcom/davils/kaddon/process/server/ProcessFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessEvent$Lost : com/davils/kaddon/process/server/ProcessEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getFailure ()Lcom/davils/kaddon/process/server/ProcessFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessEvent$Started : com/davils/kaddon/process/server/ProcessEvent {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAddon-nnLEHfM ()Ljava/lang/String;
+	public final fun getRestarts ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailedException : java/lang/IllegalStateException {
+	public final fun getFailure ()Lcom/davils/kaddon/process/server/ProcessFailure;
+}
+
+public abstract interface class com/davils/kaddon/process/server/ProcessFailure {
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailure$Disconnected : com/davils/kaddon/process/server/ProcessFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lcom/davils/kaddon/remote/message/ByeReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailure$Exited : com/davils/kaddon/process/server/ProcessFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExitCode ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailure$NotConnected : com/davils/kaddon/process/server/ProcessFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/process/server/ProcessFailure$NotConnected;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailure$Refused : com/davils/kaddon/process/server/ProcessFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/remote/ProtocolFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailure$Rejected : com/davils/kaddon/process/server/ProcessFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/remote/session/CallFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailure$Unreachable : com/davils/kaddon/process/server/ProcessFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/process/server/ProcessFailure$Unreachable;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessFailure$Unresponsive : com/davils/kaddon/process/server/ProcessFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/process/server/ProcessFailure$Unresponsive;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessIsolation : com/davils/kore/core/validation/Validatable {
+	public final fun getAccess ()Lcom/davils/konnect/ipc/core/access/IpcAccess;
+	public final fun getAddresses ()Lcom/davils/kaddon/process/server/ClientAddresses;
+	public final fun getCommand ()Lcom/davils/kaddon/process/server/ClientCommand;
+	public final fun getHost ()Lcom/davils/kaddon/core/Host;
+	public final fun getLauncher ()Lcom/davils/knot/process/ProcessLauncher;
+	public final fun getReader ()Lcom/davils/kaddon/archive/ArchiveReader;
+	public final fun getRestart ()Lcom/davils/kaddon/process/server/RestartPolicy;
+	public final fun getTimeouts ()Lcom/davils/kaddon/process/server/Timeouts;
+	public final fun getVerifier ()Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public final fun load (Lcom/davils/kaddon/archive/ArchiveSource;Lcom/davils/kaddon/core/addon/Settings;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun load$default (Lcom/davils/kaddon/process/server/ProcessIsolation;Lcom/davils/kaddon/archive/ArchiveSource;Lcom/davils/kaddon/core/addon/Settings;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/process/server/ProcessIsolationBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	protected fun assemble ()Lcom/davils/kaddon/process/server/ProcessIsolation;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAccess ()Lcom/davils/konnect/ipc/core/access/IpcAccess;
+	public final fun getAddresses ()Lcom/davils/kaddon/process/server/ClientAddresses;
+	public final fun getCommand ()Lcom/davils/kaddon/process/server/ClientCommand;
+	public final fun getLauncher ()Lcom/davils/knot/process/ProcessLauncher;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getReader ()Lcom/davils/kaddon/archive/ArchiveReader;
+	public final fun getRestart ()Lcom/davils/kaddon/process/server/RestartPolicy;
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun getVerifier ()Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+	public final fun setAccess (Lcom/davils/konnect/ipc/core/access/IpcAccess;)V
+	public final fun setAddresses (Lcom/davils/kaddon/process/server/ClientAddresses;)V
+	public final fun setCommand (Lcom/davils/kaddon/process/server/ClientCommand;)V
+	public final fun setLauncher (Lcom/davils/knot/process/ProcessLauncher;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+	public final fun setReader (Lcom/davils/kaddon/archive/ArchiveReader;)V
+	public final fun setRestart (Lcom/davils/kaddon/process/server/RestartPolicy;)V
+	public final fun setVerifier (Lcom/davils/kaddon/archive/verification/ArchiveVerifier;)V
+	public final fun timeouts (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kaddon/process/server/ProcessIsolationsKt {
+	public static final fun processIsolation (Lcom/davils/kaddon/core/Host;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaddon/process/server/ProcessIsolation;
+	public static synthetic fun processIsolation$default (Lcom/davils/kaddon/core/Host;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kaddon/process/server/ProcessIsolation;
+}
+
+public abstract interface class com/davils/kaddon/process/server/ProcessLoadFailure {
+}
+
+public final class com/davils/kaddon/process/server/ProcessLoadFailure$Busy : com/davils/kaddon/process/server/ProcessLoadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/process/server/ProcessLoadFailure$Busy;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessLoadFailure$InvalidSettings : com/davils/kaddon/process/server/ProcessLoadFailure {
+	public static final field INSTANCE Lcom/davils/kaddon/process/server/ProcessLoadFailure$InvalidSettings;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessLoadFailure$NotLoaded : com/davils/kaddon/process/server/ProcessLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/core/LoadFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessLoadFailure$NotStarted : com/davils/kaddon/process/server/ProcessLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/process/server/ProcessFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessLoadFailure$Unreadable : com/davils/kaddon/process/server/ProcessLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/archive/ArchiveFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/server/ProcessLoadFailure$Unverified : com/davils/kaddon/process/server/ProcessLoadFailure {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kaddon/archive/verification/VerificationFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kaddon/process/server/RemoteAddon {
+	public abstract fun call (Lcom/davils/kaddon/remote/channel/RemoteChannel;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getId-nnLEHfM ()Ljava/lang/String;
+	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun notifications (Lcom/davils/kaddon/remote/channel/NotificationChannel;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/davils/kaddon/process/server/RemoteState : java/lang/Enum {
+	public static final field Failed Lcom/davils/kaddon/process/server/RemoteState;
+	public static final field Restarting Lcom/davils/kaddon/process/server/RemoteState;
+	public static final field Running Lcom/davils/kaddon/process/server/RemoteState;
+	public static final field Stopped Lcom/davils/kaddon/process/server/RemoteState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kaddon/process/server/RemoteState;
+	public static fun values ()[Lcom/davils/kaddon/process/server/RemoteState;
+}
+
+public abstract interface class com/davils/kaddon/process/server/RestartPolicy {
+	public static final field Companion Lcom/davils/kaddon/process/server/RestartPolicy$Companion;
+	public static final field DEFAULT_MAX_RESTARTS I
+	public abstract fun restarting (Lcom/davils/kaddon/process/server/ProcessFailure;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kaddon/process/server/RestartPolicy$Companion {
+	public static final field DEFAULT_MAX_RESTARTS I
+	public final fun backoff-dzcTWTo (Lcom/davils/kaddon/core/Host;IJJJ)Lcom/davils/kaddon/process/server/RestartPolicy;
+	public static synthetic fun backoff-dzcTWTo$default (Lcom/davils/kaddon/process/server/RestartPolicy$Companion;Lcom/davils/kaddon/core/Host;IJJJILjava/lang/Object;)Lcom/davils/kaddon/process/server/RestartPolicy;
+	public final fun getDEFAULT_INITIAL-UwyO8pc ()J
+	public final fun getDEFAULT_MAXIMUM-UwyO8pc ()J
+	public final fun getDEFAULT_STABLE_AFTER-UwyO8pc ()J
+	public final fun getNEVER ()Lcom/davils/kaddon/process/server/RestartPolicy;
+}
+
+public final class com/davils/kaddon/process/server/Timeouts : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kaddon/process/server/Timeouts$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCall-UwyO8pc ()J
+	public final fun getHandshake-UwyO8pc ()J
+	public final fun getHealth-UwyO8pc ()J
+	public final fun getHeartbeat-UwyO8pc ()J
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStop-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kaddon/process/server/Timeouts$Companion {
+	public final fun getDEFAULT ()Lcom/davils/kaddon/process/server/Timeouts;
+}
+
+public final class com/davils/kaddon/process/server/TimeoutsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public static final field Companion Lcom/davils/kaddon/process/server/TimeoutsBuilder$Companion;
+	protected fun assemble ()Lcom/davils/kaddon/process/server/Timeouts;
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getCall-UwyO8pc ()J
+	public final fun getHandshake-UwyO8pc ()J
+	public final fun getHealth-UwyO8pc ()J
+	public final fun getHeartbeat-UwyO8pc ()J
+	public final fun getStart-UwyO8pc ()J
+	public final fun getStop-UwyO8pc ()J
+	protected fun getSubject ()Ljava/lang/String;
+	public final fun setCall-LRDsOJo (J)V
+	public final fun setHandshake-LRDsOJo (J)V
+	public final fun setHealth-LRDsOJo (J)V
+	public final fun setHeartbeat-LRDsOJo (J)V
+	public final fun setStart-LRDsOJo (J)V
+	public final fun setStop-LRDsOJo (J)V
+}
+
+public final class com/davils/kaddon/process/server/TimeoutsBuilder$Companion {
+	public final fun getDEFAULT_CALL-UwyO8pc ()J
+	public final fun getDEFAULT_HANDSHAKE-UwyO8pc ()J
+	public final fun getDEFAULT_HEALTH-UwyO8pc ()J
+	public final fun getDEFAULT_HEARTBEAT-UwyO8pc ()J
+	public final fun getDEFAULT_START-UwyO8pc ()J
+	public final fun getDEFAULT_STOP-UwyO8pc ()J
+}
+
+public final class com/davils/kaddon/process/server/ViolationCodes {
+	public static final field INSTANCE Lcom/davils/kaddon/process/server/ViolationCodes;
+	public final fun getINVALID_STABLE_PERIOD-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_ADDRESSES-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_COMMAND-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_LAUNCHER-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_VERIFIER-J_S2PC0 ()Ljava/lang/String;
+}
+

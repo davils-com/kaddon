@@ -80,7 +80,7 @@ public class ArchiveLoaderBuilder internal constructor(private val host: Host) :
     /**
      * The isolation the loader gives; [Isolation.InProcess] by default, which refuses an archive that asks for a
      * process of its own. Set [Isolation.Process] only in a loader that runs inside an addon process of its own, such
-     * as the agent of `kaddon-process-agent`; in the process of the application it would run code the archive meant
+     * as the client of `kaddon-process-client`; in the process of the application it would run code the archive meant
      * to keep out of it.
      *
      * @since 1.0.0

@@ -31,8 +31,8 @@ dependencies {
         api(project(":kaddon-archive"))
         api(project(":kaddon-loader"))
         api(project(":kaddon-remote"))
-        api(project(":kaddon-process"))
-        api(project(":kaddon-process-agent"))
+        api(project(":kaddon-process:kaddon-process-server"))
+        api(project(":kaddon-process:kaddon-process-client"))
         api(project(":kaddon-testing"))
     }
 }

@@ -61,7 +61,7 @@ import com.davils.kore.kheck.Logger
  * @property timeouts how long a released class space is watched.
  * @property isolation the isolation this loader gives: [Isolation.InProcess] in the process of the application,
  *   which refuses an archive that asks for [Isolation.Process] with [ArchiveLoadFailure.RequiresProcess], or
- *   [Isolation.Process] in an addon process of its own, such as the agent of `kaddon-process-agent`, which loads
+ *   [Isolation.Process] in an addon process of its own, such as the client of `kaddon-process-client`, which loads
  *   archives of either isolation.
  * @since 1.0.0
  */

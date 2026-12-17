@@ -46,10 +46,10 @@ kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 # knot: the coordinated shutdown and the failure handler of a host
 knot-shutdown = { module = "com.davils:knot-shutdown", version.ref = "knot" }
 knot-failure = { module = "com.davils:knot-failure", version.ref = "knot" }
-# knot: the process of an addon of kaddon-process, started with its environment and ended with its descendants
+# knot: the process of an addon of kaddon-process-server, started with its environment and ended with its descendants
 knot-process = { module = "com.davils:knot-process", version.ref = "knot" }
 
-# konnect: the local connection between a host and the agent of an addon process, over a Unix domain socket or a
+# konnect: the local connection between a server and the client of an addon process, over a Unix domain socket or a
 # named pipe that only the current user may reach
 konnect-ipc-server = { module = "com.davils:konnect-ipc-server", version.ref = "konnect" }
 konnect-ipc-client = { module = "com.davils:konnect-ipc-client", version.ref = "konnect" }

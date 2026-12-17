@@ -1,0 +1,54 @@
+public final class com/davils/kaddon/process/client/Client {
+	public static final field INSTANCE Lcom/davils/kaddon/process/client/Client;
+	public static final fun main ()V
+}
+
+public abstract interface class com/davils/kaddon/process/client/ClientConfiguration {
+	public static final field Default Lcom/davils/kaddon/process/client/ClientConfiguration$Default;
+	public fun getLevel ()Lcom/davils/kore/kheck/LogLevel;
+	public fun getSharedPackages ()Ljava/util/Set;
+	public fun verifier (Lcom/davils/kaddon/archive/ArchiveDigest;)Lcom/davils/kaddon/archive/verification/ArchiveVerifier;
+}
+
+public final class com/davils/kaddon/process/client/ClientConfiguration$Default : com/davils/kaddon/process/client/ClientConfiguration {
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/client/ClientEnvironment {
+	public static final field ADDRESS Ljava/lang/String;
+	public static final field INSTANCE Lcom/davils/kaddon/process/client/ClientEnvironment;
+	public static final field TOKEN Ljava/lang/String;
+	public final fun addressOf (Ljava/lang/String;)Lcom/davils/konnect/ipc/core/address/IpcAddress;
+	public final fun addressText (Lcom/davils/konnect/ipc/core/address/IpcAddress;)Ljava/lang/String;
+	public final fun tokenOf (Ljava/lang/String;)Lkotlinx/io/bytestring/ByteString;
+	public final fun tokenText (Lkotlinx/io/bytestring/ByteString;)Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/client/Limits {
+	public static final field INSTANCE Lcom/davils/kaddon/process/client/Limits;
+	public static final field LOG_BACKLOG I
+	public static final field MAX_ADDRESS_LENGTH I
+	public static final field TOKEN_BYTES I
+	public final fun getCLOSE_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kaddon/process/client/channel/ClientChannels {
+	public static final field INSTANCE Lcom/davils/kaddon/process/client/channel/ClientChannels;
+	public final fun getPUBLISHED ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+	public final fun getSERVED ()Lcom/davils/kaddon/core/extension/ExtensionPoint;
+}
+
+public final class com/davils/kaddon/process/client/channel/PublishedChannel {
+	public fun <init> (Lcom/davils/kaddon/remote/channel/NotificationChannel;Lkotlinx/coroutines/flow/Flow;)V
+	public final fun getChannel ()Lcom/davils/kaddon/remote/channel/NotificationChannel;
+	public final fun getValues ()Lkotlinx/coroutines/flow/Flow;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kaddon/process/client/channel/ServedChannel {
+	public fun <init> (Lcom/davils/kaddon/remote/channel/RemoteChannel;Lkotlin/jvm/functions/Function2;)V
+	public final fun getChannel ()Lcom/davils/kaddon/remote/channel/RemoteChannel;
+	public final fun getHandler ()Lkotlin/jvm/functions/Function2;
+	public fun toString ()Ljava/lang/String;
+}
+

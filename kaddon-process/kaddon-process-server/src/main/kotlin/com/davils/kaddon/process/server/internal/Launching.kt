@@ -34,6 +34,7 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.random.SecureEntropy
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,7 +87,9 @@ internal class Launching(
     ): Outcome<Life, ProcessFailure> {
         val session = sessionOf(connection)
         attempt.session = session
-        options.host.scope.launch { session.logs.collect { record -> options.log.forwarded(id, record) } }
+        options.host.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            session.logs.collect { record -> options.log.forwarded(id, record) }
+        }
         val refusal = session.accept(token = token, version = options.host.identity.version).failureOrNull()
         val failure = refusal?.let(ProcessFailure::Refused) ?: rejectionOf(session)
         if (failure != null) return Outcome.Failure(failure)

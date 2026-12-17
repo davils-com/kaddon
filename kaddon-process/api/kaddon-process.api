@@ -9,7 +9,9 @@ public abstract interface class com/davils/kaddon/process/AgentCommand {
 public final class com/davils/kaddon/process/Limits {
 	public static final field INSTANCE Lcom/davils/kaddon/process/Limits;
 	public static final field MAX_RESTARTS I
+	public final fun getMAX_STABLE_AFTER-UwyO8pc ()J
 	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+	public final fun getMIN_STABLE_AFTER-UwyO8pc ()J
 }
 
 public abstract interface class com/davils/kaddon/process/ProcessEvent : com/davils/konfetti/core/Event {
@@ -205,10 +207,11 @@ public abstract interface class com/davils/kaddon/process/RestartPolicy {
 
 public final class com/davils/kaddon/process/RestartPolicy$Companion {
 	public static final field DEFAULT_MAX_RESTARTS I
-	public final fun backoff-VTINZ0E (Lcom/davils/kaddon/core/Host;IJJ)Lcom/davils/kaddon/process/RestartPolicy;
-	public static synthetic fun backoff-VTINZ0E$default (Lcom/davils/kaddon/process/RestartPolicy$Companion;Lcom/davils/kaddon/core/Host;IJJILjava/lang/Object;)Lcom/davils/kaddon/process/RestartPolicy;
+	public final fun backoff-dzcTWTo (Lcom/davils/kaddon/core/Host;IJJJ)Lcom/davils/kaddon/process/RestartPolicy;
+	public static synthetic fun backoff-dzcTWTo$default (Lcom/davils/kaddon/process/RestartPolicy$Companion;Lcom/davils/kaddon/core/Host;IJJJILjava/lang/Object;)Lcom/davils/kaddon/process/RestartPolicy;
 	public final fun getDEFAULT_INITIAL-UwyO8pc ()J
 	public final fun getDEFAULT_MAXIMUM-UwyO8pc ()J
+	public final fun getDEFAULT_STABLE_AFTER-UwyO8pc ()J
 	public final fun getNEVER ()Lcom/davils/kaddon/process/RestartPolicy;
 }
 
@@ -260,6 +263,7 @@ public final class com/davils/kaddon/process/TimeoutsBuilder$Companion {
 
 public final class com/davils/kaddon/process/ViolationCodes {
 	public static final field INSTANCE Lcom/davils/kaddon/process/ViolationCodes;
+	public final fun getINVALID_STABLE_PERIOD-J_S2PC0 ()Ljava/lang/String;
 	public final fun getINVALID_TIMEOUT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_ADDRESSES-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMISSING_COMMAND-J_S2PC0 ()Ljava/lang/String;

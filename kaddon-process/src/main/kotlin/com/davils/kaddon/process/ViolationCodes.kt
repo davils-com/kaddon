@@ -58,4 +58,12 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val INVALID_TIMEOUT: ViolationCode = ViolationCode("kaddon.process.invalid-timeout")
+
+    /**
+     * The stable period of a [RestartPolicy.backoff] is shorter than [Limits.MIN_STABLE_AFTER] or longer than
+     * [Limits.MAX_STABLE_AFTER].
+     *
+     * @since 1.0.0
+     */
+    public val INVALID_STABLE_PERIOD: ViolationCode = ViolationCode("kaddon.process.invalid-stable-period")
 }

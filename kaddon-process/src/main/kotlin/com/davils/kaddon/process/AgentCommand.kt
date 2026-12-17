@@ -30,7 +30,8 @@ import com.davils.knot.process.Command
  * [com.davils.kaddon.process.agent.AgentEnvironment.ADDRESS]; the token never appears in the arguments. Everything
  * else the agent receives, such as its working directory, its other variables, its timeout and the limits of the JVM,
  * is the choice of the application. The timeout of the command ends the agent when it runs out, which counts as a lost
- * process, so it should be as long as the addon is meant to run, at most 24 hours as Knot allows.
+ * process, so it should be long, at most 24 hours as Knot allows, and longer than the stable period of
+ * [RestartPolicy.backoff], which then restarts the agent at once after every such end without giving it up.
  *
  * Process isolation runs the agent as the user of the host, without a sandbox of the operating system. Containment
  * beyond the JVM, such as another user, seccomp, a container or limits of memory and processes, is added by the

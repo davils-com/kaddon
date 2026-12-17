@@ -27,10 +27,18 @@ import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.retry.Retry
 import com.davils.kontinuity.retry.retry
 import kotlin.time.Duration
+import kotlin.time.TimeSource
 
 private const val NAME: String = "kaddon.process.restarts"
 
-internal class BackoffRestarts(host: Host, maxRestarts: Int, initial: Duration, maximum: Duration) : RestartPolicy {
+internal class BackoffRestarts(
+    host: Host,
+    maxRestarts: Int,
+    initial: Duration,
+    maximum: Duration,
+    private val stableAfter: Duration,
+) : RestartPolicy {
+    private val timeSource: TimeSource.WithComparableMarks = host.timeSource
     private val environment: Environment = environment {
         timeSource = host.timeSource
         events(host.events)
@@ -39,11 +47,23 @@ internal class BackoffRestarts(host: Host, maxRestarts: Int, initial: Duration, 
     private val retry: Retry = retry(name = NAME, environment = environment) {
         maxAttempts = maxRestarts
         backoff = exponential(initial = initial, maximum = maximum).jittered(proportional())
-        results { failIf<ProcessFailure> { _ -> true } }
+        results { failIf<Run> { run -> !run.isStable } }
     }
 
-    override suspend fun restarting(cause: ProcessFailure, restart: suspend () -> ProcessFailure): ProcessFailure =
-        retry.execute { restart() }
+    override suspend fun restarting(cause: ProcessFailure, restart: suspend () -> ProcessFailure): ProcessFailure {
+        while (true) {
+            val run = retry.execute { ran(restart) }
+            if (!run.isStable) return run.failure
+        }
+    }
 
     override fun toString(): String = "BackoffRestarts(${retry.config.maxAttempts})"
+
+    private suspend fun ran(restart: suspend () -> ProcessFailure): Run {
+        val started = timeSource.markNow()
+        val failure = restart()
+        return Run(failure = failure, isStable = started.elapsedNow() >= stableAfter)
+    }
+
+    private data class Run(val failure: ProcessFailure, val isStable: Boolean)
 }

@@ -48,6 +48,8 @@ private val ECHO_ADDON: AddonId = AddonId(ECHO_ID)
 
 private const val PROCESSES_OF_TWO_RESTARTS: Int = 3
 
+private const val STABLE_LOSSES: Int = 6
+
 class RestartTest : FunSpec({
     coroutineTestScope = true
 
@@ -118,6 +120,25 @@ class RestartTest : FunSpec({
             events.payloads.last() shouldBe ProcessEvent.GaveUp(ECHO_ADDON, ProcessFailure.Exited(EXIT_CODE))
             remote.notifications(TICKS).toList() shouldBe emptyList()
             logger.records.map { record -> record.message } shouldContain "The process of an addon was given up"
+        }
+    }
+
+    test("never gives up an agent that runs longer than the stable period between its losses") {
+        processBench(testCoroutineScheduler) {
+            val launcher = launcherOf(agents.serving)
+            val isolation = isolationOf(launcher) {
+                restart = RestartPolicy.backoff(host = host, maxRestarts = 2, initial = 1.seconds)
+            }
+            val remote = loaded(isolation)
+            repeat(STABLE_LOSSES) { _ ->
+                testCoroutineScheduler.advanceTimeBy(RestartPolicy.DEFAULT_STABLE_AFTER + 1.minutes)
+                launcher.processes.last().exit(1)
+            }
+            testCoroutineScheduler.advanceTimeBy(1.minutes)
+            remote.state.value shouldBe RemoteState.Running
+            launcher.processes.size shouldBe STABLE_LOSSES + 1
+            remote.call(ECHO, "still") shouldBe Outcome.Success("echo still")
+            events.payloads.filterIsInstance<ProcessEvent.GaveUp>() shouldBe emptyList()
         }
     }
 

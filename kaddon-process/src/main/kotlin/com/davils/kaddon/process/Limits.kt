@@ -17,6 +17,7 @@
 package com.davils.kaddon.process
 
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -39,4 +40,20 @@ public object Limits {
      * @since 1.0.0
      */
     public const val MAX_RESTARTS: Int = 100
+
+    /**
+     * The shortest stable period of a [RestartPolicy.backoff], one minute, so that an agent that keeps failing soon
+     * after its start is never restarted at once again and again.
+     *
+     * @since 1.0.0
+     */
+    public val MIN_STABLE_AFTER: Duration = 1.minutes
+
+    /**
+     * The longest stable period of a [RestartPolicy.backoff], twelve hours, half the longest timeout of a command of
+     * Knot, so that an agent that runs until the timeout of its command ends counts as stable.
+     *
+     * @since 1.0.0
+     */
+    public val MAX_STABLE_AFTER: Duration = 12.hours
 }

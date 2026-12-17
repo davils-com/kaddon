@@ -104,3 +104,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   routes to `Route.Denied` and is shared only by its full name. `SharedPackages.DEFAULTS` name the `internal`
   packages that compiled Kotlin code and the inline functions of the standard library and the coroutines link
   against. An archive still cannot define a class in any package under a shared package.
+
+### Changed
+
+- **Restarts in a row in `kaddon-process`.** `RestartPolicy.backoff` takes a `stableAfter`, ten minutes by default
+  and bounded by `Limits.MIN_STABLE_AFTER` and `Limits.MAX_STABLE_AFTER` with `ViolationCodes.INVALID_STABLE_PERIOD`.
+  A restarted process that runs for that long ends the row of restarts, so its loss is restarted at once and counted
+  from zero again; an agent that the timeout of its command ends is no longer given up after a number of such ends.

@@ -17,6 +17,7 @@
 package com.davils.kaddon.process.internal
 
 import com.davils.kaddon.core.addon.Addon
+import com.davils.kaddon.core.addon.AddonContext
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonOrigin
 import com.davils.kaddon.core.addon.Unconfigured
@@ -32,6 +33,7 @@ import com.davils.kaddon.remote.message.ByeReason
 import com.davils.kore.core.outcome.getOrElse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
@@ -60,7 +62,7 @@ internal class Supervisor(private val options: Options, private val launching: L
 
     val addon: Addon<UnconfiguredBuilder, Unconfigured, RemoteAddon> = createAddon<RemoteAddon>(id.value) {
         start {
-            attach(scope)
+            attach(this)
             remote
         }
         stop { _ -> stop() }
@@ -78,17 +80,17 @@ internal class Supervisor(private val options: Options, private val launching: L
         lives.value.terminate(ByeReason.Failed)
     }
 
-    private fun attach(scope: CoroutineScope) {
+    private fun attach(context: AddonContext) {
         started()
-        supervision.value = scope.launch { supervise(scope) }
+        supervision.value = context.scope.launch { supervise(context) }
     }
 
     private fun health(): HealthStatus = lives.value.status.value
 
-    private suspend fun supervise(scope: CoroutineScope) {
+    private suspend fun supervise(context: AddonContext) {
         try {
-            val cause = lived(lives.value, scope)
-            val final = options.restart.restarting(cause) { restarted(scope) }
+            val cause = lived(lives.value, context.scope)
+            val final = options.restart.restarting(cause) { restarted(context) }
             gaveUp(final)
         } finally {
             withContext(NonCancellable) { ended() }
@@ -99,15 +101,16 @@ internal class Supervisor(private val options: Options, private val launching: L
         if (!stopping.value) terminate()
     }
 
-    private suspend fun restarted(scope: CoroutineScope): ProcessFailure {
+    private suspend fun restarted(context: AddonContext): ProcessFailure {
         val life = launching.launch().getOrElse { failure ->
-            lost(failure, scope)
+            lost(failure, context.scope)
             return failure
         }
         lives.value = life
         restarts += 1
         started()
-        return lived(life, scope)
+        val _ = context.recovered()
+        return lived(life, context.scope)
     }
 
     private suspend fun lived(life: Life, scope: CoroutineScope): ProcessFailure {
@@ -127,7 +130,7 @@ internal class Supervisor(private val options: Options, private val launching: L
         states.value = RemoteState.Restarting
         options.emit(ProcessEvent.Lost(addon = id, failure = failure))
         options.log.lost(addon = id, failure = failure)
-        scope.launch { throw ProcessFailedException(failure) }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { throw ProcessFailedException(failure) }
     }
 
     private fun gaveUp(failure: ProcessFailure) {

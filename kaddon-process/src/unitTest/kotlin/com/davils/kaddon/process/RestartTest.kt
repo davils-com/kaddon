@@ -16,6 +16,7 @@
 
 package com.davils.kaddon.process
 
+import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonState
 import com.davils.kaddon.core.health.HealthStatus
@@ -74,6 +75,28 @@ class RestartTest : FunSpec({
                 ProcessEvent.Started(addon = ECHO_ADDON, restarts = 1),
             )
             failedAddons() shouldBe listOf(ECHO_ADDON)
+            addonEvents.payloads.last() shouldBe AddonEvent.Recovered(host.identity, ECHO_ADDON)
+            val health = host.health()
+            health.status shouldBe HealthStatus.Up
+            health.addons.single().state shouldBe AddonState.Running
+            host.addons.running shouldBe listOf(ECHO_ADDON)
+        }
+    }
+
+    test("recovers the proxy addon after every restart that succeeds") {
+        processBench(testCoroutineScheduler) {
+            val launcher = launcherOf(agents.serving)
+            val remote = loaded(isolationOf(launcher))
+            testCoroutineScheduler.advanceTimeBy(1.seconds)
+            launcher.processes.single().exit(1)
+            testCoroutineScheduler.advanceTimeBy(1.minutes)
+            launcher.processes.last().exit(1)
+            testCoroutineScheduler.advanceTimeBy(1.minutes)
+            remote.state.value shouldBe RemoteState.Running
+            val recoveries = addonEvents.payloads.filterIsInstance<AddonEvent.Recovered>()
+            recoveries.size shouldBe 2
+            failedAddons() shouldBe listOf(ECHO_ADDON, ECHO_ADDON)
+            host.health().status shouldBe HealthStatus.Up
         }
     }
 

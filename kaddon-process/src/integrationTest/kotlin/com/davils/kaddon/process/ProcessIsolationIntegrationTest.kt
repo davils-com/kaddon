@@ -16,6 +16,8 @@
 
 package com.davils.kaddon.process
 
+import com.davils.kaddon.core.addon.AddonState
+import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.process.fixture.ECHO
 import com.davils.kaddon.process.fixture.Oversize
 import com.davils.kaddon.process.fixture.SLOW
@@ -60,6 +62,9 @@ class ProcessIsolationIntegrationTest : FunSpec({
             val second = agents().single()
             second.pid() shouldNotBe first.pid()
             losses().size shouldBe 1
+            val handle = host.handles.value.single()
+            handle.state.first { state -> state == AddonState.Running }
+            host.health().status shouldBe HealthStatus.Up
         }
     }
 

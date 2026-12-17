@@ -58,10 +58,13 @@ import java.util.concurrent.ConcurrentHashMap
  * [Timeouts.health], a closed session or an ended process count as a lost process: the session is closed, the process
  * tree is ended, the scope of the proxy addon fails with [ProcessFailedException], so the host publishes
  * [com.davils.kaddon.core.addon.AddonEvent.Failed], and the [RestartPolicy] starts new processes, each with a fresh
- * token, or gives the addon up. Unloading the proxy addon or stopping the host stops the addon in its process, closes
- * the session and waits [Timeouts.stop] for the process to end before it ends the process tree through Knot; a host
- * that is cancelled without stopping ends the process tree at once. The standard output and error of a process are
- * drained and counted, never read; log records the agent forwards are logged as bounded, escaped text.
+ * token, or gives the addon up. Once a new process started the addon, the proxy addon recovers through
+ * [com.davils.kaddon.core.addon.AddonContext.recovered], so the host publishes
+ * [com.davils.kaddon.core.addon.AddonEvent.Recovered] and counts it as running and healthy again. Unloading the proxy
+ * addon or stopping the host stops the addon in its process, closes the session and waits [Timeouts.stop] for the
+ * process to end before it ends the process tree through Knot; a host that is cancelled without stopping ends the
+ * process tree at once. The standard output and error of a process are drained and counted, never read; log records the
+ * agent forwards are logged as bounded, escaped text.
  *
  * A process is not a sandbox of the operating system: the agent runs as the user of the host. See `SECURITY.md` for
  * what process isolation guarantees and what the application adds.

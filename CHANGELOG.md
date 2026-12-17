@@ -69,17 +69,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   records with a rate limit. Every violation closes the session or is dropped and counted by its `ViolationPolicy`,
   and the sessions publish events on `kaddon.remote`, measure through kollect and log through kore-kheck, showing
   types, ids, counts and states, never a token, a payload or a setting.
-- **Addons in a process of their own in `kaddon-process`.** On the JVM, `processIsolation(host) { }` reads and
-  verifies an archive in the host, starts the agent through the `ProcessLauncher` of knot-process with the `Command`
-  of the application, hands it a fresh token of 32 bytes and the IPC address only in its environment, accepts exactly
-  one connection of the current user on that address, and runs the handshake, the archive, the settings and the
-  start within their timeouts. The addon joins the host as a proxy, and `RemoteAddon` calls its `RemoteChannel`s and
-  receives its notifications. A watchdog of heartbeats, the session and the process turns a lost child into
-  `AddonEvent.Failed` and asks the `RestartPolicy`, by default an exponential backoff through kontinuity-retry with a
-  limit of restarts, each with a new token, before it gives the addon up. Stopping sends a goodbye, waits the stop
-  timeout and ends the process tree, also when the host is cancelled. The standard streams of the child are drained
-  and only counted; its log records reach the logger of the host as constant messages with bounded text.
-  `ProcessEvent`s on `kaddon.process` report starts, losses and give-ups.
+- **Addons in a process of their own in `kaddon-process`.** On the JVM, `processIsolation(host) { }` reads and verifies
+  an archive in the host, starts the agent through the `ProcessLauncher` of knot-process with the `Command` of the
+  application, hands it a fresh token of 32 bytes and the IPC address only in its environment, accepts exactly one
+  connection of the current user on that address, and runs the handshake, the archive, the settings and the start within
+  their timeouts. The addon joins the host as a proxy, and `RemoteAddon` calls its `RemoteChannel`s and receives its
+  notifications. A watchdog of heartbeats, the session and the process turns a lost child into `AddonEvent.Failed` and
+  asks the `RestartPolicy`, by default an exponential backoff through kontinuity-retry with a limit of restarts, each
+  with a new token, before it gives the addon up. A restart that succeeds recovers the proxy addon through
+  `AddonContext.recovered()`, so the host counts it as running and healthy again. Stopping sends a goodbye, waits the
+  stop timeout and ends the process tree, also when the host is cancelled. The standard streams of the child are drained
+  and only counted; its log records reach the logger of the host as constant messages with bounded text. `ProcessEvent`s
+  on `kaddon.process` report starts, losses and give-ups.
 - **The agent in `kaddon-process-agent`.** `Agent.main` reads its token and address from the environment, connects,
   proves the token, receives the archive and checks its digest again, verifies and loads it with the `ArchiveVerifier`
   of an `AgentConfiguration` found through the `ServiceLoader` into a small host of its own, serves the channels the

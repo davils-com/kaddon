@@ -35,7 +35,8 @@ public sealed interface ProcessEvent : Event {
     public val addon: AddonId
 
     /**
-     * A process of [addon] connected, received its archive and started the addon.
+     * A process of [addon] connected, received its archive and started the addon. After a restart the proxy addon
+     * then recovers and the host publishes [com.davils.kaddon.core.addon.AddonEvent.Recovered].
      *
      * @property restarts how many times the process of the addon was restarted before, 0 for the first.
      * @since 1.0.0

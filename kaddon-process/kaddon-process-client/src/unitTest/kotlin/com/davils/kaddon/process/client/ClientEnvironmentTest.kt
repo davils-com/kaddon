@@ -26,6 +26,8 @@ import io.kotest.matchers.shouldBe
 import kotlinx.io.bytestring.ByteString
 
 private val NAME: IpcName = checkNotNull(IpcName.parseOrNull("kaddon-client")) { "Not a name" }
+private val isWindows: Boolean = System.getProperty("os.name").startsWith("Windows")
+private val SOCKET: String = "C:\\kaddon\\client.sock".takeIf { _ -> isWindows } ?: "/run/user/1000/client.sock"
 
 class ClientEnvironmentTest : FunSpec({
     context("the token") {
@@ -44,7 +46,7 @@ class ClientEnvironmentTest : FunSpec({
 
     context("the address") {
         test("goes into the environment as text and comes back for every kind of address") {
-            val socket = IpcAddress.UnixSocket(checkNotNull(FilePath.parseOrNull("/run/user/1000/client.sock")) { "" })
+            val socket = IpcAddress.UnixSocket(checkNotNull(FilePath.parseOrNull(SOCKET)) { "Not a path" })
             val addresses = listOf(
                 IpcAddress.Named(NAME),
                 IpcAddress.Named(name = NAME, scope = IpcScope.System),
@@ -55,7 +57,7 @@ class ClientEnvironmentTest : FunSpec({
                 "user:kaddon-client",
                 "system:kaddon-client",
                 "pipe:kaddon-client",
-                "unix:/run/user/1000/client.sock",
+                "unix:${socket.path}",
             )
             addresses.map { address -> ClientEnvironment.addressOf(ClientEnvironment.addressText(address)) } shouldBe
                 addresses

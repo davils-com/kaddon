@@ -63,6 +63,7 @@ public final class com/davils/kaddon/testing/RecordersKt {
 }
 
 public final class com/davils/kaddon/testing/RecordingAddonsKt {
+	public static final fun concludingAddon (Ljava/lang/String;Lcom/davils/kaddon/testing/LifecycleRecorder;Ljava/lang/String;[Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Addon;
 	public static final fun recordingAddon (Ljava/lang/String;Lcom/davils/kaddon/testing/LifecycleRecorder;[Lcom/davils/kaddon/core/addon/Addon;)Lcom/davils/kaddon/core/addon/Addon;
 }
 

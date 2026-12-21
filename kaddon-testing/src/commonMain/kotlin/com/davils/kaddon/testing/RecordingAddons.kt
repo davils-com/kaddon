@@ -55,3 +55,43 @@ public fun recordingAddon(
     started { recorder.record(addon, LifecyclePhase.Started) }
     stop { recorder.record(addon, LifecyclePhase.Stop) }
 }
+
+/**
+ * Creates an addon that records its phases in [recorder] as [recordingAddon] does, requires [dependencies] and
+ * concludes the start of its host with [reason] from its own start, through
+ * [com.davils.kaddon.core.addon.AddonContext.conclude], so that a test can check how a host and the code around it
+ * treat a concluded start, such as a second instance that hands its arguments to the running one.
+ *
+ * ```
+ * val recorder = LifecycleRecorder()
+ * val ledger = recordingAddon("com.acme.ledger", recorder)
+ * val instance = concludingAddon("com.acme.instance", recorder, "instance.handoff", ledger)
+ * ```
+ *
+ * The instance of the addon is [recorder]. Loaded into a running host, its start is refused and the load fails.
+ *
+ * @param id the id of the addon, an [com.davils.kaddon.core.addon.AddonId] such as `com.acme.instance`.
+ * @param recorder the recorder of the phases.
+ * @param reason the reason of the conclusion, such as `instance.handoff`.
+ * @param dependencies the addons the addon requires.
+ * @return the addon.
+ * @throws IllegalArgumentException when [id] is no [com.davils.kaddon.core.addon.AddonId].
+ * @since 1.1.0
+ */
+public fun concludingAddon(
+    id: String,
+    recorder: LifecycleRecorder,
+    reason: String,
+    vararg dependencies: Addon<*, *, *>,
+): Addon<UnconfiguredBuilder, Unconfigured, LifecycleRecorder> = createAddon<LifecycleRecorder>(id = id) {
+    dependencies.forEach { dependency -> requires(dependency) }
+    val addon = this.id
+    recorder.record(addon, LifecyclePhase.Setup)
+    start {
+        recorder.record(addon, LifecyclePhase.Start)
+        conclude(reason)
+        recorder
+    }
+    started { recorder.record(addon, LifecyclePhase.Started) }
+    stop { recorder.record(addon, LifecyclePhase.Stop) }
+}

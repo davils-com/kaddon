@@ -16,22 +16,27 @@
 
 package com.davils.kaddon.testing
 
+import com.davils.kaddon.core.HostOutcome
 import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.addon.AddonEvent
 import com.davils.kaddon.core.addon.AddonId
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 
 private const val LEDGER: String = "com.acme.ledger"
 private const val BILLING: String = "com.acme.billing"
+private const val INSTANCE: String = "com.acme.instance"
+private const val REASON: String = "instance.handoff"
 private const val STEPS: Int = 8
 
 private suspend fun withScope(block: suspend (CoroutineScope) -> Unit) {
@@ -73,7 +78,7 @@ class HostsTest : FunSpec({
                     install(billing)
                     install(ledger)
                 }
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 host.addons.find(billing) shouldBe recorder
                 val _ = host.stop()
                 host.state.value shouldBe HostState.Stopped
@@ -86,6 +91,29 @@ class HostsTest : FunSpec({
                 events.awaitCount(1).first().payload shouldNotBe null
                 logger.records.isNotEmpty() shouldBe true
                 tracer.spans.isNotEmpty() shouldBe true
+            }
+        }
+    }
+
+    context("a concluding addon") {
+        test("concludes the start after its dependencies started and is stopped with them") {
+            withScope { scope ->
+                val recorder = LifecycleRecorder()
+                val ledger = recordingAddon(LEDGER, recorder)
+                val instance = concludingAddon(INSTANCE, recorder, REASON, ledger)
+                val host = testHost(scope) {
+                    install(instance)
+                    install(ledger)
+                }
+                val started = host.start()
+                val outcome = started.getOrNull().shouldBeInstanceOf<HostOutcome.Concluded>()
+                outcome.addon shouldBe AddonId(INSTANCE)
+                outcome.reason shouldBe REASON
+                host.state.value shouldBe HostState.Stopped
+                recorder.idsIn(LifecyclePhase.Start) shouldBe listOf(AddonId(LEDGER), AddonId(INSTANCE))
+                recorder.idsIn(LifecyclePhase.Started) shouldBe emptyList()
+                recorder.idsIn(LifecyclePhase.Stop) shouldBe listOf(AddonId(INSTANCE), AddonId(LEDGER))
+                val _ = host.stop()
             }
         }
     }

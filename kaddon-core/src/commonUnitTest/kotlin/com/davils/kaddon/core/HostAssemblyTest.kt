@@ -235,7 +235,7 @@ class HostAssemblyTest : FunSpec({
                     install(Base)
                 }
                 host.addons.installed shouldBe listOf(AddonId(BASE), AddonId(NEEDY), AddonId("test.by-id"))
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 host.addons.find(Needy) shouldBe NEEDY + BASE
                 host.addons.find(ByIdNeedy) shouldBe BASE
                 host.stop()

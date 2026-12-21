@@ -99,7 +99,7 @@ class HostUnloadTest : FunSpec({
                     install(Plugin, origin)
                     install(listener(received))
                 }
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 val handle = host.handles.value.first { found -> found.id == AddonId(PLUGIN) }
                 val outcome = host.unload(AddonId(PLUGIN))
                 outcome.failureOrNull() shouldBe null

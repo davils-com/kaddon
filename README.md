@@ -125,6 +125,10 @@ host.stop()
   timeouts of the host. A coroutine that fails in the scope of an addon reaches the failure handler of the host and
   marks the addon `Failed`; the host keeps running. Once the addon repaired what failed, `AddonContext.recovered()`
   makes it `Running` again and publishes `AddonEvent.Recovered`. A failed start is final.
+- **Concluding a start:** an addon calls `conclude("instance.handoff")` from its `start { }` to end the start of the
+  host without a failure, such as a second instance that handed its arguments to the running one. No later addon
+  starts, every started addon stops again in the reverse order, and `Host.start()` returns
+  `HostOutcome.Concluded` instead of `HostOutcome.Running`. Anywhere else, `conclude` throws.
 - **Telemetry:** events on the topics `kaddon.host`, `kaddon.addon`, `kaddon.extension`, `kaddon.pipeline` and
   `kaddon.service`, meters such as `kaddon.host.addons` and `kaddon.pipeline.execution.duration`, the spans
   `kaddon.addon.start` and `kaddon.pipeline.execute`, and logs below `kaddon`. They name ids, names, counts, states

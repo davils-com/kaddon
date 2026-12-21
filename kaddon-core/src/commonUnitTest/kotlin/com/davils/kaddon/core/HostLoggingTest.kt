@@ -149,7 +149,7 @@ class HostLoggingTest : FunSpec({
                     logger = ThrowingLogger()
                     install(Greeter)
                 }
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 host.stop()
                 host.state.value shouldBe HostState.Stopped
             }

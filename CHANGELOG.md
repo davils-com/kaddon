@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **Concluding the start of a host.** `AddonContext.conclude(reason)` lets an addon end the start of its host from its
+  own start without failing it, such as a second instance of an application that handed its arguments, files and URIs
+  to the running one over IPC. The start of the addon counts as successful, no later addon starts, the work after the
+  start runs for no addon, every addon that started is stopped again in the reverse order and its origin released,
+  and `Host.start()` returns `HostOutcome.Concluded(addon, reason)` with the host `HostState.Stopped`. The host
+  publishes `HostEvent.Concluded`, marks the start span of the addon with `kaddon.concluded` and `kaddon.reason` and
+  logs the addon and the reason, never a value. The reason is a dotted lower-case code of at most
+  `Limits.MAX_NAME_LENGTH` characters. A call outside the start of an addon while its host starts, during a load into
+  a running host, a second call and an invalid reason throw a `ValidationException` with
+  `ViolationCodes.CONCLUDE_OUTSIDE_START`, `ViolationCodes.ALREADY_CONCLUDED` or `ViolationCodes.INVALID_REASON`, so
+  an ignored refusal fails the start instead of letting the host run on. A start that fails or runs out of time after
+  the conclusion still fails the host. `Host.run()` shuts a concluded host down at once and returns the report.
+- **`concludingAddon` in `kaddon-testing`**, a recording addon that concludes the start of its host.
+
+### Changed
+
+- **`Host.start()` returns `Outcome<HostOutcome, StartFailure>`** instead of `Outcome<Unit, StartFailure>`, so a caller
+  tells `HostOutcome.Running` apart from `HostOutcome.Concluded`. The JVM and klib signatures are unchanged; code that
+  names the old type of the outcome or compares the success with `Unit` needs to be updated.
+
 ## 1.0.0 - 2026-12-17
 
 ### Added

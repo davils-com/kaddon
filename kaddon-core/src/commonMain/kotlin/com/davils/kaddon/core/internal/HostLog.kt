@@ -58,6 +58,14 @@ internal class HostLog(private val root: Logger, private val identity: HostIdent
         }
     }
 
+    fun concluded(id: AddonId, reason: String) {
+        write(LogLevel.Info) {
+            addon(id)
+            field(name = "reason", value = reason)
+            "An addon concluded the start of the host"
+        }
+    }
+
     fun stopping() {
         write(LogLevel.Info) {
             named()

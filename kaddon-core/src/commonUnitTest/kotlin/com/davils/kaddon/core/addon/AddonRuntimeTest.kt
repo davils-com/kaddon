@@ -16,6 +16,7 @@
 
 package com.davils.kaddon.core.addon
 
+import com.davils.kaddon.core.HostOutcome
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.fixture.Ping
 import com.davils.kaddon.core.fixture.withScope
@@ -80,7 +81,7 @@ class AddonRuntimeTest : FunSpec({
                     telemetry { events = bus }
                     install(listening(received))
                 }
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 val topic = bus[Ping.TOPIC]
                 topic.publish(Ping("first"))
                 received.first { texts -> texts == listOf("first") }
@@ -98,7 +99,7 @@ class AddonRuntimeTest : FunSpec({
                     telemetry { events = bus }
                     install(listening(received))
                 }
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 bus[Ping.TOPIC].publish(Ping("second"))
                 received.first { texts -> texts == listOf("second") }
                 host.stop()

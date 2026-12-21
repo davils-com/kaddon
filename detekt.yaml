@@ -176,6 +176,7 @@ style:
       - '**/fixture/*.kt'
       - '**/*Failure.kt'
       - '**/*Problem.kt'
+      - '**/*Outcome.kt'
       - '**/*Verification.kt'
       - '**/*Handle.kt'
       - '**/extension/Extensions.kt'

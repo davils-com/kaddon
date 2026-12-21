@@ -16,6 +16,7 @@
 
 package com.davils.kaddon.core.addon
 
+import com.davils.kaddon.core.HostOutcome
 import com.davils.kaddon.core.HostState
 import com.davils.kaddon.core.StartFailure
 import com.davils.kaddon.core.ViolationCodes
@@ -90,7 +91,7 @@ class AddonOriginTest : FunSpec({
                     install(marked(seen), origin)
                 }
                 origin.entered.value shouldBe 1
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 bus[Ping.TOPIC].publish(Ping("first"))
                 seen.first { marks -> marks.size == BEFORE_STOP }
                 host.stop()

@@ -48,6 +48,9 @@ class ViolationCodesTest : FunSpec({
                 ViolationCodes.INVALID_PHASES to "kaddon.core.invalid-phases",
                 ViolationCodes.DUPLICATE_SERVICE to "kaddon.core.duplicate-service",
                 ViolationCodes.TOO_MANY_SERVICES to "kaddon.core.too-many-services",
+                ViolationCodes.INVALID_REASON to "kaddon.core.invalid-reason",
+                ViolationCodes.CONCLUDE_OUTSIDE_START to "kaddon.core.conclude-outside-start",
+                ViolationCodes.ALREADY_CONCLUDED to "kaddon.core.already-concluded",
             )
             codes.forEach { (code, value) -> code.value shouldBe value }
             codes.map { (code, _) -> code }.toSet().size shouldBe codes.size

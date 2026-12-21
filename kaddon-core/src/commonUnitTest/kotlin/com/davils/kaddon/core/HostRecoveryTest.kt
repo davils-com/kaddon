@@ -76,7 +76,7 @@ class HostRecoveryTest : FunSpec({
                     }
                     install(addon)
                 }
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 val context = captured.await()
                 host.failed(context)
                 recorder.awaitCount(2).last().payload shouldBe AddonEvent.Failed(

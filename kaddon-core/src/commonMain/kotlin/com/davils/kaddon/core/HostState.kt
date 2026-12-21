@@ -51,7 +51,8 @@ public enum class HostState {
     Stopping,
 
     /**
-     * Its shutdown ended.
+     * Its shutdown ended, or an addon concluded its start and every addon that had started was stopped again, as
+     * [HostOutcome.Concluded] describes.
      *
      * @since 1.0.0
      */

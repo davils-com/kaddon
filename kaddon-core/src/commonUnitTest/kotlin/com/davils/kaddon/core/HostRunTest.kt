@@ -89,7 +89,7 @@ class HostRunTest : FunSpec({
                     install(Worker)
                     install(crashing)
                 }
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 launched.await()
                 val events = recorder.awaitCount(3).map { envelope -> envelope.payload }
                 val failed = events.filterIsInstance<AddonEvent.Failed>().single()

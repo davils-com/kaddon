@@ -43,31 +43,36 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 
 internal class Lifecycle(private val environment: Environment) {
-    suspend fun start(member: Member<*, *>): StartFailure? {
+    suspend fun start(member: Member<*, *>, conclusion: Conclusion = Conclusion(isAllowed = false)): StartFailure? {
         val span = environment.telemetry.tracer.start(START_SPAN)
         span.attribute(key = ADDON_ATTRIBUTE, value = member.id.value)
         val mark = environment.telemetry.timeSource.markNow()
         var isStarted = false
         try {
-            val failure = starting(member)
+            val failure = starting(member, conclusion)
             isStarted = failure == null
             return failure
         } finally {
-            concluded(span = span, elapsed = mark.elapsedNow(), isStarted = isStarted)
+            concluded(span = span, elapsed = mark.elapsedNow(), isStarted = isStarted, conclusion = conclusion)
         }
     }
 
-    private fun concluded(span: Span, elapsed: Duration, isStarted: Boolean) {
+    private fun concluded(span: Span, elapsed: Duration, isStarted: Boolean, conclusion: Conclusion) {
         environment.hostMeters.started(isStarted = isStarted, elapsed = elapsed)
+        val reason = conclusion.reason?.takeIf { _ -> isStarted }
+        if (reason != null) {
+            span.attribute(key = CONCLUDED_ATTRIBUTE, value = true.toString())
+            span.attribute(key = REASON_ATTRIBUTE, value = reason)
+        }
         span.end(SpanOutcome.Ok.takeIf { isStarted } ?: SpanOutcome.Error)
     }
 
-    private suspend fun starting(member: Member<*, *>): StartFailure? {
+    private suspend fun starting(member: Member<*, *>, conclusion: Conclusion): StartFailure? {
         member.moveTo(AddonState.Starting)
         val settings = isolated { environment.settings.settingsOf(member.id) }
         val cause = settings.exceptionOrNull()
         if (cause != null) return fail(member, StartFailure.AddonFailed(member.id, cause::class))
-        val failure = launch(member, settings.getOrThrow())
+        val failure = launch(member = member, settings = settings.getOrThrow(), conclusion = conclusion)
         if (failure == null) running(member)
         return failure
     }
@@ -128,7 +133,7 @@ internal class Lifecycle(private val environment: Environment) {
         withdrawn.job.cancel()
     }
 
-    private suspend fun launch(member: Member<*, *>, settings: Settings): StartFailure? {
+    private suspend fun launch(member: Member<*, *>, settings: Settings, conclusion: Conclusion): StartFailure? {
         val job = SupervisorJob(environment.scope.coroutineContext[Job])
         val logger = environment.log.addonLogger(member.id)
         val context = MemberContext(
@@ -139,12 +144,21 @@ internal class Lifecycle(private val environment: Environment) {
             settings = settings,
             services = ServiceAccess(environment = environment, id = member.id, uses = member.recording.capabilities),
             recovery = { asking -> recover(member, asking) },
+            conclusion = conclusion,
         )
         val failure = timed(member, StartPhase.Start, environment.timeouts.start) {
             member.bind(environment.lookup)
-            member.start(context)
+            startWithin(member = member, context = context, conclusion = conclusion)
         } ?: activate(member, job, context)
         return failure?.let { found -> abort(member, job, found) }
+    }
+
+    private suspend fun startWithin(member: Member<*, *>, context: MemberContext, conclusion: Conclusion) {
+        try {
+            member.start(context)
+        } finally {
+            conclusion.close()
+        }
     }
 
     private fun running(member: Member<*, *>) {
@@ -240,6 +254,8 @@ internal class Lifecycle(private val environment: Environment) {
         private const val ADDON_ORIGIN: String = "addon"
         private const val START_SPAN: String = "kaddon.addon.start"
         private const val ADDON_ATTRIBUTE: String = "kaddon.addon"
+        private const val CONCLUDED_ATTRIBUTE: String = "kaddon.concluded"
+        private const val REASON_ATTRIBUTE: String = "kaddon.reason"
         private const val NOT_STARTED: String = "The addon did not start"
     }
 }

@@ -29,6 +29,7 @@ import com.davils.kaddon.core.health.HealthStatus
 import com.davils.kaddon.core.internal.Changes
 import com.davils.kaddon.core.internal.Changing
 import com.davils.kaddon.core.internal.Environment
+import com.davils.kaddon.core.internal.Launching
 import com.davils.kaddon.core.internal.Lifecycle
 import com.davils.kaddon.core.internal.Member
 import com.davils.knot.failure.FailureHandler
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 /**
@@ -65,7 +67,10 @@ import kotlin.time.TimeSource
  * logged and marks the addon failed, and the host keeps running. Once every addon started, the work every addon
  * declared with [com.davils.kaddon.core.addon.AddonSetup.started] runs within [Timeouts.started], and the host is
  * [HostState.Running]. When a start fails or runs out of time, every addon that already started is stopped again in
- * the reverse order, and the host is [HostState.Failed].
+ * the reverse order, and the host is [HostState.Failed]. When an addon concludes the start from its own start through
+ * [com.davils.kaddon.core.addon.AddonContext.conclude], no later addon starts, the work after the start runs for no
+ * addon, every addon that started is stopped again in the reverse order, and the host is [HostState.Stopped] with
+ * [HostOutcome.Concluded]; that is no failure.
  *
  * The coordinated [shutdown] stops the host in the phases of Knot: it announces the stop, stops every addon in the
  * reverse order of their start, each within [Timeouts.stop], cancels their scopes, drains and closes the event bus
@@ -85,6 +90,7 @@ public class Host internal constructor(
     private val environment: Environment = Environment(configuration, scope, dispatcher)
     private val lifecycle: Lifecycle = Lifecycle(environment)
     private val changes: Changes = Changes(environment = environment, lifecycle = lifecycle)
+    private val launching: Launching = Launching(environment = environment, lifecycle = lifecycle)
     private val lock: Mutex = Mutex()
     private val stateFlow: MutableStateFlow<HostState> = MutableStateFlow(HostState.Created)
 
@@ -194,10 +200,15 @@ public class Host internal constructor(
      * When the caller is cancelled during the start, every addon that already started is stopped again, the host is
      * [HostState.Failed] and the cancellation is rethrown.
      *
-     * @return success once the host runs, or why it does not.
+     * The success tells two endings apart: [HostOutcome.Running] once the host runs, and [HostOutcome.Concluded] once
+     * an addon concluded the start and every addon that had started was stopped again. A caller that only checks for a
+     * failure must still look at the success before it waits for the host or starts its own work: a concluded host
+     * does not run. Before 1.1.0 the success held [Unit].
+     *
+     * @return how the host started, or why it did not.
      * @since 1.0.0
      */
-    public suspend fun start(): Outcome<Unit, StartFailure> {
+    public suspend fun start(): Outcome<HostOutcome, StartFailure> {
         val refusal = refusalOf()
         if (refusal != null) return Outcome.Failure(refusal)
         return locked { launchContained() }
@@ -338,7 +349,7 @@ public class Host internal constructor(
         return StartFailure.AlreadyStarted.takeUnless { isFirst }
     }
 
-    private suspend fun launchContained(): Outcome<Unit, StartFailure> {
+    private suspend fun launchContained(): Outcome<HostOutcome, StartFailure> {
         var isLaunched = false
         try {
             val outcome = launch()
@@ -355,32 +366,49 @@ public class Host internal constructor(
         stateFlow.value = HostState.Failed
     }
 
-    private suspend fun launch(): Outcome<Unit, StartFailure> {
+    private suspend fun launch(): Outcome<HostOutcome, StartFailure> {
         val mark = environment.telemetry.timeSource.markNow()
         val members = environment.topology.members
-        val failure = members.firstNotNullOfOrNull { member -> startOf(member) } ?: afterStart(members)
-        if (failure != null) {
-            retire(isUnload = true)
-            members.asReversed().forEach { member -> lifecycle.release(member) }
-            stateFlow.value = HostState.Failed
-            val _ = environment.hostEvents.emit { HostEvent.StartFailed(identity, failure) }
-            environment.log.startFailed(failure)
-            return Outcome.Failure(failure)
+        val outcome = launching.launch(members)
+        when (outcome) {
+            is Outcome.Failure -> failed(members = members, failure = outcome.failure)
+            is Outcome.Success -> settled(members = members, ending = outcome.value, elapsed = mark.elapsedNow())
         }
+        return outcome
+    }
+
+    private suspend fun failed(members: List<Member<*, *>>, failure: StartFailure) {
+        unwind(members = members, state = HostState.Failed)
+        val _ = environment.hostEvents.emit { HostEvent.StartFailed(identity, failure) }
+        environment.log.startFailed(failure)
+    }
+
+    private suspend fun settled(members: List<Member<*, *>>, ending: HostOutcome, elapsed: Duration) {
+        when (ending) {
+            HostOutcome.Running -> running(members = members, elapsed = elapsed)
+            is HostOutcome.Concluded -> concluded(members = members, concluded = ending)
+        }
+    }
+
+    private fun running(members: List<Member<*, *>>, elapsed: Duration) {
         stateFlow.value = HostState.Running
         val ids = members.map { member -> member.id }
         val _ = environment.hostEvents.emit { HostEvent.Started(identity, ids) }
-        environment.log.started(addons = ids.size, elapsed = mark.elapsedNow())
-        return Outcome.Success(Unit)
+        environment.log.started(addons = ids.size, elapsed = elapsed)
     }
 
-    private suspend fun startOf(member: Member<*, *>): StartFailure? {
-        if (shutdown.isStarted) return StartFailure.ShuttingDown
-        return lifecycle.start(member)
+    private suspend fun concluded(members: List<Member<*, *>>, concluded: HostOutcome.Concluded) {
+        unwind(members = members, state = HostState.Stopped)
+        val event = HostEvent.Concluded(host = identity, addon = concluded.addon, reason = concluded.reason)
+        val _ = environment.hostEvents.emit { event }
+        environment.log.concluded(id = concluded.addon, reason = concluded.reason)
     }
 
-    private suspend fun afterStart(members: List<Member<*, *>>): StartFailure? =
-        members.firstNotNullOfOrNull { member -> lifecycle.started(member) }
+    private suspend fun unwind(members: List<Member<*, *>>, state: HostState) {
+        retire(isUnload = true)
+        members.asReversed().forEach { member -> lifecycle.release(member) }
+        stateFlow.value = state
+    }
 
     private suspend fun retire(isUnload: Boolean) {
         val members = environment.topology.members

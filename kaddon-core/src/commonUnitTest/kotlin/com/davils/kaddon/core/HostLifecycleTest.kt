@@ -105,7 +105,7 @@ class HostLifecycleTest : FunSpec({
                     install(Base)
                 }
                 host.state.value shouldBe HostState.Created
-                host.start() shouldBe Outcome.Success(Unit)
+                host.start() shouldBe Outcome.Success(HostOutcome.Running)
                 host.state.value shouldBe HostState.Running
                 host.addons.find(Base) shouldBe BASE
                 host.handles.value.map { handle -> handle.state.value } shouldBe listOf(

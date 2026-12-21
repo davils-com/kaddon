@@ -195,6 +195,7 @@ abstract interface com.davils.kaddon.core.addon/AddonContext { // com.davils.kad
         abstract fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kaddon.core.addon/AddonContext.tracer.<get-tracer>|<get-tracer>(){}[0]
 
     abstract fun recovered(): kotlin/Boolean // com.davils.kaddon.core.addon/AddonContext.recovered|recovered(){}[0]
+    open fun conclude(kotlin/String) // com.davils.kaddon.core.addon/AddonContext.conclude|conclude(kotlin.String){}[0]
 }
 
 abstract interface com.davils.kaddon.core.addon/AddonLookup { // com.davils.kaddon.core.addon/AddonLookup|null[0]
@@ -518,6 +519,21 @@ sealed interface com.davils.kaddon.core/HostEvent : com.davils.konfetti.core/Eve
     abstract val host // com.davils.kaddon.core/HostEvent.host|{}host[0]
         abstract fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostEvent.host.<get-host>|<get-host>(){}[0]
 
+    final class Concluded : com.davils.kaddon.core/HostEvent { // com.davils.kaddon.core/HostEvent.Concluded|null[0]
+        constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core.addon/AddonId, kotlin/String) // com.davils.kaddon.core/HostEvent.Concluded.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.addon.AddonId;kotlin.String){}[0]
+
+        final val addon // com.davils.kaddon.core/HostEvent.Concluded.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core/HostEvent.Concluded.addon.<get-addon>|<get-addon>(){}[0]
+        final val host // com.davils.kaddon.core/HostEvent.Concluded.host|{}host[0]
+            final fun <get-host>(): com.davils.kaddon.core/HostIdentity // com.davils.kaddon.core/HostEvent.Concluded.host.<get-host>|<get-host>(){}[0]
+        final val reason // com.davils.kaddon.core/HostEvent.Concluded.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kaddon.core/HostEvent.Concluded.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostEvent.Concluded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostEvent.Concluded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/HostEvent.Concluded.toString|toString(){}[0]
+    }
+
     final class StartFailed : com.davils.kaddon.core/HostEvent { // com.davils.kaddon.core/HostEvent.StartFailed|null[0]
         constructor <init>(com.davils.kaddon.core/HostIdentity, com.davils.kaddon.core/StartFailure) // com.davils.kaddon.core/HostEvent.StartFailed.<init>|<init>(com.davils.kaddon.core.HostIdentity;com.davils.kaddon.core.StartFailure){}[0]
 
@@ -569,6 +585,25 @@ sealed interface com.davils.kaddon.core/HostEvent : com.davils.konfetti.core/Eve
     final object Companion { // com.davils.kaddon.core/HostEvent.Companion|null[0]
         final val TOPIC // com.davils.kaddon.core/HostEvent.Companion.TOPIC|{}TOPIC[0]
             final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kaddon.core/HostEvent> // com.davils.kaddon.core/HostEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+sealed interface com.davils.kaddon.core/HostOutcome { // com.davils.kaddon.core/HostOutcome|null[0]
+    final class Concluded : com.davils.kaddon.core/HostOutcome { // com.davils.kaddon.core/HostOutcome.Concluded|null[0]
+        constructor <init>(com.davils.kaddon.core.addon/AddonId, kotlin/String) // com.davils.kaddon.core/HostOutcome.Concluded.<init>|<init>(com.davils.kaddon.core.addon.AddonId;kotlin.String){}[0]
+
+        final val addon // com.davils.kaddon.core/HostOutcome.Concluded.addon|{}addon[0]
+            final fun <get-addon>(): com.davils.kaddon.core.addon/AddonId // com.davils.kaddon.core/HostOutcome.Concluded.addon.<get-addon>|<get-addon>(){}[0]
+        final val reason // com.davils.kaddon.core/HostOutcome.Concluded.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kaddon.core/HostOutcome.Concluded.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/HostOutcome.Concluded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kaddon.core/HostOutcome.Concluded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/HostOutcome.Concluded.toString|toString(){}[0]
+    }
+
+    final object Running : com.davils.kaddon.core/HostOutcome { // com.davils.kaddon.core/HostOutcome.Running|null[0]
+        final fun toString(): kotlin/String // com.davils.kaddon.core/HostOutcome.Running.toString|toString(){}[0]
     }
 }
 
@@ -930,7 +965,7 @@ final class com.davils.kaddon.core/Host { // com.davils.kaddon.core/Host|null[0]
     final suspend fun <#A1: com.davils.kore.core.dsl/ValidatingBuilder<#B1>, #B1: com.davils.kore.core.validation/Validatable, #C1: kotlin/Any> load(com.davils.kaddon.core.addon/Addon<#A1, #B1, #C1>, com.davils.kaddon.core.addon/AddonOrigin = ..., kotlin/Function1<#A1, kotlin/Unit> = ...): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core.addon/AddonHandle, com.davils.kaddon.core/LoadFailure> // com.davils.kaddon.core/Host.load|load(com.davils.kaddon.core.addon.Addon<0:0,0:1,0:2>;com.davils.kaddon.core.addon.AddonOrigin;kotlin.Function1<0:0,kotlin.Unit>){0§<com.davils.kore.core.dsl.ValidatingBuilder<0:1>>;1§<com.davils.kore.core.validation.Validatable>;2§<kotlin.Any>}[0]
     final suspend fun <#A1: com.davils.kore.core.dsl/ValidatingBuilder<#B1>, #B1: com.davils.kore.core.validation/Validatable, #C1: kotlin/Any> reload(com.davils.kaddon.core.addon/Addon<#A1, #B1, #C1>, com.davils.kaddon.core.addon/AddonOrigin = ..., kotlin/Function1<#A1, kotlin/Unit> = ...): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core.addon/AddonHandle, com.davils.kaddon.core/LoadFailure> // com.davils.kaddon.core/Host.reload|reload(com.davils.kaddon.core.addon.Addon<0:0,0:1,0:2>;com.davils.kaddon.core.addon.AddonOrigin;kotlin.Function1<0:0,kotlin.Unit>){0§<com.davils.kore.core.dsl.ValidatingBuilder<0:1>>;1§<com.davils.kore.core.validation.Validatable>;2§<kotlin.Any>}[0]
     final suspend fun health(): com.davils.kaddon.core.health/HealthReport // com.davils.kaddon.core/Host.health|health(){}[0]
-    final suspend fun start(): com.davils.kore.core.outcome/Outcome<kotlin/Unit, com.davils.kaddon.core/StartFailure> // com.davils.kaddon.core/Host.start|start(){}[0]
+    final suspend fun start(): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core/HostOutcome, com.davils.kaddon.core/StartFailure> // com.davils.kaddon.core/Host.start|start(){}[0]
     final suspend fun stop(com.davils.knot.shutdown/ShutdownReason = ...): com.davils.knot.shutdown.report/ShutdownReport // com.davils.kaddon.core/Host.stop|stop(com.davils.knot.shutdown.ShutdownReason){}[0]
     final suspend fun unload(com.davils.kaddon.core.addon/AddonId, com.davils.kaddon.core/UnloadPolicy = ...): com.davils.kore.core.outcome/Outcome<com.davils.kaddon.core/UnloadReport, com.davils.kaddon.core/UnloadFailure> // com.davils.kaddon.core/Host.unload|unload(com.davils.kaddon.core.addon.AddonId;com.davils.kaddon.core.UnloadPolicy){}[0]
 }
@@ -1265,6 +1300,10 @@ final object com.davils.kaddon.core/Limits { // com.davils.kaddon.core/Limits|nu
 final object com.davils.kaddon.core/ViolationCodes { // com.davils.kaddon.core/ViolationCodes|null[0]
     final val ADDON_CYCLE // com.davils.kaddon.core/ViolationCodes.ADDON_CYCLE|{}ADDON_CYCLE[0]
         final fun <get-ADDON_CYCLE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.ADDON_CYCLE.<get-ADDON_CYCLE>|<get-ADDON_CYCLE>(){}[0]
+    final val ALREADY_CONCLUDED // com.davils.kaddon.core/ViolationCodes.ALREADY_CONCLUDED|{}ALREADY_CONCLUDED[0]
+        final fun <get-ALREADY_CONCLUDED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.ALREADY_CONCLUDED.<get-ALREADY_CONCLUDED>|<get-ALREADY_CONCLUDED>(){}[0]
+    final val CONCLUDE_OUTSIDE_START // com.davils.kaddon.core/ViolationCodes.CONCLUDE_OUTSIDE_START|{}CONCLUDE_OUTSIDE_START[0]
+        final fun <get-CONCLUDE_OUTSIDE_START>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.CONCLUDE_OUTSIDE_START.<get-CONCLUDE_OUTSIDE_START>|<get-CONCLUDE_OUTSIDE_START>(){}[0]
     final val DUPLICATE_ADDON // com.davils.kaddon.core/ViolationCodes.DUPLICATE_ADDON|{}DUPLICATE_ADDON[0]
         final fun <get-DUPLICATE_ADDON>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.DUPLICATE_ADDON.<get-DUPLICATE_ADDON>|<get-DUPLICATE_ADDON>(){}[0]
     final val DUPLICATE_KEY // com.davils.kaddon.core/ViolationCodes.DUPLICATE_KEY|{}DUPLICATE_KEY[0]
@@ -1281,6 +1320,8 @@ final object com.davils.kaddon.core/ViolationCodes { // com.davils.kaddon.core/V
         final fun <get-INVALID_NAME>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.INVALID_NAME.<get-INVALID_NAME>|<get-INVALID_NAME>(){}[0]
     final val INVALID_PHASES // com.davils.kaddon.core/ViolationCodes.INVALID_PHASES|{}INVALID_PHASES[0]
         final fun <get-INVALID_PHASES>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.INVALID_PHASES.<get-INVALID_PHASES>|<get-INVALID_PHASES>(){}[0]
+    final val INVALID_REASON // com.davils.kaddon.core/ViolationCodes.INVALID_REASON|{}INVALID_REASON[0]
+        final fun <get-INVALID_REASON>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.INVALID_REASON.<get-INVALID_REASON>|<get-INVALID_REASON>(){}[0]
     final val INVALID_SETUP // com.davils.kaddon.core/ViolationCodes.INVALID_SETUP|{}INVALID_SETUP[0]
         final fun <get-INVALID_SETUP>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kaddon.core/ViolationCodes.INVALID_SETUP.<get-INVALID_SETUP>|<get-INVALID_SETUP>(){}[0]
     final val INVALID_TIMEOUT // com.davils.kaddon.core/ViolationCodes.INVALID_TIMEOUT|{}INVALID_TIMEOUT[0]

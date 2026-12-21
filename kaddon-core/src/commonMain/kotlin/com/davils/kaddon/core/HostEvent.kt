@@ -103,6 +103,47 @@ public sealed interface HostEvent : Event {
     }
 
     /**
+     * An addon concluded the start of the host, as [HostOutcome.Concluded] describes: every addon that had started
+     * was stopped again and the host is [HostState.Stopped]. It is not a failure.
+     *
+     * @property host the host.
+     * @property addon the addon that concluded the start.
+     * @property reason the code the addon gave, such as `instance.handoff`.
+     * @since 1.1.0
+     */
+    public class Concluded(
+        override val host: HostIdentity,
+        public val addon: AddonId,
+        public val reason: String,
+    ) : HostEvent {
+        /**
+         * Compares the host, the addon and the reason.
+         *
+         * @param other the object to compare with.
+         * @return whether [other] is the same event.
+         * @since 1.1.0
+         */
+        override fun equals(other: Any?): Boolean =
+            other is Concluded && other.host == host && other.addon == addon && other.reason == reason
+
+        /**
+         * Hashes the host, the addon and the reason.
+         *
+         * @return the hash code.
+         * @since 1.1.0
+         */
+        override fun hashCode(): Int = listOf(host, addon, reason).hashCode()
+
+        /**
+         * Shows the host, the addon and the reason.
+         *
+         * @return the event as text.
+         * @since 1.1.0
+         */
+        override fun toString(): String = "Concluded(host=$host, addon=$addon, reason=$reason)"
+    }
+
+    /**
      * The shutdown of the host began.
      *
      * @property host the host.

@@ -22,7 +22,8 @@ import com.davils.kore.core.identity.UuidV7
 import com.davils.kore.core.identity.generator.UuidGenerator
 import com.davils.kore.core.identity.generator.UuidV7Generator
 import com.davils.kore.core.outcome.Outcome
-import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
+import com.davils.kore.core.outcome.map
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,18 +76,19 @@ public fun kaddon(
  * Starts the host and waits until its shutdown ended, in the manner of `start(wait = true)` of Ktor.
  *
  * When the start fails, every addon that already started is stopped, the shutdown of the host runs to release what
- * the host holds, and the failure is returned. Otherwise the call returns once a caller, an addon or a fatal failure
- * shut the host down.
+ * the host holds, and the failure is returned. When an addon concludes the start, as [HostOutcome.Concluded]
+ * describes, the shutdown of the host runs at once and its report is returned; a caller that must tell a concluded
+ * start apart calls [Host.start] instead. Otherwise the call returns once a caller, an addon or a fatal failure shut
+ * the host down.
  *
  * @receiver the host, not started yet.
  * @return the report of the shutdown, or why the host did not start.
  * @since 1.0.0
  */
 public suspend fun Host.run(): Outcome<ShutdownReport, StartFailure> {
-    val failure = start().failureOrNull()
-    if (failure != null) {
-        val _ = stop(ShutdownReason.Requested(source = RUN_SOURCE))
-        return Outcome.Failure(failure)
-    }
-    return Outcome.Success(shutdown.awaitTermination())
+    val outcome = start()
+    val isRunning = outcome.getOrNull() == HostOutcome.Running
+    if (isRunning) return Outcome.Success(shutdown.awaitTermination())
+    val report = stop(ShutdownReason.Requested(source = RUN_SOURCE))
+    return outcome.map { _ -> report }
 }

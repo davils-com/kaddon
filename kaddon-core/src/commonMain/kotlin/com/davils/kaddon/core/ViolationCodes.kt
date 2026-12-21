@@ -193,4 +193,29 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val TOO_MANY_SERVICES: ViolationCode = ViolationCode("kaddon.core.too-many-services")
+
+    /**
+     * The reason of [com.davils.kaddon.core.addon.AddonContext.conclude] is not a code of lower-case labels separated
+     * by dots of at most [Limits.MAX_NAME_LENGTH] characters, such as `instance.handoff`.
+     *
+     * @since 1.1.0
+     */
+    public val INVALID_REASON: ViolationCode = ViolationCode("kaddon.core.invalid-reason")
+
+    /**
+     * An addon called [com.davils.kaddon.core.addon.AddonContext.conclude] outside its start while the host starts:
+     * after its start ended, from the work after the start, a stop, a health check or a listener, while it is loaded
+     * into a running host, or on a context the host did not create.
+     *
+     * @since 1.1.0
+     */
+    public val CONCLUDE_OUTSIDE_START: ViolationCode = ViolationCode("kaddon.core.conclude-outside-start")
+
+    /**
+     * An addon called [com.davils.kaddon.core.addon.AddonContext.conclude] after it had concluded the start of the
+     * host already.
+     *
+     * @since 1.1.0
+     */
+    public val ALREADY_CONCLUDED: ViolationCode = ViolationCode("kaddon.core.already-concluded")
 }

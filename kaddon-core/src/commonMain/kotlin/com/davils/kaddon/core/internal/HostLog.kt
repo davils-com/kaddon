@@ -30,6 +30,7 @@ private const val HOST_LOGGER: String = "kaddon.host"
 private const val ADDON_LOGGER: String = "kaddon.addon"
 private const val HOST: String = "host"
 private const val ADDON: String = "addon"
+private const val POINT: String = "point"
 private const val CAUSE: String = "cause"
 private const val FAILURE: String = "failure"
 
@@ -157,6 +158,24 @@ internal class HostLog(private val root: Logger, private val identity: HostIdent
             field(name = "clean", value = isClean)
             field(name = "retained", value = retained)
             "An addon stopped"
+        }
+    }
+
+    fun drainFailed(id: AddonId, point: String, cause: KClass<out Throwable>?) {
+        write(LogLevel.Warn) {
+            addon(id)
+            field(name = POINT, value = point)
+            field(name = CAUSE, value = shownCause(cause))
+            "An addon did not drain the extensions that leave its point"
+        }
+    }
+
+    fun resumeFailed(id: AddonId, point: String, cause: KClass<out Throwable>?) {
+        write(LogLevel.Warn) {
+            addon(id)
+            field(name = POINT, value = point)
+            field(name = CAUSE, value = shownCause(cause))
+            "An addon did not resume the extensions that stay on its point"
         }
     }
 

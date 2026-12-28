@@ -115,6 +115,18 @@ internal class Member<C : Validatable, I : Any>(
         return statuses.maxOrNull() ?: HealthStatus.Up
     }
 
+    fun departures(leaving: List<Member<*, *>>): List<Departure> {
+        val context = active?.context ?: return emptyList()
+        val current = running()
+        val isOwnerLeaving = this in leaving
+        val ids = leaving.map { member -> member.id }
+        return recording.handovers.mapNotNull { handover ->
+            handover.departure(owner = this, context = context, instance = current) { addon ->
+                isOwnerLeaving || addon in ids
+            }
+        }
+    }
+
     fun register(shutdown: Shutdown): ShutdownRegistration? {
         val blocks = recording.shutdowns
         if (blocks.isEmpty()) return null

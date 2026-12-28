@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- **Draining an extension point before extensions leave it.** `AddonSetup.declare(point, drain, resume)` declares a
+  point whose addon lets go of extensions before an unload, a reload or a failed load takes them away, such as a server
+  that refuses new calls of the routes of an addon and finishes the running ones. `drain` runs once per point and
+  change with all extensions that leave, while the leaving addons still run with everything they brought, and the
+  change waits for it. `resume` gets the same extensions when they stay, because the change ended with
+  `UnloadFailure.Busy` or its caller was cancelled before the first addon stopped. Both run contained, within the origin
+  of the addon that declares the point and each within `Timeouts.drain`. A drain that fails or runs out of time is
+  logged and named in the new `UnloadReport.undrained`, which `UnloadReport.isClean` takes into account, and the addon
+  is unloaded anyway. A stop of the host drains no point; that is what the drain phase of the shutdown is for.
+
 ### Fixed
 
 - **A cancelled unload or reload no longer leaves an addon half unloaded.** When the caller was cancelled while an

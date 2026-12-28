@@ -26,6 +26,9 @@ import kotlinx.coroutines.flow.StateFlow
  * addon that is loaded appears, one of an addon that is unloaded disappears. The extensions come in the order of
  * their [Extension.order], then in the order the addons start, then in the order an addon contributed them.
  *
+ * An extension is visible before the start of its addon and disappears after its stop. An addon that must let go of
+ * the extensions while their addon still runs declares its point with a drain.
+ *
  * Thread-safe.
  *
  * @param T the values of the extensions.

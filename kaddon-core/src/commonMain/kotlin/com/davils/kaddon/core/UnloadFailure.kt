@@ -135,7 +135,8 @@ public sealed interface UnloadFailure {
 
     /**
      * Pipeline executions still ran interceptors of the addons to unload when the drain timeout of the host ended;
-     * nothing was unloaded and the addons run on.
+     * nothing was unloaded and the addons run on. The addons that had already drained a point for this unload were
+     * asked to resume.
      *
      * @property addon the addon.
      * @since 1.0.0

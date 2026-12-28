@@ -97,14 +97,16 @@ These rules keep the addon system fit for critical infrastructure. A change that
   subscriptions, health checks, shutdown tasks and the start; it never reaches another addon, which fails the setup.
 - **Every description is validated at once.** A new rule gets a violation code in `ViolationCodes` of its package, and a
   new limit goes into `Limits` of its module, never into a private constant.
-- **Foreign code is contained.** Setups run in `isolated { }`, starts, stops, interceptors, health checks and
+- **Foreign code is contained.** Setups run in `isolated { }`, starts, stops, drains, interceptors, health checks and
   listeners in `attempted { }` under the timeouts of the host, and the logger behind an `isolated` check of its level.
   A failure in the scope of a running addon reaches the failure handler and `AddonEvent.Failed`, never the scope of
   the host. Only the addon itself leaves `AddonState.Failed` again, through `AddonContext.recovered()` of its current
   run, which publishes `AddonEvent.Recovered`; a failed start is final.
-- **What an addon brings leaves with it.** Unloading drains the pipelines it takes part in, stops it, withdraws its
-  interceptors, extensions, subscriptions, services and shutdown tasks, cancels its scope and only then releases its
-  origin, such as its class space. Nothing of an unloaded addon stays reachable from the host.
+- **What an addon brings leaves with it.** Unloading drains the points it extends while everything it brought is still
+  in place, then the pipelines it takes part in, stops it, withdraws its interceptors, extensions, subscriptions,
+  services and shutdown tasks, cancels its scope and only then releases its origin, such as its class space. Nothing of
+  an unloaded addon stays reachable from the host. Until the first stop a change can be refused or cancelled and undoes
+  its drains; from then on it runs to its end.
 - **No unchecked casts.** An instance, an extension or a service is checked against the class its addon, point or key
   recorded.
 - **Nothing leaks.** `toString`, events and log records show ids, names, counts, states and the class of a cause,

@@ -28,7 +28,8 @@ import kotlin.time.Duration
  * @property start how long the start of one addon may take.
  * @property started how long the work one addon declared for after the start may take.
  * @property stop how long the stop of one addon, and the release of its origin, may take.
- * @property drain how long the unload of an addon waits for the executions of pipelines that run its interceptors.
+ * @property drain how long the unload of an addon waits for the executions of pipelines that run its interceptors, and
+ *   how long each drain and each resume of an extension point may take.
  * @property health how long the health check of one addon may take.
  * @since 1.0.0
  */

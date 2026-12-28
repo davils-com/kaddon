@@ -164,7 +164,8 @@ class HostCancellationTest : FunSpec({
                 gate.complete(Unit)
                 change.join()
                 host.addons.find(Base)?.names shouldBe listOf(OLD)
-                host.handles.value.last().state.value shouldBe AddonState.Running
+                val handle = host.handles.value.last()
+                handle.state.value shouldBe AddonState.Running
                 origin.released.value shouldBe 0
                 host.stop()
                 origin.released.value shouldBe 1

@@ -243,17 +243,20 @@ public class Host internal constructor(
     ) { changes.load(addon = addon, origin = origin, configure = configure) }
 
     /**
-     * Unloads the addon [id] from the running host. New pipeline executions skip its interceptors at once; once the
-     * executions that run them ended, within the drain timeout of the host, it is stopped as on a shutdown, its
-     * interceptors, extensions, points, pipelines, subscriptions, services and shutdown tasks are withdrawn, its scope
-     * is cancelled and finally its origin is released. When the executions do not end in time, nothing is unloaded.
+     * Unloads the addon [id] from the running host. First every addon that declared a point with a drain lets go of the
+     * extensions that leave it, as [AddonSetup.declare] describes, while the addon still runs with all it brought. Then
+     * new pipeline executions skip its interceptors; once the executions that run them ended, within the drain timeout
+     * of the host, it is stopped as on a shutdown, its interceptors, extensions, points, pipelines, subscriptions,
+     * services and shutdown tasks are withdrawn, its scope is cancelled and finally its origin is released. When the
+     * executions do not end in time, nothing is unloaded and the drained points resume.
      *
      * The addons that require it are refused or unloaded first, as [policy] says. Changes of the host run one after
      * another; a call from within a start, a stop or another change fails with [UnloadFailure.Reentrant].
      *
-     * When the caller is cancelled before the first addon stops, nothing is unloaded, the interceptors take part again
-     * and the cancellation is rethrown. From then on the unload runs to its end, whether the caller is cancelled or
-     * not, so an addon is never left half unloaded; every step of it is bounded by the timeouts of the host.
+     * When the caller is cancelled before the first addon stops, nothing is unloaded, the interceptors take part again,
+     * the drained points resume and the cancellation is rethrown. From then on the unload runs to its end, whether the
+     * caller is cancelled or not, so an addon is never left half unloaded; every step of it is bounded by the timeouts
+     * of the host.
      *
      * @param id the addon.
      * @param policy what happens to the addons that require it.

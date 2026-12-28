@@ -24,6 +24,7 @@ import com.davils.kaddon.core.addon.AddonId
 import com.davils.kaddon.core.addon.AddonLookup
 import com.davils.kaddon.core.addon.AddonSetup
 import com.davils.kaddon.core.addon.Dependency
+import com.davils.kaddon.core.extension.Extension
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kaddon.core.health.HealthStatus
@@ -55,6 +56,7 @@ internal class Recording<C : Validatable, I : Any>(
     val bindings: MutableList<Binding> = mutableListOf()
     val subscriptions: MutableList<Subscription<*>> = mutableListOf()
     val points: MutableList<DeclaredPoint<*>> = mutableListOf()
+    val handovers: MutableList<Handover<*, I>> = mutableListOf()
     val contributions: MutableList<Contribution<*>> = mutableListOf()
     val pipelines: MutableList<Pipeline<*, *>> = mutableListOf()
     val interceptions: MutableList<Interception<*, *>> = mutableListOf()
@@ -84,6 +86,18 @@ internal class Recording<C : Validatable, I : Any>(
     override fun <T : Any> declare(point: ExtensionPoint<T>): Extensions<T> {
         val declared = DeclaredPoint(point)
         if (isAdmitted()) points += declared
+        return declared.view
+    }
+
+    override fun <T : Any> declare(
+        point: ExtensionPoint<T>,
+        drain: suspend AddonContext.(instance: I, extensions: List<Extension<T>>) -> Unit,
+        resume: suspend AddonContext.(instance: I, extensions: List<Extension<T>>) -> Unit,
+    ): Extensions<T> {
+        val declared = DeclaredPoint(point)
+        if (!isAdmitted()) return declared.view
+        points += declared
+        handovers += Handover(point = declared, drain = drain, resume = resume)
         return declared.view
     }
 

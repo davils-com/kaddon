@@ -17,6 +17,7 @@
 package com.davils.kaddon.core.addon
 
 import com.davils.kaddon.core.HostIdentity
+import com.davils.kaddon.core.extension.Extension
 import com.davils.kaddon.core.extension.ExtensionPoint
 import com.davils.kaddon.core.extension.Extensions
 import com.davils.kaddon.core.health.HealthStatus
@@ -115,6 +116,60 @@ public interface AddonSetup<C : Validatable, I : Any> {
      * @since 1.0.0
      */
     public fun <T : Any> declare(point: ExtensionPoint<T>): Extensions<T>
+
+    /**
+     * Declares the extension [point] as the other [declare] and lets this addon let go of extensions before they leave
+     * the point of a running host, such as a server that refuses new calls of the routes of an addon and finishes the
+     * running ones.
+     * ```
+     * val routes = declare(
+     *     point = Routes,
+     *     drain = { server, leaving -> server.drain(leaving) },
+     *     resume = { server, staying -> server.resume(staying) },
+     * )
+     * ```
+     *
+     * [drain] runs before an unload or a reload stops the first addon, while every addon it stops still runs with its
+     * extensions, interceptors, services and scope, and the change waits for it. It runs once per point and change,
+     * with all extensions that leave: those of the addon and, for [com.davils.kaddon.core.UnloadPolicy.Cascade], of the
+     * addons that require it, and every extension of the point when this addon leaves itself. A point none of them
+     * extends is not drained. The points are drained one after another, those of the addon that started last first and
+     * the points of one addon in the order it declared them. A loaded addon whose work after the start fails is drained
+     * too; one whose start fails never ran, so its extensions disappear without a drain.
+     *
+     * A drain is always followed by one of two things: the extensions leave [Extensions.values], or [resume] runs with
+     * the same extensions because they stay. That happens when the change ends with
+     * [com.davils.kaddon.core.UnloadFailure.Busy] or its caller is cancelled before the first addon stops. [resume]
+     * runs in the reverse order, after the interceptors take part again, and also for a [drain] that failed or did not
+     * end. After a reload the point holds the extensions of the new addon, or again those of the old one; as
+     * [Extensions.values] conflates, a collector may see no change when they are equal to the drained ones, so an
+     * addon must not take their absence from it as the end of a drain.
+     *
+     * Both run contained, on the dispatcher of the host, within the origin of this addon and each within
+     * [com.davils.kaddon.core.Timeouts.drain]. A [drain] that fails or does not end in time never keeps an addon
+     * loaded: it is logged and reported in [com.davils.kaddon.core.UnloadReport.undrained], and the change goes on. A
+     * [resume] that fails or does not end in time is logged. Both run within the change, so a change of the host from
+     * within them is refused as reentrant, and work a drain waits for must not wait for a change of the host itself.
+     *
+     * Neither runs when the host stops or its start fails or is concluded: nothing leaves a point then, and an addon
+     * drains in the drain phase of its [shutdown] tasks instead.
+     *
+     * The implementation of this interface outside Kaddon refuses every call.
+     *
+     * @param T the values of the extensions.
+     * @param point the point.
+     * @param drain lets go of the extensions that leave, with the context and the instance of this addon; it returns
+     *   once nothing uses them any more.
+     * @param resume takes the extensions up again that stay, with the context and the instance of this addon.
+     * @return the live view of its extensions, filled once the host was built.
+     * @throws UnsupportedOperationException when an implementation outside Kaddon does not support it.
+     * @since 1.2.0
+     */
+    public fun <T : Any> declare(
+        point: ExtensionPoint<T>,
+        drain: suspend AddonContext.(instance: I, extensions: List<Extension<T>>) -> Unit,
+        resume: suspend AddonContext.(instance: I, extensions: List<Extension<T>>) -> Unit,
+    ): Extensions<T> = throw UnsupportedOperationException("This setup does not support the drain of a point")
 
     /**
      * Extends [point] with [value]. The host refuses the addon when [point] takes no further extension, another
@@ -227,9 +282,10 @@ public interface AddonSetup<C : Validatable, I : Any> {
     public fun started(block: suspend AddonContext.() -> Unit)
 
     /**
-     * Declares how the addon stops: [block] runs once, when the addon is unloaded or the host stops, after the
-     * pipelines it takes part in drained, contained, within the origin of the addon and within
-     * [com.davils.kaddon.core.Timeouts.stop]. A failure of [block] is reported; the addon is withdrawn anyway.
+     * Declares how the addon stops: [block] runs once, when the addon is unloaded or the host stops, after the points
+     * it extends and the pipelines it takes part in drained and while its extensions are still visible, contained,
+     * within the origin of the addon and within [com.davils.kaddon.core.Timeouts.stop]. A failure of [block] is
+     * reported; the addon is withdrawn anyway.
      *
      * @param block the stop, with the context and the instance of the addon.
      * @since 1.0.0

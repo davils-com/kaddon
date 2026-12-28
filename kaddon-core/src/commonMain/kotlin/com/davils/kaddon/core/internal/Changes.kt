@@ -38,9 +38,10 @@ import com.davils.kore.core.validation.report.ValidationReport
 import com.davils.kore.core.validation.validate
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 internal class Changes(private val environment: Environment, private val lifecycle: Lifecycle) {
+    private val draining: Draining = Draining(environment)
+
     private val topology: Topology get() = environment.topology
 
     suspend fun <B : ValidatingBuilder<C>, C : Validatable, I : Any> load(
@@ -151,8 +152,14 @@ internal class Changes(private val environment: Environment, private val lifecyc
         environment.log.addonLoaded(member.id)
         environment.refresh(removed = emptyList())
         val failure = lifecycle.start(member) ?: lifecycle.started(member) ?: return null
-        val _ = withdraw(listOf(member))
+        discard(listOf(member))
         return LoadFailure.StartFailed(addon = member.id, failure = failure)
+    }
+
+    private suspend fun discard(targets: List<Member<*, *>>) {
+        withContext(NonCancellable) {
+            val _ = withdraw(targets = targets, undrained = draining.depart(targets))
+        }
     }
 
     private fun selected(id: AddonId, policy: UnloadPolicy): Outcome<List<Member<*, *>>, UnloadFailure> {
@@ -183,35 +190,16 @@ internal class Changes(private val environment: Environment, private val lifecyc
     }
 
     private suspend fun unloaded(id: AddonId, targets: List<Member<*, *>>): Outcome<UnloadReport, UnloadFailure> {
-        val busy = drain(id = id, targets = targets)
-        if (busy != null) return Outcome.Failure(busy)
+        val undrained = draining.drain(targets) ?: return Outcome.Failure(UnloadFailure.Busy(id))
         val report = withContext(NonCancellable) {
-            val withdrawn = withdraw(targets)
+            val withdrawn = withdraw(targets = targets, undrained = undrained)
             targets.forEach { member -> lifecycle.release(member) }
             withdrawn
         }
         return Outcome.Success(report)
     }
 
-    private suspend fun drain(id: AddonId, targets: List<Member<*, *>>): UnloadFailure? {
-        val closed = targets.filter { member -> member.leases.close() }
-        var isDrained = false
-        try {
-            isDrained = isDrained(targets)
-            return UnloadFailure.Busy(id).takeUnless { isDrained }
-        } finally {
-            if (!isDrained) closed.forEach { member -> member.leases.open() }
-        }
-    }
-
-    private suspend fun isDrained(targets: List<Member<*, *>>): Boolean {
-        val drained = withTimeoutOrNull(environment.timeouts.drain) {
-            targets.forEach { member -> member.leases.drained() }
-        }
-        return drained != null
-    }
-
-    private suspend fun withdraw(targets: List<Member<*, *>>): UnloadReport {
+    private suspend fun withdraw(targets: List<Member<*, *>>, undrained: List<AddonId>): UnloadReport {
         val retired = targets.mapNotNull { member -> lifecycle.retire(member = member, isUnload = true) }
         topology.remove(targets)
         environment.refresh(removed = targets)
@@ -225,6 +213,7 @@ internal class Changes(private val environment: Environment, private val lifecyc
             addons = targets.map { member -> member.id },
             unclean = unclean.map { found -> found.id },
             retained = retired.sumOf { found -> found.retained },
+            undrained = undrained,
         )
     }
 
@@ -234,10 +223,10 @@ internal class Changes(private val environment: Environment, private val lifecyc
         origin: AddonOrigin,
         configure: B.() -> Unit,
     ): Outcome<AddonHandle, LoadFailure> {
-        val busy = drain(id = addon.id, targets = targets)
-        if (busy != null) return refuse(id = addon.id, origin = origin, failure = LoadFailure.UnloadFailed(busy))
+        val busy = LoadFailure.UnloadFailed(UnloadFailure.Busy(addon.id))
+        val undrained = draining.drain(targets) ?: return refuse(id = addon.id, origin = origin, failure = busy)
         return withContext(NonCancellable) {
-            val _ = withdraw(targets)
+            val _ = withdraw(targets = targets, undrained = undrained)
             val loaded = load(addon = addon, origin = origin, configure = configure)
             settle(targets = targets, isLoaded = loaded is Outcome.Success)
             loaded

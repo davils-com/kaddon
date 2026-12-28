@@ -82,6 +82,13 @@ private val Unclean = createAddon<String>(id = UNCLEAN) {
     stop { _ -> error("broken stop") }
 }
 
+private fun reportOf(
+    addons: List<AddonId> = emptyList(),
+    unclean: List<AddonId> = emptyList(),
+    retained: Int = 0,
+    undrained: List<AddonId> = emptyList(),
+): UnloadReport = UnloadReport(addons = addons, unclean = unclean, retained = retained, undrained = undrained)
+
 class HostUnloadTest : FunSpec({
     context("an unload") {
         test("stops the addon, withdraws all it brought and releases its origin") {
@@ -104,7 +111,7 @@ class HostUnloadTest : FunSpec({
                 val outcome = host.unload(AddonId(PLUGIN))
                 outcome.failureOrNull() shouldBe null
                 val report = outcome.getOrNull()
-                report shouldBe UnloadReport(addons = listOf(AddonId(PLUGIN)), unclean = emptyList(), retained = 0)
+                report shouldBe reportOf(addons = listOf(AddonId(PLUGIN)))
                 report?.isClean shouldBe true
                 handle.state.value shouldBe AddonState.Unloaded
                 host.addons.installed shouldBe listOf(AddonId(BASE), AddonId(LISTENER))
@@ -213,16 +220,19 @@ class HostUnloadTest : FunSpec({
 
     context("the values of an unload") {
         test("are equal by their content and show ids only") {
-            val report = UnloadReport(addons = listOf(AddonId(BASE)), unclean = emptyList(), retained = 0)
+            val report = reportOf(addons = listOf(AddonId(BASE)))
             checkEquality(
                 report,
-                UnloadReport(addons = listOf(AddonId(BASE)), unclean = emptyList(), retained = 0),
-                UnloadReport(addons = emptyList(), unclean = emptyList(), retained = 0),
-                UnloadReport(addons = listOf(AddonId(BASE)), unclean = listOf(AddonId(BASE)), retained = 0),
-                UnloadReport(addons = listOf(AddonId(BASE)), unclean = emptyList(), retained = 1),
+                reportOf(addons = listOf(AddonId(BASE))),
+                reportOf(),
+                reportOf(addons = listOf(AddonId(BASE)), unclean = listOf(AddonId(BASE))),
+                reportOf(addons = listOf(AddonId(BASE)), retained = 1),
+                reportOf(addons = listOf(AddonId(BASE)), undrained = listOf(AddonId(BASE))),
             )
-            report.toString() shouldBe "UnloadReport(addons=[$BASE], unclean=[], retained=0)"
-            UnloadReport(addons = emptyList(), unclean = emptyList(), retained = 1).isClean shouldBe false
+            report.toString() shouldBe "UnloadReport(addons=[$BASE], unclean=[], retained=0, undrained=[])"
+            report.isClean shouldBe true
+            reportOf(retained = 1).isClean shouldBe false
+            reportOf(undrained = listOf(AddonId(BASE))).isClean shouldBe false
             checkEquality(
                 UnloadFailure.NotLoaded(AddonId(BASE)),
                 UnloadFailure.NotLoaded(AddonId(BASE)),

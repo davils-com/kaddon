@@ -67,8 +67,9 @@ public class TimeoutsBuilder internal constructor() : ValidatingBuilder<Timeouts
         }
 
     /**
-     * How long the unload of an addon waits for the executions of pipelines that run its interceptors;
-     * [DEFAULT_DRAIN] by default.
+     * How long the unload of an addon waits for the executions of pipelines that run its interceptors, and how long
+     * each drain and each resume of an extension point may take; [DEFAULT_DRAIN] by default. An addon that bounds its
+     * drain itself, such as a server that finishes its running calls, needs a longer timeout here than its own.
      *
      * @since 1.0.0
      */

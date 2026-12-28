@@ -438,6 +438,7 @@ public final class com/davils/kaddon/core/UnloadReport {
 	public final fun getAddons ()Ljava/util/List;
 	public final fun getRetained ()I
 	public final fun getUnclean ()Ljava/util/List;
+	public final fun getUndrained ()Ljava/util/List;
 	public fun hashCode ()I
 	public final fun isClean ()Z
 	public fun toString ()Ljava/lang/String;
@@ -642,6 +643,7 @@ public final class com/davils/kaddon/core/addon/AddonOrigin$Code : com/davils/ka
 
 public abstract interface class com/davils/kaddon/core/addon/AddonSetup {
 	public abstract fun declare (Lcom/davils/kaddon/core/extension/ExtensionPoint;)Lcom/davils/kaddon/core/extension/Extensions;
+	public fun declare (Lcom/davils/kaddon/core/extension/ExtensionPoint;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;)Lcom/davils/kaddon/core/extension/Extensions;
 	public abstract fun declare (Lcom/davils/kaddon/core/pipeline/PipelineDefinition;)Lcom/davils/kaddon/core/pipeline/Pipeline;
 	public abstract fun extend (Lcom/davils/kaddon/core/extension/ExtensionPoint;Ljava/lang/Object;I)V
 	public static synthetic fun extend$default (Lcom/davils/kaddon/core/addon/AddonSetup;Lcom/davils/kaddon/core/extension/ExtensionPoint;Ljava/lang/Object;IILjava/lang/Object;)V

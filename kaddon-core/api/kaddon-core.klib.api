@@ -139,6 +139,7 @@ abstract interface <#A: com.davils.kore.core.validation/Validatable, #B: kotlin/
     abstract fun started(kotlin.coroutines/SuspendFunction1<com.davils.kaddon.core.addon/AddonContext, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.started|started(kotlin.coroutines.SuspendFunction1<com.davils.kaddon.core.addon.AddonContext,kotlin.Unit>){}[0]
     abstract fun stop(kotlin.coroutines/SuspendFunction2<com.davils.kaddon.core.addon/AddonContext, #B, kotlin/Unit>) // com.davils.kaddon.core.addon/AddonSetup.stop|stop(kotlin.coroutines.SuspendFunction2<com.davils.kaddon.core.addon.AddonContext,1:1,kotlin.Unit>){}[0]
     abstract fun uses(com.davils.kaddon.core.service/Capability) // com.davils.kaddon.core.addon/AddonSetup.uses|uses(com.davils.kaddon.core.service.Capability){}[0]
+    open fun <#A1: kotlin/Any> declare(com.davils.kaddon.core.extension/ExtensionPoint<#A1>, kotlin.coroutines/SuspendFunction3<com.davils.kaddon.core.addon/AddonContext, #B, kotlin.collections/List<com.davils.kaddon.core.extension/Extension<#A1>>, kotlin/Unit>, kotlin.coroutines/SuspendFunction3<com.davils.kaddon.core.addon/AddonContext, #B, kotlin.collections/List<com.davils.kaddon.core.extension/Extension<#A1>>, kotlin/Unit>): com.davils.kaddon.core.extension/Extensions<#A1> // com.davils.kaddon.core.addon/AddonSetup.declare|declare(com.davils.kaddon.core.extension.ExtensionPoint<0:0>;kotlin.coroutines.SuspendFunction3<com.davils.kaddon.core.addon.AddonContext,1:1,kotlin.collections.List<com.davils.kaddon.core.extension.Extension<0:0>>,kotlin.Unit>;kotlin.coroutines.SuspendFunction3<com.davils.kaddon.core.addon.AddonContext,1:1,kotlin.collections.List<com.davils.kaddon.core.extension.Extension<0:0>>,kotlin.Unit>){0§<kotlin.Any>}[0]
 }
 
 abstract interface <#A: kotlin/Any, #B: kotlin/Any> com.davils.kaddon.core.pipeline/PipelineCall { // com.davils.kaddon.core.pipeline/PipelineCall|null[0]
@@ -1172,6 +1173,8 @@ final class com.davils.kaddon.core/UnloadReport { // com.davils.kaddon.core/Unlo
         final fun <get-retained>(): kotlin/Int // com.davils.kaddon.core/UnloadReport.retained.<get-retained>|<get-retained>(){}[0]
     final val unclean // com.davils.kaddon.core/UnloadReport.unclean|{}unclean[0]
         final fun <get-unclean>(): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.core/UnloadReport.unclean.<get-unclean>|<get-unclean>(){}[0]
+    final val undrained // com.davils.kaddon.core/UnloadReport.undrained|{}undrained[0]
+        final fun <get-undrained>(): kotlin.collections/List<com.davils.kaddon.core.addon/AddonId> // com.davils.kaddon.core/UnloadReport.undrained.<get-undrained>|<get-undrained>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kaddon.core/UnloadReport.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kaddon.core/UnloadReport.hashCode|hashCode(){}[0]

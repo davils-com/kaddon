@@ -120,8 +120,9 @@ host.stop()
   `execute` returns a `PipelineResult`: `Completed`, `Finished`, `Failed`, `TooDeep` or `Unavailable`; with
   `FailurePolicy.Isolate` a failing interceptor is skipped and reported, with `Propagate` it ends the execution.
 - **Extension points** hold the extensions of every addon as a live `StateFlow`, with a `Cardinality` and optional
-  keys that must be unique.
-- **Containment:** setups, starts, stops, interceptors, health checks and listeners run contained and under the
+  keys that must be unique. A point can be declared with a drain, which lets its addon let go of extensions before they
+  leave.
+- **Containment:** setups, starts, stops, drains, interceptors, health checks and listeners run contained and under the
   timeouts of the host. A coroutine that fails in the scope of an addon reaches the failure handler of the host and
   marks the addon `Failed`; the host keeps running. Once the addon repaired what failed, `AddonContext.recovered()`
   makes it `Running` again and publishes `AddonEvent.Recovered`. A failed start is final.
@@ -174,10 +175,39 @@ unloaded.getOrNull()?.isClean
 ```
 
 `load` checks the new addon as `kaddon { }` checks an installed one and starts it, or returns a typed `LoadFailure`.
-`unload` waits for the pipeline executions that run its interceptors, stops it, withdraws everything it brought and
-then releases its origin, such as its class space; `UnloadPolicy.Refuse` refuses while other addons require it,
-`Cascade` unloads them first. `reload` replaces an addon in one change and rolls back to the old one when the new one
-fails. Every `AddonHandle` in `Host.handles` carries the `StateFlow` of its `AddonState`.
+`unload` drains the points it extends, waits for the pipeline executions that run its interceptors, stops it, withdraws
+everything it brought and then releases its origin, such as its class space; `UnloadPolicy.Refuse` refuses while other
+addons require it, `Cascade` unloads them first. `reload` replaces an addon in one change and rolls back to the old one
+when the new one fails. Every `AddonHandle` in `Host.handles` carries the `StateFlow` of its `AddonState`.
+
+An addon that uses the extensions of others while it works, such as a server that serves the routes other addons
+contribute, declares its point with a drain:
+
+```kotlin
+val ServerAddon = createAddon<Server>(id = "com.acme.server") {
+    val routes = declare(
+        point = Routes,
+        drain = { server, leaving -> server.drain(leaving) },
+        resume = { server, staying -> server.resume(staying) },
+    )
+    start { Server(routes) }
+}
+```
+
+- **Before anything stops,** `drain` gets every extension that is about to leave the point, once per point and change,
+  and the change waits for it. The leaving addons still run with their extensions, interceptors and services, so the
+  server refuses new calls and finishes the running ones; an addon that others require and its dependents drain
+  together.
+- **A drain ends in one of two ways:** the extensions leave the point, or `resume` gets them back because the change
+  ended with `UnloadFailure.Busy` or its caller was cancelled before the first addon stopped. From the first stop on, a
+  change runs to its end even if its caller is cancelled.
+- **A drain never keeps an addon loaded.** `drain` and `resume` run contained and each within the `drain` timeout of
+  the host, 10 seconds by default; a server with a drain timeout of its own needs a longer one here. A drain that
+  fails or does not end in time is logged, named in `UnloadReport.undrained`, and the unload goes on.
+- **A reload** drains the old addon; the point then holds the extensions of the new one, or again those of the old
+  one. A loaded addon that fails after its start is drained too, one that fails in its start never ran.
+- **A stop of the host drains no point.** Its extensions stay until the end, and an addon drains in the drain phase of
+  its `shutdown { }` tasks instead.
 
 ## Signed archives in a class space
 

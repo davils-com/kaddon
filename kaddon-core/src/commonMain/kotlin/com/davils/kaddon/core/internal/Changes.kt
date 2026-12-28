@@ -36,6 +36,8 @@ import com.davils.kore.core.outcome.mapFailure
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.report.ValidationReport
 import com.davils.kore.core.validation.validate
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class Changes(private val environment: Environment, private val lifecycle: Lifecycle) {
@@ -183,19 +185,30 @@ internal class Changes(private val environment: Environment, private val lifecyc
     private suspend fun unloaded(id: AddonId, targets: List<Member<*, *>>): Outcome<UnloadReport, UnloadFailure> {
         val busy = drain(id = id, targets = targets)
         if (busy != null) return Outcome.Failure(busy)
-        val report = withdraw(targets)
-        targets.forEach { member -> lifecycle.release(member) }
+        val report = withContext(NonCancellable) {
+            val withdrawn = withdraw(targets)
+            targets.forEach { member -> lifecycle.release(member) }
+            withdrawn
+        }
         return Outcome.Success(report)
     }
 
     private suspend fun drain(id: AddonId, targets: List<Member<*, *>>): UnloadFailure? {
-        val open = targets.filter { member -> member.leases.close() }
+        val closed = targets.filter { member -> member.leases.close() }
+        var isDrained = false
+        try {
+            isDrained = isDrained(targets)
+            return UnloadFailure.Busy(id).takeUnless { isDrained }
+        } finally {
+            if (!isDrained) closed.forEach { member -> member.leases.open() }
+        }
+    }
+
+    private suspend fun isDrained(targets: List<Member<*, *>>): Boolean {
         val drained = withTimeoutOrNull(environment.timeouts.drain) {
             targets.forEach { member -> member.leases.drained() }
         }
-        if (drained != null) return null
-        open.forEach { member -> member.leases.open() }
-        return UnloadFailure.Busy(id)
+        return drained != null
     }
 
     private suspend fun withdraw(targets: List<Member<*, *>>): UnloadReport {
@@ -223,12 +236,17 @@ internal class Changes(private val environment: Environment, private val lifecyc
     ): Outcome<AddonHandle, LoadFailure> {
         val busy = drain(id = addon.id, targets = targets)
         if (busy != null) return refuse(id = addon.id, origin = origin, failure = LoadFailure.UnloadFailed(busy))
-        val _ = withdraw(targets)
-        val loaded = load(addon = addon, origin = origin, configure = configure)
-        val isLoaded = loaded is Outcome.Success
-        if (isLoaded) targets.forEach { member -> lifecycle.release(member) }
-        if (!isLoaded) targets.forEach { member -> restore(member) }
-        return loaded
+        return withContext(NonCancellable) {
+            val _ = withdraw(targets)
+            val loaded = load(addon = addon, origin = origin, configure = configure)
+            settle(targets = targets, isLoaded = loaded is Outcome.Success)
+            loaded
+        }
+    }
+
+    private suspend fun settle(targets: List<Member<*, *>>, isLoaded: Boolean) {
+        if (isLoaded) return targets.forEach { member -> lifecycle.release(member) }
+        targets.forEach { member -> restore(member) }
     }
 
     private suspend fun restore(previous: Member<*, *>) {

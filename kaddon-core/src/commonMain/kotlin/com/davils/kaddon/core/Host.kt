@@ -251,6 +251,10 @@ public class Host internal constructor(
      * The addons that require it are refused or unloaded first, as [policy] says. Changes of the host run one after
      * another; a call from within a start, a stop or another change fails with [UnloadFailure.Reentrant].
      *
+     * When the caller is cancelled before the first addon stops, nothing is unloaded, the interceptors take part again
+     * and the cancellation is rethrown. From then on the unload runs to its end, whether the caller is cancelled or
+     * not, so an addon is never left half unloaded; every step of it is bounded by the timeouts of the host.
+     *
      * @param id the addon.
      * @param policy what happens to the addons that require it.
      * @return what was unloaded, or why nothing was.
@@ -270,6 +274,9 @@ public class Host internal constructor(
      * and [addon] is loaded as [load] does. When the new addon fails to load, the old one is loaded again from its
      * addon value, configuration and origin and the failure is returned; its origin is released only once the new
      * addon runs.
+     *
+     * A cancellation of the caller takes effect as in [unload]: before the old addon stops, nothing is reloaded, and
+     * from then on the change runs to its end, so either the new addon runs or the old one was loaded again.
      *
      * @param B the builder of the configuration.
      * @param C the configuration.

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- **A cancelled unload or reload no longer leaves an addon half unloaded.** When the caller was cancelled while an
+  unload waited for running executions, the interceptors of the addon stayed out of their pipelines although it kept
+  running; they now take part again. A cancellation after the first addon began to stop left it stopping forever, with
+  its extensions still visible and its origin never released, and a cancelled reload lost the old addon; from that
+  moment on the change now runs to its end, within the timeouts of the host.
+
 ## 1.1.0 - 2026-12-21
 
 ### Added

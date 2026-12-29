@@ -23,7 +23,7 @@ with security first. It is used in critical infrastructure.
 | `kaddon-process/kaddon-process-server` | `com.davils:kaddon-process-server` | Addons in a process of their own, the side of the application: the client started through knot-process, the connection over the IPC of Konnect, the proxy addon, heartbeats, restarts through kontinuity-retry and the end of the process tree, for the JVM |
 | `kaddon-process/kaddon-process-client` | `com.davils:kaddon-process-client` | The program of the client process that loads one archive into a host of its own and serves its channels, and its `ClientConfiguration`, for the JVM |
 | `kaddon-testing` | `com.davils:kaddon-testing` | Test hosts, recorders and fake addons, and on the JVM archives built and signed in memory |
-| `kaddon-bom` | `com.davils:kaddon-bom` | The bill of materials of every published module, a Java platform built with `kaddon.bom` |
+| `kaddon-bom` | `com.davils:kaddon-bom` | The bill of materials of every published module and of the `-jvm` artifact of the multiplatform ones for Maven, a Java platform built with `kaddon.bom`; `kaddonBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per Kreate concern, composed by `kaddon.kotlin-library` and `kaddon.jvm-library` for the modules and `kaddon.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 The root package of a module is `com.davils.kaddon.<module name without kaddon- and with dots>`, such as
@@ -216,8 +216,8 @@ built so that a mistake fails closed.
   publishing are configured only in `build-logic`, through Kreate.
 - `build-logic` holds no Kotlin classes, no tasks of its own and no Gradle API calls beyond reading the version
   catalog, the substitution of `org.lz4:lz4-java` by `at.yawk.lz4:lz4-java` on the classpaths of Detekt and the
-  8 MiB of stack the test binary of `mingwX64` reserves. Anything else Kreate cannot express yet is added to Kreate,
-  never programmed here.
+  8 MiB of stack the test binary of `mingwX64` reserves, and `BomCheck`, the task behind `kaddonBomCheck`. Anything
+  else Kreate cannot express yet is added to Kreate, never programmed here.
 - Every plugin in `build-logic` configures one Kreate concern and applies `kaddon.base`: `kaddon.dependency-locking`,
   `kaddon.git-hooks`, `kaddon.trivy`, `kaddon.assurance`, `kaddon.platform`, `kaddon.web-tools`, `kaddon.testing`,
   `kaddon.detekt`, `kaddon.coverage`, `kaddon.api-validation`, `kaddon.docs`, `kaddon.publish`, `kaddon.archives`,

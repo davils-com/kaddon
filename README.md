@@ -51,7 +51,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kaddon-bom:1.0.0"))
+    implementation(platform("com.davils:kaddon-bom:1.2.0"))
     implementation("com.davils:kaddon-core")
     implementation("com.davils:kaddon-loader")
     implementation("com.davils:kaddon-process-server")
@@ -60,6 +60,39 @@ dependencies {
 ```
 
 The BOM pins every module to one version, so the modules are declared without one.
+
+A Maven build imports the BOM, which manages the JVM artifact of every module:
+
+```xml
+<!-- pom.xml -->
+<repositories>
+    <repository>
+        <id>davils</id>
+        <url>https://repo.davils.com/releases</url>
+    </repository>
+</repositories>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.davils</groupId>
+            <artifactId>kaddon-bom</artifactId>
+            <version>1.2.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>com.davils</groupId>
+        <artifactId>kaddon-core-jvm</artifactId>
+    </dependency>
+</dependencies>
+```
+
+The modules that exist for the JVM alone, such as `kaddon-loader`, keep their name without `-jvm`.
 
 ## Hosts and addons
 

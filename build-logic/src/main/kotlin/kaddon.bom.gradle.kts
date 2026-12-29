@@ -21,3 +21,24 @@ plugins {
     id("kaddon.git-hooks")
     id("kaddon.publish")
 }
+
+val jvmSuffix = "-jvm"
+val bomName: String = name
+val jvmOnlyModules: Set<String> = setOf("kaddon-archive", "kaddon-loader", "kaddon-process-client", "kaddon-process-server")
+val moduleNames: List<String> = rootProject.subprojects
+    .map { module -> module.name }
+    .filterNot { module -> module == bomName || module == "kaddon-process" }
+val jvmArtifacts: List<String> = (moduleNames - jvmOnlyModules).map { module -> module + jvmSuffix }
+
+jvmArtifacts.forEach { artifact -> dependencies.constraints.add("api", "$group:$artifact:$version") }
+
+val bomCheck: TaskProvider<BomCheck> = tasks.register<BomCheck>("kaddonBomCheck") {
+    val pom = tasks.named<GenerateMavenPom>("generatePomFileForMavenPublication")
+    pomFile = layout.file(pom.map { task -> task.destination })
+    expected = moduleNames + jvmArtifacts
+    dependsOn(pom)
+}
+
+tasks.named("check") {
+    dependsOn(bomCheck)
+}

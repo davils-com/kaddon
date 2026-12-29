@@ -17,6 +17,7 @@
 package com.davils.kaddon.archive
 
 import com.davils.kaddon.archive.fixture.CLASSES
+import com.davils.kaddon.archive.fixture.ENCODED_MANIFEST
 import com.davils.kaddon.archive.fixture.FailingCodec
 import com.davils.kaddon.archive.fixture.MANIFEST
 import com.davils.kaddon.archive.fixture.ThrowingLogger
@@ -31,6 +32,7 @@ import com.davils.kaddon.testing.recorderOf
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.kheck.LogLevel
 import com.davils.kore.kheck.record.LogValue
@@ -47,6 +49,18 @@ import kotlinx.io.bytestring.encodeToByteString
 
 private const val LIMIT: Int = 4_096
 private const val EVENTS: Int = 3
+private const val OWN_MANIFEST: String = "META-INF/acme/plugin.yaml"
+
+private val UNFIT_MANIFESTS: List<String> = listOf(
+    "",
+    "/plugin.yaml",
+    "../plugin.yaml",
+    "META-INF/acme/",
+    "META-INF/acme/plugin.jar",
+    "META-INF/MANIFEST.MF",
+    "META-INF/ACME.SF",
+    "META-INF/ACME.EC",
+)
 
 private fun failing(failure: SourceFailure): ArchiveSource = ArchiveSource { Outcome.Failure(failure) }
 
@@ -117,6 +131,29 @@ class ArchiveReaderTest : FunSpec({
             val failure = reader.read(ArchiveSource.of(bytes)).failureOrNull()
             failure shouldBe ArchiveFailure.Faulted(IllegalStateException::class)
             isSafeToShow(failure?.toString().orEmpty()) shouldBe true
+        }
+    }
+
+    context("the name of the manifest") {
+        test("is the one of kaddon unless the application names its own") {
+            val archives = TestArchives.create()
+            val named = ArchiveSource.of(archives.archive(mapOf(OWN_MANIFEST to ENCODED_MANIFEST)))
+            val usual = ArchiveSource.of(archives.archive(MANIFEST))
+            val reader = archiveReader { manifest = OWN_MANIFEST }
+            val archive = reader.read(named).getOrNull()
+            archive?.manifest shouldBe MANIFEST
+            reader.read(usual).failureOrNull() shouldBe ArchiveFailure.MissingManifest
+            val default = archiveReader()
+            default.manifest shouldBe Manifests.PATH
+            default.read(named).failureOrNull() shouldBe ArchiveFailure.MissingManifest
+        }
+
+        test("is refused where no signature could cover it or no archive could hold it") {
+            UNFIT_MANIFESTS.forEach { name ->
+                val refused = shouldThrow<ValidationException> { archiveReader { manifest = name } }
+                val codes = refused.report.errors.map { violation -> violation.code }
+                codes shouldContainExactly listOf(ViolationCodes.INVALID_MANIFEST)
+            }
         }
     }
 

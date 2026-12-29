@@ -31,4 +31,12 @@ public object ViolationCodes {
      * @since 1.0.0
      */
     public val INVALID_LIMIT: ViolationCode = ViolationCode("kaddon.archive.invalid-limit")
+
+    /**
+     * [ArchiveReaderBuilder.manifest] is no name an entry of an archive can have, names a nested archive or
+     * names a file that no signature covers.
+     *
+     * @since 1.2.0
+     */
+    public val INVALID_MANIFEST: ViolationCode = ViolationCode("kaddon.archive.invalid-manifest")
 }

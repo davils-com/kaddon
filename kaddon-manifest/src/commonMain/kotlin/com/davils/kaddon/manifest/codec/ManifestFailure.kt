@@ -65,8 +65,7 @@ public sealed interface ManifestFailure {
      *   not know is shown escaped and shortened. Empty for the whole document.
      * @since 1.0.0
      */
-    public class Malformed internal constructor(public val reason: MalformedReason, public val at: String) :
-        ManifestFailure {
+    public class Malformed(public val reason: MalformedReason, public val at: String) : ManifestFailure {
         /**
          * Compares the reason and the place.
          *

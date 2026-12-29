@@ -36,7 +36,7 @@ import kotlinx.io.bytestring.ByteString
  *
  * @property bytes every byte of the archive.
  * @property digest the SHA-256 digest of [bytes].
- * @property manifest the manifest of the addon, read from [com.davils.kaddon.manifest.Manifests.PATH].
+ * @property manifest the manifest of the addon, read from the entry [ArchiveReader.manifest] names.
  * @since 1.0.0
  */
 public class Archive internal constructor(

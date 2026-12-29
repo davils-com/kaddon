@@ -16,6 +16,7 @@
 
 package com.davils.kaddon.archive
 
+import com.davils.kaddon.manifest.Manifests
 import com.davils.kaddon.manifest.codec.JsonManifestCodec
 import com.davils.kaddon.manifest.codec.ManifestCodec
 import com.davils.konfetti.core.EventBus
@@ -36,6 +37,23 @@ public class ArchiveReaderBuilder internal constructor() : ValidatingBuilder<Arc
     private var limits: ArchiveLimits? = null
 
     override val subject: String get() = "archive reader"
+
+    /**
+     * The name of the entry that holds the manifest of the addon; [Manifests.PATH] by default. An application with a
+     * [codec] of its own names its own file, such as `META-INF/acme/plugin.yaml`; an archive without that entry is
+     * refused with [ArchiveFailure.MissingManifest], even if it has one at [Manifests.PATH].
+     *
+     * It must be a name an entry can have, no nested archive and none of the files of the signed JAR format, which no
+     * signature covers; any other name is reported with [ViolationCodes.INVALID_MANIFEST]. An entry beyond the [limits]
+     * is refused when an archive is read, whatever its name.
+     *
+     * @since 1.2.0
+     */
+    public var manifest: String = Manifests.PATH
+        set(value) {
+            checkOpen()
+            field = value
+        }
 
     /**
      * The codec of the manifest of the addon; [JsonManifestCodec] by default.
@@ -95,6 +113,7 @@ public class ArchiveReaderBuilder internal constructor() : ValidatingBuilder<Arc
 
     override fun assemble(): ArchiveReader = ArchiveReader(
         limits = limits ?: ArchiveLimits.DEFAULT,
+        manifest = manifest,
         codec = codec,
         crypto = crypto,
         events = events,

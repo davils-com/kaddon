@@ -57,6 +57,11 @@ internal fun isNested(name: String): Boolean {
     return NESTED_SUFFIXES.any { suffix -> lower.endsWith(suffix) }
 }
 
+internal fun isManifestName(name: String): Boolean {
+    val isFile = !name.endsWith(SEPARATOR) && !isNested(name) && !isExempt(name)
+    return isFile && problemOf(name) == null
+}
+
 private fun problemOf(name: String): NameProblem? {
     val broken = NAME_RULES.firstOrNull { (_, isBroken) -> isBroken(name) }
     return broken?.first

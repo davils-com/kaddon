@@ -18,6 +18,7 @@ package com.davils.kaddon.archive
 
 import com.davils.kaddon.archive.internal.ArchiveLog
 import com.davils.kaddon.archive.internal.ArchiveReading
+import com.davils.kaddon.archive.internal.isManifestName
 import com.davils.kaddon.archive.internal.verifiedBy
 import com.davils.kaddon.archive.verification.ArchiveVerifier
 import com.davils.kaddon.archive.verification.Verification
@@ -48,17 +49,24 @@ import com.davils.krypt.primitive.Crypto
  * Thread-safe: a reader keeps no state between calls.
  *
  * @property limits the limits of every archive the reader reads.
+ * @property manifest the name of the entry that holds the manifest of the addon.
  * @property codec the codec of the manifest of the addon.
  * @since 1.0.0
  */
 public class ArchiveReader internal constructor(
     public val limits: ArchiveLimits,
+    public val manifest: String,
     public val codec: ManifestCodec,
     crypto: Crypto,
     events: EventBus?,
     logger: Logger,
 ) : Validatable {
-    private val reading: ArchiveReading = ArchiveReading(limits = limits, codec = codec, crypto = crypto)
+    private val reading: ArchiveReading = ArchiveReading(
+        limits = limits,
+        manifest = manifest,
+        codec = codec,
+        crypto = crypto,
+    )
     private val emitter: Emitter<ArchiveEvent> = Emitter(events, ArchiveEvent.TOPIC)
     private val log: ArchiveLog = ArchiveLog(logger)
 
@@ -119,7 +127,10 @@ public class ArchiveReader internal constructor(
         return outcome
     }
 
-    override fun ValidationScope.validate(): Unit = Unit
+    override fun ValidationScope.validate() {
+        if (isManifestName(manifest)) return
+        fail(::manifest, "must name a file that a signature covers", ViolationCodes.INVALID_MANIFEST)
+    }
 
     /**
      * Shows the limits.

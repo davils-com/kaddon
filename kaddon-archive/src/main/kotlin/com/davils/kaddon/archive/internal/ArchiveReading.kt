@@ -23,7 +23,6 @@ import com.davils.kaddon.archive.ArchiveLimits
 import com.davils.kaddon.archive.ArchiveSource
 import com.davils.kaddon.archive.LimitKind
 import com.davils.kaddon.manifest.AddonManifest
-import com.davils.kaddon.manifest.Manifests
 import com.davils.kaddon.manifest.codec.ManifestCodec
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
@@ -38,6 +37,7 @@ import kotlinx.io.bytestring.ByteString
 
 internal class ArchiveReading(
     private val limits: ArchiveLimits,
+    private val manifest: String,
     private val codec: ManifestCodec,
     private val crypto: Crypto,
 ) {
@@ -71,7 +71,7 @@ internal class ArchiveReading(
     }
 
     private fun manifestOf(entries: Map<String, ByteString>): Outcome<AddonManifest, ArchiveFailure> {
-        val encoded = entries[Manifests.PATH] ?: return Outcome.Failure(ArchiveFailure.MissingManifest)
+        val encoded = entries[manifest] ?: return Outcome.Failure(ArchiveFailure.MissingManifest)
         return decoded(encoded)
     }
 

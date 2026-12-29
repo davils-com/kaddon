@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the addon that declares the point and each within `Timeouts.drain`. A drain that fails or runs out of time is
   logged and named in the new `UnloadReport.undrained`, which `UnloadReport.isClean` takes into account, and the addon
   is unloaded anyway. A stop of the host drains no point; that is what the drain phase of the shutdown is for.
+- **A manifest at a path of the application.** `ArchiveReaderBuilder.manifest` names the entry that holds the manifest of
+  an archive, `Manifests.PATH` by default, so an application with a `ManifestCodec` of its own keeps its manifest in its
+  own file, such as `META-INF/acme/plugin.yaml`. A name no archive can hold, a nested archive and the files of the signed
+  JAR format, which no signature covers, are refused with `ViolationCodes.INVALID_MANIFEST`. The constructor of
+  `ManifestFailure.Malformed` is public, so such a codec reports what it refuses.
 
 ### Fixed
 

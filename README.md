@@ -231,7 +231,8 @@ val handle = loaded.getOrNull()
 val refused = loaded.failureOrNull()
 ```
 
-An archive is a JAR with its manifest at `META-INF/kaddon/addon.json`, signed in the signed JAR format. The
+An archive is a JAR with its manifest at `META-INF/kaddon/addon.json`, or at the path `manifest` of the reader names,
+signed in the signed JAR format. The
 `ArchiveReader` reads it in memory within its limits and refuses unsafe names, collisions, nested archives and
 encrypted entries. `SignedArchiveVerifier` accepts it only if every entry is signed by the same signers and every
 signer leads to an anchor of the application at the time of the clock. The loader checks the ranges of host and API in

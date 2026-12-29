@@ -170,6 +170,7 @@ public final class com/davils/kaddon/archive/ArchiveLimits$Companion {
 public final class com/davils/kaddon/archive/ArchiveReader : com/davils/kore/core/validation/Validatable {
 	public final fun getCodec ()Lcom/davils/kaddon/manifest/codec/ManifestCodec;
 	public final fun getLimits ()Lcom/davils/kaddon/archive/ArchiveLimits;
+	public final fun getManifest ()Ljava/lang/String;
 	public final fun read (Lcom/davils/kaddon/archive/ArchiveSource;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -183,12 +184,14 @@ public final class com/davils/kaddon/archive/ArchiveReaderBuilder : com/davils/k
 	public final fun getCrypto ()Lcom/davils/krypt/primitive/Crypto;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun getManifest ()Ljava/lang/String;
 	protected fun getSubject ()Ljava/lang/String;
 	public final fun limits (Lkotlin/jvm/functions/Function1;)V
 	public final fun setCodec (Lcom/davils/kaddon/manifest/codec/ManifestCodec;)V
 	public final fun setCrypto (Lcom/davils/krypt/primitive/Crypto;)V
 	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
 	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
+	public final fun setManifest (Ljava/lang/String;)V
 }
 
 public abstract interface class com/davils/kaddon/archive/ArchiveSource {
@@ -288,6 +291,7 @@ public final class com/davils/kaddon/archive/SourceFailure : java/lang/Enum {
 public final class com/davils/kaddon/archive/ViolationCodes {
 	public static final field INSTANCE Lcom/davils/kaddon/archive/ViolationCodes;
 	public final fun getINVALID_LIMIT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_MANIFEST-J_S2PC0 ()Ljava/lang/String;
 }
 
 public abstract interface class com/davils/kaddon/archive/verification/ArchiveVerifier {

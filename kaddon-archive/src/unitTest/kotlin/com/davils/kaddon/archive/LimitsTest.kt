@@ -72,6 +72,7 @@ class LimitsTest : FunSpec({
             Limits.MAX_REASON_LENGTH shouldBe MAX_REASON_LENGTH
             Limits.MAX_SHOWN_NAME_LENGTH shouldBe MAX_SHOWN_NAME_LENGTH
             ViolationCodes.INVALID_LIMIT.value shouldBe "kaddon.archive.invalid-limit"
+            ViolationCodes.INVALID_MANIFEST.value shouldBe "kaddon.archive.invalid-manifest"
         }
     }
 

@@ -153,6 +153,7 @@ public final class com/davils/kaddon/manifest/codec/ManifestFailure$Invalid : co
 }
 
 public final class com/davils/kaddon/manifest/codec/ManifestFailure$Malformed : com/davils/kaddon/manifest/codec/ManifestFailure {
+	public fun <init> (Lcom/davils/kaddon/manifest/codec/MalformedReason;Ljava/lang/String;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAt ()Ljava/lang/String;
 	public final fun getReason ()Lcom/davils/kaddon/manifest/codec/MalformedReason;

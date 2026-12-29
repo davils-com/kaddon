@@ -51,6 +51,8 @@ sealed interface com.davils.kaddon.manifest.codec/ManifestFailure { // com.davil
     }
 
     final class Malformed : com.davils.kaddon.manifest.codec/ManifestFailure { // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed|null[0]
+        constructor <init>(com.davils.kaddon.manifest.codec/MalformedReason, kotlin/String) // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.<init>|<init>(com.davils.kaddon.manifest.codec.MalformedReason;kotlin.String){}[0]
+
         final val at // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.at|{}at[0]
             final fun <get-at>(): kotlin/String // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.at.<get-at>|<get-at>(){}[0]
         final val reason // com.davils.kaddon.manifest.codec/ManifestFailure.Malformed.reason|{}reason[0]

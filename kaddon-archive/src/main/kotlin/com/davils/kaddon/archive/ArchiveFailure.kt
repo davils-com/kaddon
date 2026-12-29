@@ -303,7 +303,7 @@ public sealed interface ArchiveFailure {
     }
 
     /**
-     * The archive has no entry [com.davils.kaddon.manifest.Manifests.PATH].
+     * The archive has no entry with the name [ArchiveReader.manifest].
      *
      * @since 1.0.0
      */

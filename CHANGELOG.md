@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.2.0 - 2026-12-29
 
 ### Added
 
@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   JAR format, which no signature covers, are refused with `ViolationCodes.INVALID_MANIFEST`. The constructor of
   `ManifestFailure.Malformed` is public, so such a codec reports what it refuses.
 
+### Changed
+
+- **Kaddon builds on Kore 3.5.0, konfetti 2.1.2, kollect 3.1.0, kontinuity 3.1.0, Konnect 2.3.0, Knot 4.0.1, krypt 2.1.1,
+  Kreate 5.12.2 and the pipeline of kotlin-workflow 2.2.0.**
+- A build of main and a release no longer wait for a macOS runner, and every target is published from Linux. develop still tests on macOS when a runner is free.
+
 ### Fixed
 
 - **A cancelled unload or reload no longer leaves an addon half unloaded.** When the caller was cancelled while an
@@ -31,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   running; they now take part again. A cancellation after the first addon began to stop left it stopping forever, with
   its extensions still visible and its origin never released, and a cancelled reload lost the old addon; from that
   moment on the change now runs to its end, within the timeouts of the host.
+- **`kaddon-bom` manages the `-jvm` artifact of every multiplatform module**, such as `com.davils:kaddon-core-jvm`, so a Maven build that
+  imports it needs no version of its own for them.
 
 ## 1.1.0 - 2026-12-21
 
